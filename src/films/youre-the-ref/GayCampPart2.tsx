@@ -538,7 +538,7 @@ const ShotRunway: React.FC<{from?: number}> = ({from = 0}) => {
       ? {position: v3(0.9, 1.7, 2.4), target: v3(0, 1.5, -6), fov: 46}
       : t < T_RIVAL + 1.45
         ? {position: v3(0.5, 1.95, -3.0), target: v3(0, 1.8, -5.6), fov: 42}
-        : {position: v3(1.3, 2.0, -4.2), target: v3(-0.6, 1.2, 0.4), fov: 50};
+        : {position: v3(2.5, 1.7, 3.3), target: v3(-1.5, 1.2, -0.4), fov: 52}; // reverse angle: they point at him, the rival in the headlights behind
   const cave = (
     <>
       <Cave t={freeze ? H0 - G0 : lt} />
@@ -641,13 +641,13 @@ const SUBS: [number, number, string][] = [
   [T_FIX, 2.3, 'My beard... fix it. Yalla.'],
   [T_SAND, 2.2, 'Sand. It is the sand.'],
   [T_SOB, 2.4, 'Ya habibi... bomboclaat.'],
-  [T_WORK, 3.0, 'BOMBOCLAAT! Yalla yalla, get back to work!'],
+  [T_WORK, 3.0, 'BOMBOCLAAT!\nYalla yalla, get back to work!'],
   [G0 + BOSS_HABIBI, 1.1, 'Ya habibi!'],
 ];
 const Subtitle: React.FC<{t: number}> = ({t}) => {
   const s = SUBS.find(([a, d]) => t >= a && t < a + d);
   return s ? (
-    <div style={{position: 'absolute', bottom: 330, left: 60, right: 60, textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 52, color: '#fff', WebkitTextStroke: '2px #000', textShadow: '0 3px 10px rgba(0,0,0,.8)'}}>{s[2]}</div>
+    <div style={{position: 'absolute', bottom: 330, left: 30, right: 30, textAlign: 'center', whiteSpace: 'pre-line', fontFamily: FONT, fontWeight: 800, fontSize: 50, color: '#fff', WebkitTextStroke: '2px #000', textShadow: '0 3px 10px rgba(0,0,0,.8)'}}>{s[2]}</div>
   ) : null;
 };
 const Card0: React.FC<{text: string}> = ({text}) => (

@@ -35,7 +35,7 @@ Code: `src/films/youre-the-ref/GayCampPart2.tsx` (composition `GayCampPart2`). S
 | 32.6-38.9 | Night outside the salon: a queue. All four fighters in terrible "disguises" (sunglasses, a scarf, a newspaper held upside down), pretending not to know each other. The door opens and he checks his clipboard. | Day 6. **Who's next?** (counter 1 → 5) | Crickets. Him: "Next, habibi!" Fighters (all at once, pointing): "HE was first!" Him: "Mm-hm. Beard oil's buy one, get one, boys." |
 | 38.9-39.3 | Black. | Day 7 | |
 | 39.3-44.8 | **The hook paid off:** the full runway night. The leader's strut, spin and pose, the fighters cheering in boas, him raising the "10", the rifles on a rack. | Day 7. **Runway night.** | Disco, cheering. Him: "Ya habibi! Serve, boss! SERVE!" Leader, after his spin: "Ya habibi!" |
-| 44.8-50.3 | **ENDING, a cliffhanger.** Headlights sweep the cave mouth. The music cuts. The rival commander stands in the entrance. Everyone freezes mid-pose. He slowly touches his own dry, frizzy beard. Everyone points at the guy. | **Part 3?** (from "Hi, babe") | Truck, record scratch, silence. Rival (very deep, slow): "...Who did your beard?" Him (sweetly): "Hi, babe." Bass hit. |
+| 44.8-50.3 | **ENDING, a cliffhanger.** Headlights sweep the cave mouth. The music cuts. The rival commander stands in the entrance. Everyone freezes mid-pose. He slowly touches his own dry, frizzy beard. Reverse angle from the judge's side: everyone points at the guy, who waves with the "10" still up. | **Part 3?** (from "Hi, babe") | Truck, record scratch, silence. Rival (very deep, slow): "...Who did your beard?" Him (sweetly): "Hi, babe." Bass hit. |
 
 ## Subtitles
 
