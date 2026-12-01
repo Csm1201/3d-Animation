@@ -1,0 +1,4 @@
+# generated / downloaded files
+out/
+tex/
+*.hdr
