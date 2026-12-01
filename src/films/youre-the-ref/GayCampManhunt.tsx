@@ -258,7 +258,8 @@ const ShotBarrel: React.FC = () => {
   const lid = smooth(clamp01((t - T_LID) / 0.3));
   const recog = smooth(clamp01((t - (T_GARY_F - 0.2)) / 0.3));
   const out = smooth(clamp01((t - T_OUT) / 0.6));
-  const hop = Math.sin(out * Math.PI) * 0.25;
+  const hop = Math.sin(out * Math.PI) * 0.8;
+  const outH = smooth(clamp01((out - 0.4) / 0.6));
   const torch = t > T_TORCH;
   const lookCam = t > T_TORCH + 0.4;
   const fx = lerp(-1.6, -0.55, smooth(clamp01((t - B0) / 0.7)));
@@ -267,14 +268,14 @@ const ShotBarrel: React.FC = () => {
   // two angles: over the fighter's shoulder onto the barrel, then the two-shot as he climbs out
   const cam: Cam =
     t < T_OUT - 0.1
-      ? {position: v3(-0.35, 1.3, 2.3), target: v3(0.15, 1.05, -0.1), fov: 42}
-      : {position: v3(0.2, 1.5, 3.3), target: v3(-0.05, 1.2, -0.1), fov: 44};
-  const hx = lerp(BARREL.x, 0.45, out);
-  const hz = lerp(BARREL.z, 0.55, out);
+      ? {position: v3(-0.75, 1.4, 2.6), target: v3(-0.05, 1.0, 0), fov: 46}
+      : {position: v3(1.35, 1.5, 3.2), target: v3(0.0, 1.15, 0.2), fov: 46};
+  const hx = lerp(BARREL.x, 0.45, outH);
+  const hz = lerp(BARREL.z, 0.75, outH);
   return (
     <Shot cam={cam} sky="#a9cbe6" fog={[25, 110]} set={<Village t={t} />}>
-      <mesh geometry={cylG(0.32, 0.3, 0.9, 12)} material={flat('#566a40', 0.6, 0.3)} position={[BARREL.x, 0.45, BARREL.z]} castShadow receiveShadow />
-      <mesh geometry={cylG(0.33, 0.33, 0.04, 12)} material={flat('#4a5a36', 0.6, 0.3)} position={[BARREL.x + lerp(0, -0.25, lid), lerp(0.92, 0.05, lid), BARREL.z + lerp(0, 0.45, lid)]} rotation={[lerp(0, 1.3, lid), 0, 0]} castShadow />
+      <mesh geometry={cylG(0.46, 0.43, 0.9, 14)} material={flat('#566a40', 0.6, 0.3)} position={[BARREL.x, 0.45, BARREL.z]} castShadow receiveShadow />
+      <mesh geometry={cylG(0.47, 0.47, 0.04, 14)} material={flat('#4a5a36', 0.6, 0.3)} position={[BARREL.x + lerp(0, -0.25, lid), lerp(0.92, 0.05, lid), BARREL.z + lerp(0, 0.45, lid)]} rotation={[lerp(0, 1.3, lid), 0, 0]} castShadow />
       {/* him crouched in the barrel, then out */}
       <Actor
         style={GARY}
@@ -282,7 +283,7 @@ const ShotBarrel: React.FC = () => {
         z={hz}
         y={lerp(-0.5, 0, out) + hop}
         yaw={lookCam ? yawTo(0.1, 1) : yawTo(-1, 0.25)}
-        spec={out > 0 && out < 1 ? {...idleSpec(frame, 0.2), near: {thigh: 40, knee: 60}, far: {thigh: 10, knee: 20}, nearArm: [120, 30], farArm: [100, 30]} : t < T_OUT ? {...idleSpec(frame, 0.1), lean: -4, headTilt: -12, nearArm: [12, 120], farArm: [12, 120]} : {...idleSpec(frame, 0.2), lean: -2, nearArm: torch ? [70, 40] : [26, 58], farArm: [22, 40]}}
+        spec={out > 0 && out < 1 ? {...idleSpec(frame, 0.2), near: {thigh: 40, knee: 60}, far: {thigh: 10, knee: 20}, nearArm: [120, 30], farArm: [100, 30]} : t < T_OUT ? {...idleSpec(frame, 0.1), lean: -4, headTilt: -12, nearArm: [18, 135], farArm: [18, 135]} : {...idleSpec(frame, 0.2), lean: -2, nearArm: torch ? [70, 40] : [26, 58], farArm: [22, 40]}}
         frame={frame}
         look={lookCam ? {...STARE, brows: 0.8, browLift: 0.6, mouth: 'flat', pupils: 0.9} : t < T_GARY_F ? {...STARE, brows: 1, browLift: 1, mouth: 'open', mouthOpen: 0.3, pupils: 0.55} : {...SMUG, mouth: 'flat', brows: -0.3, ...mouth(t, himTalk, 9)}}
       >
@@ -307,11 +308,11 @@ const ShotBarrel: React.FC = () => {
         frame={frame}
         look={recog > 0 ? {...JOY, mouthOpen: fTalk ? 0.2 + 0.35 * Math.abs(Math.sin(t * 11)) : 0.3} : {...STARE, brows: -0.8, browLift: -0.3, mouth: 'flat', pupils: 0.8}}
       >
-        {(pose) => (t < T_TORCH ? <group position={handLocal(pose, true)}><Torch on={false} /></group> : null)}
+        {(pose) => (t > T_TORCH - 0.3 && t < T_TORCH ? <group position={handLocal(pose, true)}><Torch on={false} /></group> : null)}
       </Actor>
       {/* other fighters searching in the background */}
-      {[2, 3].map((i, k) => (
-        <Actor key={i} style={MEN[i].st} x={k ? 2.3 : -2.2} z={k ? -2.6 : -2.2} yaw={k ? Math.PI * 0.7 : 0.4} spec={{...idleSpec(frame + i * 7, 0.2), lean: 25, nearArm: [70, 30], farArm: [60, 40]}} frame={frame + i * 7} look={STARE}>
+      {t > T_OUT - 0.1 && [2, 3].map((i, k) => (
+        <Actor key={i} style={MEN[i].st} x={k ? 2.6 : -2.6} z={k ? -3.6 : -3.4} yaw={k ? Math.PI * 0.7 : 0.4} spec={{...idleSpec(frame + i * 7, 0.2), lean: 25, nearArm: [70, 30], farArm: [60, 40]}} frame={frame + i * 7} look={STARE}>
           {holdLow}
         </Actor>
       ))}
