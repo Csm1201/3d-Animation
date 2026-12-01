@@ -15,7 +15,7 @@ Screenplay version of draft 4 (the manhunt), the shot list in `what-if-gay-guy-s
 *Frame 0, mid-motion.* A bare bulb swings on its cord. HIM is already out of his chair, arms flung wide, voice fully camp. His fake beard is peeling off one cheek. Behind him, the BOSS and the FIGHTERS recoil, rifles low.
 
 > **HIM**
-> ...and that boa? It SERVED—
+> ...and that outfit? It SERVED—
 
 *Record scratch. Hard cut to black.*
 
@@ -141,7 +141,7 @@ He can't stop. He shoots up out of the chair, arms wide, the fake beard peeling 
 
 > **HIM**
 > *(full camp)*
-> ...and that boa? It SERVED!
+> ...and that outfit? It SERVED!
 
 *Record scratch.* Everyone recoils. The fake beard drops onto the table. Dead silence.
 
@@ -170,6 +170,6 @@ When it clears, the chair is empty. Only the fake beard is left on the seat.
 
 ## Lines by voice
 
-- **HIM** (Liam). Fake deep voice: "...Yes. Me. Gary. Very normal. Coming.", "Not here!", "I saw him go THAT way!", "Evidence! He's close!", "Short. Ugly. Bad skin." Cracking: "Well... the cheekbones are nice. And the skin, flawless actually—". Full camp: "...and that boa? It SERVED!", "Mwah! Bye, Gary's friends!"
+- **HIM** (Liam). Fake deep voice: "...Yes. Me. Gary. Very normal. Coming.", "Not here!", "I saw him go THAT way!", "Evidence! He's close!", "Short. Ugly. Bad skin." Cracking: "Well... the cheekbones are nice. And the skin, flawless actually—". Full camp: "...and that outfit? It SERVED!", "Mwah! Bye, Gary's friends!"
 - **BOSS** (Haytham, accented, subtitled): "Find him. Yalla!", "You. Describe the gay man.", "...This man?", "...BOMBOCLAAT."
 - **FIGHTERS** (Callum): "Yes, boss!", "Gary! What are you doing in a barrel? Boss wants everyone searching. Yalla!", "...Hm."

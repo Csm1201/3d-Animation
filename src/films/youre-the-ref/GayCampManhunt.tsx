@@ -51,9 +51,9 @@ const T_UGLY = 30.6; // him (deep): "Short. Ugly. Bad skin." (2.82)
 const T_SLIDE = 33.45; // the poster slides across
 const T_THIS = 33.9; // boss: "...This man?" (0.84)
 const T_CRACK = 35.5; // him, cracking: "Well... the cheekbones are nice. And the skin... flawless, actually..." (4.91)
-const T_LEAP = 40.4; // he leaps up: "...and that boa? It SERVED!" (2.17)
+const T_LEAP = 40.4; // he leaps up: "...and that outfit? It SERVED!" (2.32)
 const T_DROP = 41.3; // the fake beard drops onto the table
-const T_SCRATCH = 42.65;
+const T_SCRATCH = 42.85;
 const T_BC = 43.4; // boss: "...BOMBOCLAAT." (1.12)
 const T_SHADES = 44.7; // shades on
 const T_KISS = 45.1;
@@ -61,7 +61,7 @@ const T_POOF = 45.45; // pink glitter puff
 const T_BYE = 45.75; // "Mwah! Bye, Gary's friends!" (2.12)
 const T_END = 49.0;
 const HOOK_T = T_LEAP + 0.12; // the hook plays the leap from here (mid-motion on frame 0)
-const SERVED_FROM = 0.5; // the hook's cut of the line: "...boa? It SERVE—"
+const SERVED_FROM = 0.45; // the hook's cut of the line: "...outfit? It SERVE—"
 
 // ---------------------------------------------------------------- cast
 /** Him in disguise: no shades, no boa on show, plain robe, black turban (the fake beard is a separate prop so it can peel off). */
@@ -461,7 +461,7 @@ const ShotQuestion: React.FC<{from?: number}> = ({from}) => {
   const kiss = t > T_KISS && t < T_POOF + 0.1;
   const poof = clamp01((t - T_POOF) / 1.0);
   const gone = t > T_POOF + 0.45;
-  const himTalk = talking(t, T_UGLY, 2.8) || talking(t, T_CRACK, 4.9) || talking(t, T_LEAP + 0.1, 2.1);
+  const himTalk = talking(t, T_UGLY, 2.8) || talking(t, T_CRACK, 4.9) || talking(t, T_LEAP + 0.1, 2.3);
   const bossTalk = talking(t, T_DESC, 1.85) || talking(t, T_THIS, 0.84) || talking(t, T_BC, 1.1);
   // angles: wide two-shot; boss close; him close (drifting in as he cracks); wide for the leap; the empty chair
   const cam: Cam =
@@ -524,7 +524,7 @@ const ShotQuestion: React.FC<{from?: number}> = ({from}) => {
           frame={frame}
           look={
             leap > 0
-              ? {...JOY, mouthOpen: talking(t, T_LEAP + 0.1, 2.1) ? 0.35 + 0.35 * Math.abs(Math.sin(t * 13)) : 0.25}
+              ? {...JOY, mouthOpen: talking(t, T_LEAP + 0.1, 2.3) ? 0.35 + 0.35 * Math.abs(Math.sin(t * 13)) : 0.25}
               : t > T_CRACK
                 ? {...STARE, brows: lerp(-0.4, 0.8, crack), browLift: lerp(-0.2, 0.8, crack), mouth: lerp(0, 1, crack) > 0.5 ? 'smile' : 'flat', pupils: lerp(0.8, 0.6, crack), ...mouth(t, himTalk, 11)}
                 : {...STARE, brows: -0.5, browLift: -0.2, mouth: 'flat', pupils: 0.8, ...mouth(t, himTalk, 9)}
