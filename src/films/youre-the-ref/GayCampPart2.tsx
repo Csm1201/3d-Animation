@@ -36,7 +36,7 @@ const C0 = 15.3; // makeover montage
 const T_VOL = 16.3; // "Volume, darling. Volume!" (2.35)
 const T_GLAM = 18.7; // the beard is done
 const T_MIRROR = 19.2; // the mirror: silence, a single tear
-const T_SOB = 19.9; // "...Bomboclaat." (1.65)
+const T_SOB = 19.45; // "...Bomboclaat." (1.65)
 const T_D5 = 21.8;
 const D0 = 22.2; // back at camp
 const T_BOSS = 22.6; // "Boss... your beard..." (2.09)
@@ -46,11 +46,13 @@ const T_WORK = 28.8; // "BOMBOCLAAT! GET BACK TO WORK!" (2.3)
 const T_D6 = 32.2;
 const E0 = 32.6; // the queue outside the salon at night
 const T_NEXT = 33.4; // "Next!" (0.52)
-const T_FIRST = 34.2; // "HE was first!" (1.33)
-const T_BOGO = 35.8; // "Mm-hm. Beard oil's buy one, get one, boys." (2.82)
+const T_FIRST = 34.85; // "HE was first!" (1.33)
+const T_BOGO = 36.25; // "Mm-hm. Beard oil's buy one, get one, boys." (2.82)
 const T_D7 = 38.9;
 const G0 = 39.3; // runway night
-const RUN_SERVE = 1.0; // "SERVE, boss! SERVE!" (2.04), seconds into the runway shot
+const RUN_SERVE = 1.0; // "Ya habibi! Serve, boss! SERVE!" (3.13)
+const BOSS_HABIBI = 4.3; // boss: "Ya habibi!" (1.04), seconds into the runway shot
+// // "SERVE, boss! SERVE!" (2.04), seconds into the runway shot
 const H0 = 44.8; // headlights: the rival commander
 const T_RIVAL = 46.8; // "...Who did your beard?" (1.36)
 const T_BABE = 48.7; // "Hi, babe." (0.94)
@@ -346,7 +348,7 @@ const ShotSalon: React.FC = () => {
         frame={frame}
         look={
           mirror
-            ? {tired: 0.2, droop: -1, eyesClosed: false, brows: 0.9, browLift: 0.8, mouth: talking(t, T_SOB, 1.6) ? 'open' : 'flat', mouthOpen: 0.12 + 0.12 * Math.abs(Math.sin(t * 8)), noBlink: true, pupils: 0.9}
+            ? {tired: 0.2, droop: -1, eyesClosed: false, brows: 0.9, browLift: 0.8, mouth: talking(t, T_SOB, 2.3) ? 'open' : 'flat', mouthOpen: 0.12 + 0.12 * Math.abs(Math.sin(t * 8)), noBlink: true, pupils: 0.9}
             : {tired: 0.6, droop: 3, eyesClosed: drying, brows: 0.2, browLift: 0.2, mouth: 'flat', noBlink: true}
         }
       >
@@ -498,7 +500,7 @@ const ShotQueue: React.FC = () => {
         );
       })}
       {open > 0.3 ? (
-        <Actor style={HIM(true)} x={-0.75} z={-0.75} yaw={yawTo(1, 0.4)} spec={{...idleSpec(frame, 0.3), lean: -4, headTilt: 8, near: {thigh: 8, knee: 14}, far: {thigh: -10, knee: 4}, nearArm: [70, 50], farArm: [-18, 100]}} frame={frame} look={{...SMUG, ...mouth(t, talking(t, T_NEXT, 0.5) || talking(t, T_BOGO, 2.8), 13)}}>
+        <Actor style={HIM(true)} x={-0.75} z={-0.75} yaw={yawTo(1, 0.4)} spec={{...idleSpec(frame, 0.3), lean: -4, headTilt: 8, near: {thigh: 8, knee: 14}, far: {thigh: -10, knee: 4}, nearArm: [70, 50], farArm: [-18, 100]}} frame={frame} look={{...SMUG, ...mouth(t, talking(t, T_NEXT, 1.3) || talking(t, T_BOGO, 2.8), 13)}}>
           {(pose) => (
             <group position={handLocal(pose, false)}>
               <Clipboard />
@@ -563,7 +565,7 @@ const ShotRunway: React.FC<{from?: number}> = ({from = 0}) => {
         yaw={-Math.PI / 2 + spin * Math.PI * 2 + (strut < 1 ? 0.1 * step : 0)}
         spec={pose}
         frame={freeze ? F(H0 - G0) : frame}
-        look={freeze && pointAt === 0 ? {...STARE, brows: 1, browLift: 1, mouth: 'open', mouthOpen: 0.5, pupils: 0.55} : {...SMUG, mouth: 'grin'}}
+        look={freeze && pointAt === 0 ? {...STARE, brows: 1, browLift: 1, mouth: 'open', mouthOpen: 0.5, pupils: 0.55} : talking(lt, BOSS_HABIBI, 1.0) ? {...JOY, mouthOpen: 0.3 + 0.3 * Math.abs(Math.sin(t * 11))} : {...SMUG, mouth: 'grin'}}
       />
       {/* the fighters clapping along the runway in boas */}
       {[
@@ -597,7 +599,7 @@ const ShotRunway: React.FC<{from?: number}> = ({from = 0}) => {
         yaw={yawTo(1, 0.25)}
         spec={{...idleSpec(frame, 0.3), lean: -3, headTilt: 8, nearArm: [lerp(30, 150, card), lerp(60, 20, card)], farArm: babe ? [150 + 10 * Math.sin(t * 12), 30] : [-18, 100]}}
         frame={frame}
-        look={{...JOY, ...mouth(t, talking(lt, RUN_SERVE, 2.0) || babe, 13), mouthOpen: talking(lt, RUN_SERVE, 2.0) || babe ? 0.2 + 0.3 * Math.abs(Math.sin(t * 13)) : 0.3}}
+        look={{...JOY, ...mouth(t, talking(lt, RUN_SERVE, 3.1) || babe, 13), mouthOpen: talking(lt, RUN_SERVE, 3.1) || babe ? 0.2 + 0.3 * Math.abs(Math.sin(t * 13)) : 0.3}}
       >
         {(p) =>
           card > 0 ? (
@@ -639,7 +641,9 @@ const SUBS: [number, number, string][] = [
   [T_SPLIT, 2.9, 'Ya salaam... split ends.'],
   [T_FIX, 2.3, 'My beard... fix it. Yalla.'],
   [T_SAND, 2.2, 'Sand. It is the sand.'],
+  [T_SOB, 2.4, 'Ya habibi... bomboclaat.'],
   [T_WORK, 3.0, 'BOMBOCLAAT! Yalla yalla, get back to work!'],
+  [G0 + BOSS_HABIBI, 1.1, 'Ya habibi!'],
 ];
 const Subtitle: React.FC<{t: number}> = ({t}) => {
   const s = SUBS.find(([a, d]) => t >= a && t < a + d);
@@ -714,7 +718,7 @@ export const GayCampPart2: React.FC = () => {
       {/* score + sound */}
       <Audio src={staticFile('gaycamp2/music.wav')} volume={0.6} />
       {A('gaycamp/cheer.wav', 0, 0.6, {dur: T_D4})}
-      {A('gaycamp2/serve.mp3', RUN_SERVE - HOOK_FROM, 1.3)}
+      {A('gaycamp2/serve.mp3', RUN_SERVE - HOOK_FROM, 1.3, {dur: T_D4 - (RUN_SERVE - HOOK_FROM)})}
       {A('gaycamp/scratch.wav', T_D4 - 0.15, 0.5)}
       {A('gaycamp/wind.wav', T_D4, 0.5, {dur: 0.5})}
       {A('gaycamp2/crackle.wav', A0, 0.6)}
@@ -744,6 +748,7 @@ export const GayCampPart2: React.FC = () => {
       {A('gaycamp2/bogo.mp3', T_BOGO)}
       {A('gaycamp/cheer.wav', G0, 0.55, {dur: H0 - G0})}
       {A('gaycamp2/serve.mp3', G0 + RUN_SERVE)}
+      {A('gaycamp2/boss-habibi.mp3', G0 + BOSS_HABIBI, 1.4)}
       {A('ep4/twinkle.wav', G0 + 1.9, 0.4)}
       {A('gaycamp2/truck.wav', H0, 0.7)}
       {A('gaycamp/scratch.wav', H0 + 0.35, 0.6)}
