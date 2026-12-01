@@ -24,24 +24,24 @@ import {HEIGHT, WIDTH} from '../../core/constants';
 export const GC_FPS = 30;
 const F = (s: number) => Math.round(s * GC_FPS);
 export const GC_FRAMES = F(37.0);
-const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
-const smooth = (t: number) => t * t * (3 - 2 * t);
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const v3 = (x: number, y: number, z: number) => new Vector3(x, y, z);
-const rnd = (i: number) => {
+export const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+export const smooth = (t: number) => t * t * (3 - 2 * t);
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const v3 = (x: number, y: number, z: number) => new Vector3(x, y, z);
+export const rnd = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
 const memo = new Map<string, unknown>();
-const keep = <T,>(k: string, make: () => T): T => {
+export const keep = <T,>(k: string, make: () => T): T => {
   if (!memo.has(k)) memo.set(k, make());
   return memo.get(k) as T;
 };
-const flat = (c: string, r = 0.85, m = 0) => keep(`fm${c}${r}${m}`, () => new MeshStandardMaterial({color: c, roughness: r, metalness: m, flatShading: true}));
-const glowM = (c: string, k = 2) => keep(`gm${c}${k}`, () => new MeshStandardMaterial({color: c, emissive: c, emissiveIntensity: k, flatShading: true}));
-const boxG = (w: number, h: number, d: number) => keep(`b${w},${h},${d}`, () => new BoxGeometry(w, h, d));
-const cylG = (r1: number, r2: number, h: number, n = 6) => keep(`c${r1},${r2},${h},${n}`, () => new CylinderGeometry(r1, r2, h, n));
-const planeG = new PlaneGeometry(1, 1);
+export const flat = (c: string, r = 0.85, m = 0) => keep(`fm${c}${r}${m}`, () => new MeshStandardMaterial({color: c, roughness: r, metalness: m, flatShading: true}));
+export const glowM = (c: string, k = 2) => keep(`gm${c}${k}`, () => new MeshStandardMaterial({color: c, emissive: c, emissiveIntensity: k, flatShading: true}));
+export const boxG = (w: number, h: number, d: number) => keep(`b${w},${h},${d}`, () => new BoxGeometry(w, h, d));
+export const cylG = (r1: number, r2: number, h: number, n = 6) => keep(`c${r1},${r2},${h},${n}`, () => new CylinderGeometry(r1, r2, h, n));
+export const planeG = new PlaneGeometry(1, 1);
 
 // ---------------------------------------------------------------- timeline (s)
 const T_DAY1 = 1.5;
@@ -67,7 +67,7 @@ const T_BIKE = 31.8; // motorbike getaway: "Mwah! Bye, boys!"
 const T_END = 34.8; // the leader alone, smoothing his beard: "...Bomboclaat."  // the hook replays the camp from here
 
 // ---------------------------------------------------------------- cast
-const HIM = (shades: boolean, mask = false): Style => ({
+export const HIM = (shades: boolean, mask = false): Style => ({
   lowPoly: true,
   realistic: true,
   outfit: 'kit',
@@ -80,23 +80,23 @@ const HIM = (shades: boolean, mask = false): Style => ({
   shadesColor: '#ff4fa8',
   boa: '#ff6ec7',
 });
-const fighter = (skin: string, robe: string): Style => ({lowPoly: true, realistic: true, outfit: 'kit', skin, hair: '#1b1412', hairStyle: 'short', beard: true, beardLong: true, kit: {shirt: robe, shorts: '#5d5244', socks: '#3a3228', trim: robe, longSleeves: true, trousers: true, robe: true}, hat: {kind: 'turban', color: '#1a1a1c', band: '#1a1a1c'}});
-const MEN = [
+export const fighter = (skin: string, robe: string): Style => ({lowPoly: true, realistic: true, outfit: 'kit', skin, hair: '#1b1412', hairStyle: 'short', beard: true, beardLong: true, kit: {shirt: robe, shorts: '#5d5244', socks: '#3a3228', trim: robe, longSleeves: true, trousers: true, robe: true}, hat: {kind: 'turban', color: '#1a1a1c', band: '#1a1a1c'}});
+export const MEN = [
   {st: fighter('#b98560', '#8a7a62'), x: -1.6, z: -1.2},
   {st: fighter('#9c6a48', '#6f6a58'), x: 1.4, z: -1.6},
   {st: fighter('#c4916b', '#7d6f5a'), x: -0.6, z: -2.8},
   {st: fighter('#a87650', '#857862'), x: 2.4, z: -0.2},
 ];
-const LEADER: Style = {...fighter('#b07b55', '#5e5446'), shades: true};
-const STARE: Look = {tired: 0, droop: -3, eyesClosed: false, brows: 0.6, browLift: 0.7, mouth: 'open', mouthOpen: 0.25, noBlink: true, pupils: 0.75};
-const SMUG: Look = {tired: 0.1, droop: -2, eyesClosed: false, brows: -0.2, browLift: 0.35, mouth: 'smile', noBlink: true};
-const JOY: Look = {tired: 0, droop: -6, eyesClosed: false, brows: 0.4, browLift: 0.7, mouth: 'open', mouthOpen: 0.7, noBlink: true};
+export const LEADER: Style = {...fighter('#b07b55', '#5e5446'), shades: true};
+export const STARE: Look = {tired: 0, droop: -3, eyesClosed: false, brows: 0.6, browLift: 0.7, mouth: 'open', mouthOpen: 0.25, noBlink: true, pupils: 0.75};
+export const SMUG: Look = {tired: 0.1, droop: -2, eyesClosed: false, brows: -0.2, browLift: 0.35, mouth: 'smile', noBlink: true};
+export const JOY: Look = {tired: 0, droop: -6, eyesClosed: false, brows: 0.4, browLift: 0.7, mouth: 'open', mouthOpen: 0.7, noBlink: true};
 
 // ---------------------------------------------------------------- props
 const gunMetal = keep('gunMetal', () => new MeshStandardMaterial({color: '#2a2b2e', roughness: 0.45, metalness: 0.6, flatShading: true}));
 const gunWood = keep('gunWood', () => new MeshStandardMaterial({color: '#7a4a28', roughness: 0.7, flatShading: true}));
 /** A generic low-poly assault rifle, muzzle along +x, origin at the grip. */
-const Rifle: React.FC = () => (
+export const Rifle: React.FC = () => (
   <group position={[0.02, 0.06, 0]}>
     <mesh geometry={boxG(0.34, 0.07, 0.045)} material={gunMetal} position={[0.06, 0, 0]} castShadow />
     <mesh geometry={cylG(0.012, 0.012, 0.34, 6)} material={gunMetal} position={[0.38, 0.01, 0]} rotation={[0, 0, Math.PI / 2]} />
@@ -141,7 +141,7 @@ const Flag: React.FC<{a: Vector3; b: Vector3; t: number}> = ({a, b, t}) => {
 // ---------------------------------------------------------------- camp dressing (reference-style busy set)
 const mud = ['#b8946a', '#c4a074', '#a88660', '#bf9a6c'];
 /** A flat-roofed mud-brick house with a dark doorway, windows and a parapet. */
-const House: React.FC<{x: number; z: number; w: number; h: number; d: number; ry?: number; c: number}> = ({x, z, w, h, d, ry = 0, c}) => (
+export const House: React.FC<{x: number; z: number; w: number; h: number; d: number; ry?: number; c: number}> = ({x, z, w, h, d, ry = 0, c}) => (
   <group position={[x, 0, z]} rotation={[0, ry, 0]}>
     <mesh geometry={boxG(w, h, d)} material={flat(mud[c % 4], 0.95)} position={[0, h / 2, 0]} castShadow receiveShadow />
     <mesh geometry={boxG(w + 0.12, 0.16, d + 0.12)} material={flat(mud[(c + 1) % 4], 0.95)} position={[0, h + 0.08, 0]} castShadow />
@@ -152,7 +152,7 @@ const House: React.FC<{x: number; z: number; w: number; h: number; d: number; ry
     ))}
   </group>
 );
-const Palm: React.FC<{x: number; z: number; s?: number; t: number; i: number}> = ({x, z, s = 1, t, i}) => (
+export const Palm: React.FC<{x: number; z: number; s?: number; t: number; i: number}> = ({x, z, s = 1, t, i}) => (
   <group position={[x, 0, z]} scale={s}>
     {[0, 1, 2, 3, 4].map((k) => (
       <mesh key={k} geometry={cylG(0.13 - k * 0.012, 0.15 - k * 0.012, 0.95, 7)} material={flat(k % 2 ? '#7a5c3c' : '#6b4e32')} position={[k * k * 0.03, 0.47 + k * 0.9, 0]} rotation={[0, 0, -k * 0.05]} castShadow />
@@ -165,7 +165,7 @@ const Palm: React.FC<{x: number; z: number; s?: number; t: number; i: number}> =
     </group>
   </group>
 );
-const Truck: React.FC<{x: number; z: number; ry: number}> = ({x, z, ry}) => (
+export const Truck: React.FC<{x: number; z: number; ry: number}> = ({x, z, ry}) => (
   <group position={[x, 0, z]} rotation={[0, ry, 0]}>
     <mesh geometry={boxG(3.4, 0.6, 1.6)} material={flat('#d8d2c4', 0.5, 0.2)} position={[0, 0.75, 0]} castShadow receiveShadow />
     <mesh geometry={boxG(1.4, 0.75, 1.5)} material={flat('#d8d2c4', 0.5, 0.2)} position={[0.85, 1.4, 0]} castShadow />
@@ -176,10 +176,10 @@ const Truck: React.FC<{x: number; z: number; ry: number}> = ({x, z, ry}) => (
     ))}
   </group>
 );
-const Bush: React.FC<{x: number; z: number; s: number; i: number}> = ({x, z, s, i}) => (
+export const Bush: React.FC<{x: number; z: number; s: number; i: number}> = ({x, z, s, i}) => (
   <mesh geometry={keep('bush', () => new IcosahedronGeometry(0.5, 0))} material={flat(i % 2 ? '#7d8a4a' : '#6b7a40', 0.9)} position={[x, 0.18 * s, z]} scale={[s, s * 0.6, s]} rotation={[0, i, 0]} castShadow />
 );
-const Barrel: React.FC<{x: number; z: number; c: string}> = ({x, z, c}) => (
+export const Barrel: React.FC<{x: number; z: number; c: string}> = ({x, z, c}) => (
   <mesh geometry={cylG(0.28, 0.28, 0.85, 10)} material={flat(c, 0.6, 0.3)} position={[x, 0.42, z]} castShadow receiveShadow />
 );
 /** A striped cloth canopy on four poles. */
@@ -189,7 +189,7 @@ const canopyTex = keep('canopyTex', () => canvasTex(64, 64, (g) => {
     g.fillRect(k * 8, 0, 8, 64);
   }
 }));
-const Canopy: React.FC<{x: number; z: number; t: number}> = ({x, z, t}) => (
+export const Canopy: React.FC<{x: number; z: number; t: number}> = ({x, z, t}) => (
   <group position={[x, 0, z]}>
     {[[-1.3, -1], [1.3, -1], [-1.3, 1], [1.3, 1]].map(([a, b], k) => (
       <mesh key={k} geometry={cylG(0.04, 0.04, 2.3, 5)} material={flat('#5a3e26')} position={[a, 1.15, b]} castShadow />
@@ -201,7 +201,7 @@ const Canopy: React.FC<{x: number; z: number; t: number}> = ({x, z, t}) => (
 );
 const MOTES = Array.from({length: 46}, (_, i) => ({x: (rnd(i) - 0.5) * 14, y: 0.3 + rnd(i + 9) * 3.2, z: 2 - rnd(i + 4) * 10, s: 0.015 + rnd(i + 2) * 0.03, v: 0.2 + rnd(i + 6) * 0.4}));
 /** Sunlit dust drifting through the air. */
-const Dust: React.FC<{t: number; cx?: number}> = ({t, cx = 0}) => (
+export const Dust: React.FC<{t: number; cx?: number}> = ({t, cx = 0}) => (
   <group>
     {MOTES.map((m, i) => (
       <mesh key={i} geometry={keep('mote', () => new IcosahedronGeometry(1, 0))} material={keep('moteM', () => new MeshBasicMaterial({color: '#fff2d0', transparent: true, opacity: 0.55}))} position={[cx + m.x + ((t * m.v) % 6) - 3, m.y + 0.15 * Math.sin(t * 0.8 + i), m.z]} scale={m.s} />
@@ -212,7 +212,7 @@ const Dust: React.FC<{t: number; cx?: number}> = ({t, cx = 0}) => (
 // ---------------------------------------------------------------- sets
 const rock = keep('rock', () => new DodecahedronGeometry(1, 0));
 const tentG = keep('tent', () => new ConeGeometry(1.6, 2.2, 4));
-const Camp: React.FC<{t: number}> = ({t}) => (
+export const Camp: React.FC<{t: number}> = ({t}) => (
   <group>
     <mesh geometry={planeG} material={flat('#c8a878', 0.95)} rotation={[-Math.PI / 2, 0, 0]} scale={[80, 80, 1]} receiveShadow />
     {/* rocky mountains */}
@@ -264,7 +264,7 @@ const Camp: React.FC<{t: number}> = ({t}) => (
   </group>
 );
 
-const rugTex = (k: number) =>
+export const rugTex = (k: number) =>
   keep('rug' + k, () =>
     canvasTex(64, 128, (g) => {
       g.fillStyle = ['#9c2b2b', '#a8452a', '#7a2440'][k % 3];
@@ -284,7 +284,7 @@ const rugTex = (k: number) =>
     }),
   );
 const DOTS = Array.from({length: 40}, (_, i) => ({a: rnd(i) * Math.PI * 2, e: (rnd(i + 7) - 0.3) * 1.2, c: ['#ff5fa8', '#5fd0ff', '#ffe25a', '#b46bff', '#ffffff'][i % 5]}));
-const Cave: React.FC<{t: number}> = ({t}) => (
+export const Cave: React.FC<{t: number}> = ({t}) => (
   <group>
     <mesh geometry={keep('caveShell', () => new DodecahedronGeometry(9, 1))} material={keep('caveMat', () => new MeshStandardMaterial({color: '#5a4a3e', roughness: 0.95, flatShading: true, side: BackSide}))} position={[0, 3, -2]} scale={[1, 0.55, 1.2]} />
     <mesh geometry={planeG} material={flat('#6e5c4a', 0.95)} rotation={[-Math.PI / 2, 0, 0]} scale={[30, 30, 1]} receiveShadow />
@@ -310,18 +310,27 @@ const Cave: React.FC<{t: number}> = ({t}) => (
 );
 
 // ---------------------------------------------------------------- shots
-const Canvas3D: React.FC<{cam: Cam; sky: string; fog?: [number, number]; indoor?: boolean; children: React.ReactNode; alpha?: boolean}> = ({cam, sky, fog = [20, 90], indoor, children, alpha}) => (
+export const Canvas3D: React.FC<{cam: Cam; sky: string; fog?: [number, number]; indoor?: boolean; night?: boolean; children: React.ReactNode; alpha?: boolean}> = ({cam, sky, fog = [20, 90], indoor, night, children, alpha}) => (
   <ThreeCanvas width={WIDTH} height={HEIGHT} frameloop="demand" dpr={1} shadows="variance" gl={alpha ? {antialias: true, alpha: true, premultipliedAlpha: false} : {antialias: true}} camera={{fov: cam.fov, position: [0, 2, 5]}}>
     {alpha ? null : <color attach="background" args={[sky]} />}
     {alpha ? null : <fog attach="fog" args={[sky, fog[0], fog[1]]} />}
     <CameraRig cam={{...cam, far: 200}} />
+    {night ? (
+      <>
+        <Environment intensity={0.12} />
+        <Daylight center={v3(0, 0, -1)} extent={10} offset={[6, 12, -6]} color="#8fa6e0" intensity={0.7} sky="#2a3a66" ground="#1a1410" fill={0.35} />
+      </>
+    ) : (
+      <>
     <Environment intensity={indoor ? 0.35 : 0.55} />
-    <Daylight center={v3(0, 0, -1)} extent={10} offset={indoor ? [-3, 10, 6] : [-12, 10, 8]} color={indoor ? '#ffd6ee' : '#ffe2b8'} intensity={indoor ? 0.9 : 3.2} sky={indoor ? '#8a6aa0' : '#cfe0f2'} ground={indoor ? '#3a2a24' : '#d8bf94'} fill={indoor ? 0.6 : 1.0} />
-    {indoor ? null : <directionalLight position={[9, 5, -12]} intensity={1.7} color="#ffb878" />}
+      <Daylight center={v3(0, 0, -1)} extent={10} offset={indoor ? [-3, 10, 6] : [-12, 10, 8]} color={indoor ? '#ffd6ee' : '#ffe2b8'} intensity={indoor ? 0.9 : 3.2} sky={indoor ? '#8a6aa0' : '#cfe0f2'} ground={indoor ? '#3a2a24' : '#d8bf94'} fill={indoor ? 0.6 : 1.0} />
+      {indoor ? null : <directionalLight position={[9, 5, -12]} intensity={1.7} color="#ffb878" />}
+    </>
+    )}
     {children}
   </ThreeCanvas>
 );
-const shadowCatch = keep('shadowCatch', () => new ShadowMaterial({opacity: 0.28}));
+export const shadowCatch = keep('shadowCatch', () => new ShadowMaterial({opacity: 0.28}));
 
 /** Hook: runway night in the cave. */
 const RUNWAY: BodySpec[] = [];
@@ -475,18 +484,18 @@ const ShotCamp: React.FC<{from?: number}> = ({from = T_CAMP}) => {
 const TENT_SKY = '#120d14';
 const tentShell = keep('tentShell', () => new ConeGeometry(3.4, 4.2, 6, 1, true));
 const tentMat = keep('tentMat', () => new MeshStandardMaterial({color: '#6e5238', roughness: 0.95, flatShading: true, side: BackSide}));
-const Candle: React.FC<{p: [number, number, number]; t: number; k: number}> = ({p, t, k}) => (
+export const Candle: React.FC<{p: [number, number, number]; t: number; k: number}> = ({p, t, k}) => (
   <group position={p}>
     <mesh geometry={cylG(0.05, 0.05, 0.18, 7)} material={flat('#f4ead6')} position={[0, 0.09, 0]} />
     <mesh geometry={keep('flameS', () => new ConeGeometry(0.03, 0.09, 5))} material={glowM('#ffc85a', 3)} position={[0, 0.23, 0]} scale={[1, 0.85 + 0.2 * Math.sin(t * 19 + k), 1]} />
   </group>
 );
 /** Head-relative position for props on his face (head is 0.74 scale on realistic characters). */
-const faceAt = (pose: Parameters<typeof handLocal>[0], up: number, fwd: number, side: number) => {
+export const faceAt = (pose: Parameters<typeof handLocal>[0], up: number, fwd: number, side: number) => {
   const n = to3(pose.neck, 0);
   return v3(n.x + (0.02 + 0.15 * fwd) * 0.74, n.y + (0.2 + 0.15 * up) * 0.74, side * 0.15 * 0.74);
 };
-const SITTING: BodySpec = {lean: -2, headTilt: -6, near: {thigh: 84, knee: 86, foot: 0}, far: {thigh: 80, knee: 84, foot: 0}, nearArm: [36, 40], farArm: [30, 44]};
+export const SITTING: BodySpec = {lean: -2, headTilt: -6, near: {thigh: 84, knee: 86, foot: 0}, far: {thigh: 80, knee: 84, foot: 0}, nearArm: [36, 40], farArm: [30, 44]};
 /** Night, inside a tent: face mask, cucumbers, candles. The leader opens the flap. */
 const ShotTent: React.FC = () => {
   const frame = useCurrentFrame();
@@ -689,9 +698,9 @@ const ShotLeader: React.FC = () => {
 };
 
 // ---------------------------------------------------------------- overlays
-const SERIF = 'Georgia, "DejaVu Serif", "Times New Roman", serif';
+export const SERIF = 'Georgia, "DejaVu Serif", "Times New Roman", serif';
 const SHADOW = '0 2px 8px rgba(0,0,0,.5)';
-const Caption: React.FC<{parts: [string, boolean][]}> = ({parts}) => (
+export const Caption: React.FC<{parts: [string, boolean][]}> = ({parts}) => (
   <div style={{position: 'absolute', top: 400, left: 30, right: 30, textAlign: 'center', fontFamily: SERIF, fontStyle: 'italic', fontSize: 58, color: '#fff', textShadow: SHADOW, lineHeight: 1.15}}>
     {parts.map(([s, hl], i) => (
       <span key={i} style={hl ? {color: '#ffd23a', fontWeight: 700} : undefined}>
@@ -700,7 +709,7 @@ const Caption: React.FC<{parts: [string, boolean][]}> = ({parts}) => (
     ))}
   </div>
 );
-const Counter: React.FC<{n: number; day: string}> = ({n, day}) => (
+export const Counter: React.FC<{n: number; day: string}> = ({n, day}) => (
   <div style={{position: 'absolute', top: 150, left: 40, fontFamily: FONT, color: '#fff', textShadow: SHADOW}}>
     <div style={{fontWeight: 700, fontSize: 30, letterSpacing: 1.5}}>TIMES NEARLY CAUGHT</div>
     <div style={{fontWeight: 800, fontSize: 110, lineHeight: 1}}>{n}</div>
@@ -710,7 +719,7 @@ const Counter: React.FC<{n: number; day: string}> = ({n, day}) => (
 
 
 /** Cinematic grade over the 3D: warm low end, cool sky, soft bloom, vignette and fine grain. */
-const Grade: React.FC<{frame: number}> = ({frame}) => (
+export const Grade: React.FC<{frame: number}> = ({frame}) => (
   <>
     <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(70,140,190,0.22) 0%, rgba(0,0,0,0) 40%, rgba(255,150,60,0.20) 100%)', mixBlendMode: 'soft-light'}} />
     <AbsoluteFill style={{background: 'radial-gradient(ellipse at 30% 25%, rgba(255,226,170,0.20) 0%, rgba(255,226,170,0) 55%)', mixBlendMode: 'screen'}} />

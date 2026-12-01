@@ -55,6 +55,12 @@ export type Style = {
   beard?: boolean;
   /** A long beard hanging down to the chest (with beard). */
   beardLong?: boolean;
+  /** Salon-fresh long beard: glossy, with a braid and a pink bead at the tip. */
+  beardGlam?: boolean;
+  /** Dry, frizzy long beard: wiry tufts sticking out. */
+  beardFrizz?: boolean;
+  /** A tiny stuck-on fake moustache (a "disguise"), in this colour. */
+  fakeMo?: string;
   /** A hat on top of the head. */
   hat?: {kind: 'fedora' | 'hardhat' | 'cap' | 'turban' | 'bandana'; color: string; band: string};
   /** Dark sunglasses. */
@@ -565,6 +571,7 @@ const Head: React.FC<{pose: Pose; frame: number; look: Look; st: Style; M: Mats}
           <Hair st={st} M={M} />
           {st.hat ? st.hat.kind === 'turban' ? <Turban color={st.hat.color} /> : st.hat.kind === 'bandana' ? <Bandana /> : st.hat.kind === 'hardhat' ? <HardHat color={st.hat.color} /> : st.hat.kind === 'cap' ? <Cap color={st.hat.color} brim={st.hat.band} /> : <Fedora color={st.hat.color} band={st.hat.band} /> : null}
           {st.shades ? <Shades color={st.shadesColor} /> : null}
+          {st.fakeMo ? <mesh geometry={sphere(1)} material={keepMat('fakeMo' + st.fakeMo, () => new MeshStandardMaterial({color: st.fakeMo, roughness: 0.9}))} position={surf(1, -0.22, 0, R + 0.03)} scale={[0.02, 0.016, 0.06]} /> : null}
           {st.beard ? (
             // short full beard: a shell hugging the lower face from ear to ear, chin a touch fuller, moustache
             <group>
@@ -573,7 +580,20 @@ const Head: React.FC<{pose: Pose; frame: number; look: Look; st: Style; M: Mats}
               <mesh geometry={burnGeoB} material={M.hair} scale={1.03} />
               <mesh geometry={sphere(1)} material={M.hair} position={surf(0.8, -0.75, 0, R * 0.95)} scale={[0.04, 0.03, 0.05]} castShadow />
               <mesh geometry={sphere(1)} material={M.hair} position={surf(1, -0.27, 0, R - 0.002)} scale={[0.012, 0.011, 0.05]} />
-              {st.beardLong ? <mesh geometry={longBeardGeo} material={M.hair} position={[0.085, -0.25, 0]} rotation={[0, 0, Math.PI - 0.12]} scale={[0.75, 1, 1.05]} castShadow /> : null}
+              {st.beardLong ? <mesh geometry={longBeardGeo} material={st.beardGlam ? glossHair(st.hair) : M.hair} position={[0.085, -0.25, 0]} rotation={[0, 0, Math.PI - 0.12]} scale={[0.75, 1, 1.05]} castShadow /> : null}
+              {st.beardLong && st.beardGlam ? (
+                <group>
+                  {[0, 1, 2, 3].map((k) => (
+                    <mesh key={k} geometry={sphere(0.024 - k * 0.002)} material={glossHair(st.hair)} position={[0.11 + k * 0.004, -0.42 - k * 0.04, 0]} castShadow />
+                  ))}
+                  <mesh geometry={sphere(0.026)} material={pinkBead} position={[0.125, -0.6, 0]} />
+                </group>
+              ) : null}
+              {st.beardLong && st.beardFrizz
+                ? [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
+                    <mesh key={k} geometry={frizzGeo} material={M.hair} position={[0.09 + 0.02 * Math.sin(k * 2), -0.2 - (k % 4) * 0.05, (k < 4 ? 1 : -1) * (0.05 + (k % 4) * 0.008)]} rotation={[(k < 4 ? 1 : -1) * (1.1 + 0.3 * Math.sin(k)), 0, -0.4 + 0.3 * Math.cos(k * 3)]} />
+                  ))
+                : null}
             </group>
           ) : null}
           <mesh geometry={sphere(0.028)} material={M.skin} position={surf(1, -0.04, 0, R + 0.008)} />
@@ -642,6 +662,14 @@ const Head: React.FC<{pose: Pose; frame: number; look: Look; st: Style; M: Mats}
 };
 
 const longBeardGeo = new ConeGeometry(0.1, 0.3, 7);
+const frizzGeo = new ConeGeometry(0.018, 0.09, 4);
+const propMatCache = new Map<string, MeshStandardMaterial>();
+const keepMat = (k: string, make: () => MeshStandardMaterial) => {
+  if (!propMatCache.has(k)) propMatCache.set(k, make());
+  return propMatCache.get(k)!;
+};
+const glossHair = (c: string) => keepMat('gloss' + c, () => new MeshStandardMaterial({color: c, roughness: 0.18, metalness: 0.15}));
+const pinkBead = new MeshStandardMaterial({color: '#ff4fa8', roughness: 0.2, metalness: 0.3, emissive: '#ff4fa8', emissiveIntensity: 0.4});
 const robeGeo = new CylinderGeometry(0.17, 0.27, 1, 10, 1, true);
 /** Long robe skirt from the waist to the shins. */
 const Robe: React.FC<{pose: Pose; M: Mats}> = ({pose, M}) => {
