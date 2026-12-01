@@ -278,12 +278,16 @@ print("output frames", sum(int(round(s[1] * FPS)) for s in SHOTS))
 
 exec(compile(partC, TS, "exec"), G)
 if "--norender" in ARGV: sys.exit(0)
+prev_name = None
 only = None
 if "--frames" in ARGV: only = {int(x) for x in ARGV[ARGV.index("--frames") + 1].split(",")}
 for k, name, ts, rate in out_frames():
     path = OUT.rstrip("/") + f"/t_{k:04d}.png"
     if only is not None and k not in only: continue
     if only is None and os.path.exists(path): continue
+    if rate == 0 and only is None and os.path.exists(OUT.rstrip("/") + f"/t_{k - 1:04d}.png") and prev_name == name:
+        import shutil; shutil.copy(OUT.rstrip("/") + f"/t_{k - 1:04d}.png", path); continue   # frozen frame: reuse
+    prev_name = name
     fs = ts * FPS + 1; scn.frame_set(int(fs), subframe=fs - int(fs))
     if name == "replay":       # broadcast-style push-in on the arm
         u = min(1, (ts - 4.15) / 0.3); cam_d.lens = 17 + 15 * u * u * (3 - 2 * u)
