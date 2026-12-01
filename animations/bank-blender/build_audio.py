@@ -2,7 +2,7 @@
 banknotes in the air and the one voice line. Reuses the synth helpers from Ep. 1 (animations/fantastic-3d/build_audio.py).
 
 Usage: python3 build_audio.py <voice_dir> <out.wav>
-voice_dir holds again.mp3. Timings match T, LINES and STAMPS in scene.py.
+voice_dir holds sake.mp3. Timings match T, LINES and STAMPS in scene.py.
 """
 import importlib.util
 import os
@@ -25,7 +25,7 @@ at, add, tt, lowpass, highpass = ep1.at, ep1.add, ep1.tt, ep1.lowpass, ep1.highp
 rng = np.random.default_rng(41)
 
 T = dict(hookEnd=2.0, rewindEnd=2.6, enter=4.8, rip=7.9, quiet=10.2, title=13.1)
-LINES = [('again', 5.5)]
+LINES = [('sake', 5.2)]
 STAMPS = [2.95, 3.65, 4.35, 5.05, 6.95, 7.65, 8.35, 9.05, 9.75, 11.15]
 
 

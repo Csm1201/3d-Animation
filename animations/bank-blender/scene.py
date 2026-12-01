@@ -25,8 +25,8 @@ FPS, DUR = 30, 14.0
 base.FPS = FPS
 # timeline (seconds). Hook first: frames 0..hookEnd show the vault door sliding through the lobby, slowed down.
 T = dict(hookEnd=2.0, rewindEnd=2.6, enter=4.8, wide=4.8, rip=7.9, action=7.3, quiet=10.2, title=13.1)
-LINES = dict(again=(5.5, 'again'))
-TALK = [(5.57, 6.77)]              # spoken span (set from the voice file)
+LINES = dict(sake=(5.2, 'sake'))
+TALK = [(5.31, 6.08), (6.28, 7.27)]              # spoken span (set from the voice file)
 HOOK_S = (8.14, 8.36)             # story span the hook plays in slow motion (the door is already sliding on frame 0)
 STAMPS = [2.95, 3.65, 4.35, 5.05, 6.95, 7.65, 8.35, 9.05, 9.75, 11.15]   # story times the stamp hits the paper
 

@@ -12,12 +12,12 @@
 | 0.0–2.0 | **Hook**: facing the cashier's window, slow motion | Already happening from frame 1: behind him the round vault door skids across the lobby on a tow rope, sparks under it, banknotes everywhere. He stamps a form, then sips his coffee. One note lands on his head. | Text (top): **"GTA 6 bank cashiers on a normal Tuesday:"** | Metal scraping (slowed), notes fluttering, a stamp |
 | 2.0–2.6 | Same shot, rewinding | Fast rewind: the notes fly back, the door slides back onto the vault. | Text: **"10 SECONDS EARLIER"** | Tape rewind |
 | 2.6–4.8 | Same angle, calm | A quiet bank at sunset. He stamps forms in a slow rhythm, coffee beside him. | | Soft lobby music, stamp, stamp, clock ticking |
-| 4.8–7.2 | Wider, from the lobby | The player walks in past his window with their back to us, a duffel bag on their back and a tow rope trailing behind, and goes straight to the vault to hook the rope onto the door wheel. He watches them go by, sighs, and goes back to stamping. | NPC: **"Not you again."** (weary, flat) | Door chime, footsteps, hook clink |
+| 4.8–7.2 | Wider, from the lobby | The player walks in past his window with their back to us, a duffel bag on their back and a tow rope trailing behind, and goes straight to the vault to hook the rope onto the door wheel. He watches them go by, sighs, and goes back to stamping. | NPC: **"Oh, for fuck's sake."** (really fed up) | Door chime, footsteps, hook clink |
 | 7.2–10.2 | Facing his window (the hook, now at real speed) | Outside, a car revs (heard, not seen). The rope snaps tight and the vault door rips off and slides across the lobby, past the camera and out. Banknotes blow everywhere. The player climbs into the vault. He keeps stamping. | | Engine, rope twang, metal crash, notes fluttering |
 | 10.2–13.1 | Close on him | The lobby is quiet again, notes still drifting down. One lands on the form in front of him. He looks at it, stamps it, slides a "NEXT WINDOW PLEASE" sign across, and takes a sip. | Sign: **"NEXT WINDOW PLEASE"** | A last stamp, the sign sliding, a sip |
 | 13.1–14.0 | **Title card** over the last shot, darkened | Title slams in, five stars pop, episode sticker. | **"LIFE AS A GTA 6 NPC"** · **"EP. 4: THE BANK"** | Whoosh, sting |
 
-**Beat:** hook (vault door sliding past, money in the air, he's stamping forms) → rewind → a quiet bank → the player walks in: "Not you again." → the vault door goes → he stamps the note that lands on his desk and puts up "NEXT WINDOW PLEASE" → title.
+**Beat:** hook (vault door sliding past, money in the air, he's stamping forms) → rewind → a quiet bank → the player walks in: "Oh, for fuck's sake." → the vault door goes → he stamps the note that lands on his desk and puts up "NEXT WINDOW PLEASE" → title.
 
 **Why it should work:**
 - Frame 1 reads with the sound off: a vault door and a cloud of money behind a man who is doing paperwork.
@@ -34,6 +34,6 @@
 **Voices:** NPC (George, as Eps. 1–3). The player says nothing.
 
 **Lines:**
-1. NPC: "Not you again." (weary, flat; his only line)
+1. NPC: "Oh, for fuck's sake." (really fed up; his only line)
 
 **Sound effects:** lobby music, clock, rubber stamp, door chime, footsteps, bag thump, hook clink, engine, rope twang, metal crash and scrape, notes fluttering, coffee sip, tape rewind, title sting
