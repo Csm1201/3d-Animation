@@ -550,7 +550,7 @@ def make_player(name, team, skin_i):
     pb = rig.pose.bones
     legs = [(pb["thigh.L"], pb["shin.L"]), (pb["thigh.R"], pb["shin.R"])]
     arms = [(pb["upperarm.L"], pb["forearm.L"]), (pb["upperarm.R"], pb["forearm.R"])]
-    return root, body, legs, arms
+    return root, body, legs, arms, pb
 
 ball_mat = bpy.data.materials.new("ball"); ball_mat.use_nodes = True
 bn = ball_mat.node_tree; bv = bn.nodes.new("ShaderNodeTexVoronoi"); bv.inputs["Scale"].default_value = 4
@@ -593,7 +593,9 @@ def angdiff(a, b): return (a - b + math.pi) % (2 * math.pi) - math.pi
 
 for name, (team, sk, keys) in P.items():
     tick('player ' + name)
-    root, body, legs, arms = make_player(name, team, sk)
+    root, body, legs, arms, pbs = make_player(name, team, sk)
+    root.scale = (random.uniform(0.95, 1.05),) * 3          # players aren't all the same height
+    breath = random.uniform(0, 6.28)
     path = smooth_path(keys, frames, 6 * FPS // 30)
     ph, prev, heading, spd_s = random.uniform(0, 6.28), path[0], None, 0.0
     for i, f in enumerate(frames):
@@ -645,7 +647,15 @@ for name, (team, sk, keys) in P.items():
                 arms[1][0].rotation_euler = (2.2 - 1.0 * w, 0, 0.3 + 0.3 * w)
                 body.rotation_euler = (-math.radians(ln), math.radians(18 * w + 8 * w * math.sin(t * 2.2)), 0)
                 body.keyframe_insert("rotation_euler", frame=f)
-        for pr in legs + arms:
+        # upper body: shoulders counter-rotate against the hips, breathing, head follows the ball
+        down = name == "B2" and t > 5.45
+        pbs["hips"].rotation_euler = (0, 0.12 * sw, 0)
+        pbs["chest"].rotation_euler = (0.03 * math.sin(t * 1.6 + breath) * (1 - amp), -0.22 * sw, 0)
+        bd = bpath[i] - p; look = angdiff(math.atan2(-bd.x, bd.y), heading)
+        look = 0.0 if down else max(-1.0, min(1.0, look))
+        hs = look if f == 1 else hs + (look - hs) * KF(0.15)
+        pbs["neck"].rotation_euler = (0, 0.4 * hs, 0); pbs["head"].rotation_euler = (-0.08, 0.6 * hs, 0)
+        for pr in legs + arms + [(pbs["hips"], pbs["chest"], pbs["neck"], pbs["head"])]:
             for o in pr: o.keyframe_insert("rotation_euler", frame=f)
 
 ball.rotation_mode = "QUATERNION"
@@ -678,13 +688,13 @@ for i, f in enumerate(frames):
     look = bpath[i] if t < 6.2 else Vector((43.8, 73.6))  # ball, then the foul
     d = Vector((look.x - p.x, look.y - p.y))
     yaw = math.atan2(-d.x, d.y)
-    yaw_s = yaw if yaw_s is None else yaw_s + (yaw - yaw_s) * KF(0.12)
-    bob = min(1, speed / 4) * 0.035 * math.sin(dist / 1.1 * 2 * math.pi)
-    sway = min(1, speed / 4) * 0.012 * math.sin(dist / 2.2 * 2 * math.pi)
+    yaw_s = yaw if yaw_s is None else yaw_s + (yaw - yaw_s) * KF(0.07)
+    bob = min(1, speed / 4) * 0.012 * math.sin(dist / 1.1 * 2 * math.pi)
+    sway = min(1, speed / 4) * 0.004 * math.sin(dist / 2.2 * 2 * math.pi)
     shake = 0.0
-    if 6.0 < t < 6.6: shake = 0.008 * math.sin(t * 90)
+    if 6.0 < t < 6.6: shake = 0.0025 * math.sin(t * 38) * math.sin(math.pi * (t - 6.0) / 0.6)
     cam.location = (p.x, p.y, 1.74 + bob)
-    cam.rotation_euler = (math.radians(84) + bob * 0.6 + shake, sway + shake, yaw_s)
+    cam.rotation_euler = (math.radians(84) + bob * 0.25 + shake, sway + shake, yaw_s)
     cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
 
 # ---- ref arm: whistle (right) then yellow card (left), parented to camera
