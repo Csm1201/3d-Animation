@@ -48,24 +48,19 @@ They scatter.
 
 FIGHTERS flip crates and peer under the truck. FIGHTER 1 pulls the lid off a barrel.
 
-Inside, crouched, is HIM, in the huge fake beard. They stare at each other. A long beat.
+Inside, crouched, is HIM, in the huge fake beard. FIGHTER 1 squints at him, then his face lights up. He thinks it's a comrade he knows.
 
 > **FIGHTER 1**
-> ...Who are you?
+> *(friendly, a bit annoyed)*
+> Gary! What are you doing in a barrel? Boss wants everyone searching. Yalla!
+
+A beat. HIM takes the out.
 
 > **HIM**
 > *(fake deep voice, the Part 1 one)*
-> Me? I'm... Gary. Normal guy. Very straight.
+> ...Yes. Me. Gary. Very normal. Coming.
 
-A beat. He climbs out and dusts himself off.
-
-> **HIM** *(still deep)*
-> I'm also looking for him.
-
-FIGHTER 1 considers this, then shrugs and hands him a torch.
-
-> **FIGHTER 1**
-> ...Welcome to the team, Gary.
+FIGHTER 1 hauls him out by the arm, claps him on the back and hands him a torch. HIM looks at the torch, then at the camera.
 
 *Comedy sting.* **COUNTER:** 1
 
@@ -175,6 +170,6 @@ When it clears, the chair is empty. Only the fake beard is left on the seat.
 
 ## Lines by voice
 
-- **HIM** (Liam). Fake deep voice: "Me? I'm... Gary. Normal guy. Very straight.", "I'm also looking for him.", "Not here!", "I saw him go THAT way!", "Evidence! He's close!", "Short. Ugly. Bad skin." Cracking: "Well... the cheekbones are nice. And the skin, flawless actually—". Full camp: "...and that boa? It SERVED!", "Mwah! Bye, Gary's friends!"
+- **HIM** (Liam). Fake deep voice: "...Yes. Me. Gary. Very normal. Coming.", "Not here!", "I saw him go THAT way!", "Evidence! He's close!", "Short. Ugly. Bad skin." Cracking: "Well... the cheekbones are nice. And the skin, flawless actually—". Full camp: "...and that boa? It SERVED!", "Mwah! Bye, Gary's friends!"
 - **BOSS** (Haytham, accented, subtitled): "Find him. Yalla!", "You. Describe the gay man.", "...This man?", "...BOMBOCLAAT."
-- **FIGHTERS** (Callum): "Yes, boss!", "...Who are you?", "...Welcome to the team, Gary.", "...Hm."
+- **FIGHTERS** (Callum): "Yes, boss!", "Gary! What are you doing in a barrel? Boss wants everyone searching. Yalla!", "...Hm."
