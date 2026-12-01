@@ -21,14 +21,22 @@ base = importlib.util.module_from_spec(_spec); sys.modules['ep1_scene'] = base; 
 from ep1_scene import (B, CONV, S, apply_person, box, box_mesh, clamp, cyl_mesh, ease, emissive, fk, hexc, hsh,  # noqa: E402
                        lerp, link, make_person, mat, new_obj, person_root, pose_of, prog, sphere_mesh, torso_mesh, tube_mesh)
 
-FPS, DUR = 30, 14.0
+FPS, DUR = 30, 17.3
 base.FPS = FPS
 # timeline (seconds). Hook first: frames 0..hookEnd show the vault door sliding through the lobby, slowed down.
-T = dict(hookEnd=2.0, rewindEnd=2.6, enter=4.8, wide=4.8, rip=7.9, action=7.3, quiet=10.2, title=13.1)
-LINES = dict(sake=(5.2, 'sake'))
-TALK = [(5.31, 6.08), (6.28, 7.27)]              # spoken span (set from the voice file)
-HOOK_S = (8.14, 8.36)             # story span the hook plays in slow motion (the door is already sliding on frame 0)
-STAMPS = [2.95, 3.65, 4.35, 5.05, 6.95, 7.65, 8.35, 9.05, 9.75, 11.15]   # story times the stamp hits the paper
+# customer (2.6) -> the player walks in with a gun (enter) -> over the player's shoulder: the cashier hands over the cash (ots)
+# -> the player runs to the vault (wide2) -> the door goes (action, rip) -> quiet -> title
+T = dict(hookEnd=2.0, rewindEnd=2.6, enter=4.2, wide=4.2, ots=5.15, wide2=8.6, action=10.6, rip=11.2, quiet=13.5, title=16.4)
+SH = 3.3                          # the vault part of the story moved this much later when the hold-up was added
+LINES = dict(sake=(6.0, 'sake'))
+TALK = [(6.11, 6.88), (7.08, 8.07)]              # spoken span (set from the voice file)
+HOOK_S = (11.44, 11.66)           # story span the hook plays in slow motion (the door is already sliding on frame 0)
+STAMPS = [2.95, 3.65, 9.55, 10.25, 10.95, 11.65, 12.35, 13.05, 14.45]   # story times the stamp hits the paper
+WIN = (-.05, 1.15)                # where the player stands for the hold-up (x, z)
+WIN_ROT = math.pi + .275          # ...turned to face the cashier
+WIN2 = (-.05, .75)                # one step closer, to take the cash
+WIN2_ROT = math.pi + .36
+CUST = (-.62, .72)                # the customer at his window
 
 CASH = (-.55, -.62)               # where the cashier stands (x, z), facing the lobby (+z)
 COUNTER_TOP = 1.05
@@ -38,6 +46,7 @@ EXIT = Vector((1.05, .35, 9.0))    # where the tow rope leaves through the front
 PAD = Vector((CASH[0] + .12, COUNTER_TOP + .012, -.2))    # the form he stamps
 SIGN_X = (.3, -.5)                 # the NEXT WINDOW PLEASE sign slides from the end of the counter to his window
 N_NOTES = 170
+GIVE = Vector((-.22, COUNTER_TOP + .045, .1))     # where he puts the cash down for the player
 INK = (PAD.x - .2, PAD.z + .12)       # ink pad (x, z), where the stamp is left at the end
 
 
@@ -264,6 +273,16 @@ def build_people():
     hood = new_obj('player_hood', sphere_mesh('player_hood', .15, 24, 16), hood_m, smooth=True); hood.parent = pl['head']; hood.location = (0, .02, .02); hood.scale = (.95, 1.05, 1.12)
     face = new_obj('player_face', sphere_mesh('player_face', .11, 16, 12), mat('player_void', (.004, .004, .005), .9)); face.parent = pl['head']; face.location = (0, -.07, 0); face.scale = (.8, .7, 1)
     S['player'] = pl
+    cu = make_person('cust', dict(skin=0xf0c8a0, pants=0x3a5a8c, shirt=0xf2c230, hair=0xd9d9d9, shoes=0x7a3b2a, longHair=True))
+    S['cust'] = cu
+    gun = bpy.data.objects.new('gun', None); link(gun); S['gun'] = gun
+    gm = mat('gunmetal', (.03, .03, .035), rough=.35, metal=.8)
+    for nm, size, loc in (('gun_slide', (.04, .24, .055), (0, .07, .03)), ('gun_grip', (.036, .06, .12), (0, -.02, -.045)), ('gun_guard', (.02, .07, .012), (0, .04, -.02))):
+        o = box(nm, size, loc, gm); o.parent = gun
+    bundle = bpy.data.objects.new('bundle', None); link(bundle); S['bundle'] = bundle
+    for k in range(2):
+        o = box(f'bundle{k}', (.19, .1, .045), (0, 0, k * .047 - .0235), S['note_g']); o.parent = bundle
+        o = box(f'bundle_band{k}', (.05, .102, .047), (0, 0, k * .047 - .0235), mat('band', (.95, .93, .85), .6)); o.parent = bundle
     bag = new_obj('bag', cyl_mesh('bag', .16, .16, .6, 20), mat('bag', hexc(0x20242c), .7), smooth=True); S['bag'] = bag
     bv = bag.modifiers.new('bev', 'BEVEL'); bv.width = .06; bv.segments = 3
     st = box('bag_strap', (.05, .34, .62), (0, 0, 0), mat('bag_strap', (.05, .05, .05), .6)); st.parent = bag
@@ -288,7 +307,7 @@ def story_time(t):
     if t < T['hookEnd']:                      # hook: the door slides through the lobby, slowed down
         return lerp(*HOOK_S, t / T['hookEnd'])
     if t < T['rewindEnd']:                    # rewind: the door goes back on, the notes fly home
-        return lerp(HOOK_S[1], 4.5, ease(prog(t, T['hookEnd'], T['rewindEnd'])))
+        return lerp(HOOK_S[1], 3.3, ease(prog(t, T['hookEnd'], T['rewindEnd'])))
     return t
 
 
@@ -354,6 +373,10 @@ def consts():
         b1 = dict(bend=.42)
         C['sign_a'] = arm_ik(loc((SIGN_X[0] - .02, COUNTER_TOP + .2, -.02)), b1, 'R')
         C['sign_b'] = arm_ik(loc((SIGN_X[1] + .2, COUNTER_TOP + .2, -.02)), b1, 'R')
+        C['under'] = arm_ik(loc((CASH[0] + .22, COUNTER_TOP - .2, -.5)), b0, 'R')     # reaching for the cash behind the counter
+        C['give'] = arm_ik(loc((GIVE.x, GIVE.y + .11, GIVE.z - .06)), dict(bend=.4), 'R')
+        dx, dz = GIVE.x - WIN2[0], GIVE.z - WIN2[1]; cr, sr = math.cos(WIN2_ROT), math.sin(WIN2_ROT)
+        C['grab'] = arm_ik((dx * cr - dz * sr, GIVE.y + .08, dx * sr + dz * cr), dict(bend=.3), 'R')   # player-local
         C['hold'] = dict(shR=.5, elR=1.5, shzR=.15)                    # player: hook carried at his side
         C['attach'] = dict(shR=2.0, elR=.5, shzR=.1)
     return C
@@ -411,41 +434,76 @@ def update(frame):
         else:
             o.location = B(0, -40, 0)
     # ---------- the player ----------
-    walk_end, attach_end, side_end = 7.25, 7.6, 7.85
+    walk_end, attach_end, side_end = 7.25 + SH, 7.6 + SH, 7.85 + SH
+    arrive, leave, corner = 5.2, 9.1, 9.5
     hook_pos = None
-    if s < T['enter']:
+    hidden = s < T['enter'] or (t < T['rewindEnd'] and s < T['action'])
+    aimk = ease(prog(s, 5.2, 5.45)) * (1 - ease(prog(s, 8.95, 9.2)))          # the gun comes up
+    if hidden:
         proot = person_root(0, -60, 0); ppose = {}
     elif s < walk_end:
-        k = prog(s, T['enter'], walk_end)
-        proot = person_root(lerp(1.5, VAULT.x + .1, ease(k)), 0, lerp(3.8, VAULT.z + 1.15, k), math.pi)
-        ppose = pose_of('walk', s * 13, 1.2); ppose.update(c['hold'])
+        if s < arrive:                                       # walks in, straight to his window
+            k = prog(s, T['enter'], arrive)
+            proot = person_root(lerp(1.5, WIN[0], k), 0, lerp(3.8, WIN[1], k), math.pi + lerp(.46, .275, k))
+            ppose = pose_of('walk', s * 13, 1.2 * (1 - prog(k, .85, 1)))
+        elif s < leave:                                      # the hold-up
+            k = ease(prog(s, 8.4, 8.65))                      # steps up to the counter for the cash
+            proot = person_root(WIN[0], 0, lerp(WIN[1], WIN2[1], k), lerp(WIN_ROT, WIN2_ROT, k))
+            ppose = pose_of('walk', s * 13, .7 * (1 - abs(2 * k - 1))) if 0 < k < 1 else {}
+        elif s < corner:                                     # round the end of the counter...
+            k = prog(s, leave, corner)
+            proot = person_root(lerp(WIN2[0], .95, ease(k)), 0, lerp(WIN2[1], .55, k), lerp(WIN2_ROT, math.pi - .5, ease(prog(k, 0, .7))))
+            ppose = pose_of('walk', s * 15, 1.2 * prog(k, 0, .4))
+        else:                                                # ...and off to the vault
+            k = prog(s, corner, walk_end)
+            proot = person_root(lerp(.95, VAULT.x + .1, k), 0, lerp(.55, VAULT.z + 1.15, k), lerp(math.pi - .1, math.pi, prog(k, .6, 1)))
+            ppose = pose_of('walk', s * 15, 1.3)
+        grab = ease(prog(s, 8.6, 8.85)) * (1 - ease(prog(s, 8.92, 9.1)))
+        stash = ease(prog(s, 8.92, 9.1)) * (1 - ease(prog(s, 9.15, 9.3)))
+        hold = ease(prog(s, 9.25, 9.45))
+        aim_pose = dict(shL=1.5 + .015 * math.sin(s * 5), elL=.05, shzL=.0)
+        for kk, v in aim_pose.items():
+            ppose[kk] = lerp(ppose.get(kk, 0), v, aimk)
+        for kk in ('shR', 'elR', 'shzR'):
+            v = ppose.get(kk, 0)
+            v = lerp(v, c['grab'][kk], grab); v = lerp(v, dict(shR=-.7, elR=1.7, shzR=.1)[kk], stash); v = lerp(v, c['hold'][kk], hold)
+            ppose[kk] = v
+        ppose['bend'] = .3 * grab
     elif s < attach_end:
         k = ease(prog(s, walk_end, attach_end - .1))
         proot = person_root(VAULT.x + .1, 0, VAULT.z + 1.15, math.pi)
         ppose = blend(c['hold'], c['attach'], k)
-    elif s < 8.5:
+    elif s < 8.5 + SH:
         k = ease(prog(s, attach_end, side_end))
         proot = person_root(lerp(VAULT.x + .1, VAULT.x + 1.75, k), 0, VAULT.z + 1.15, math.pi)
         ppose = pose_of('walk', s * 13, .8 * (1 - abs(2 * k - 1)) + .0) if 0 < k < 1 else {}
-        ppose.update(shL=2.6 * ease(prog(s, 8.0, 8.25)), elL=.4, shR=2.6 * ease(prog(s, 8.0, 8.25)), elR=.4)   # arms up: it worked
+        ppose.update(shL=2.6 * ease(prog(s, 8.0 + SH, 8.25 + SH)), elL=.4, shR=2.6 * ease(prog(s, 8.0 + SH, 8.25 + SH)), elR=.4)   # arms up: it worked
     else:
-        k = ease(prog(s, 8.5, 9.5))
+        k = ease(prog(s, 8.5 + SH, 9.5 + SH))
         proot = person_root(lerp(VAULT.x + 1.75, VAULT.x + .2, ease(prog(k, 0, .6))), .0 + .32 * prog(k, .55, .8), lerp(VAULT.z + 1.15, VAULT.z - 1.5, k), math.pi)
         ppose = pose_of('walk', s * 13, 1.0 * (1 - prog(k, .9, 1)))
         ppose['bend'] = .5 * prog(k, .9, 1) * (.7 + .3 * math.sin(s * 8))
     PP, PM = apply_person(player, proot, ppose, (0, 0, 0), 1)
     S['bag'].matrix_world = PM @ Matrix.Translation(PP['chest'] + Vector((0, -.12, -.2))) @ Matrix.Rotation(.5, 4, 'Z') @ CONV.inverted()
-    hand_w = to_story(PM @ PP['handR'])
+    hand_w = to_story(PM @ PP['handR']); gun_w = to_story(PM @ PP['handL'])
+    yaw_p = math.atan2(proot[0][2], proot[2][2])               # which way the player faces
+    gun = S['gun']
+    if hidden or s >= 9.2:
+        gun.location = B(0, -40, 0)
+    else:
+        gun.matrix_world = (Matrix.Translation(B(gun_w.x, gun_w.y, gun_w.z)) @ Matrix.Rotation(yaw_p + math.pi, 4, 'Z')
+                            @ Matrix.Rotation(-1.35 * (1 - aimk), 4, 'X') @ Matrix.Diagonal(Vector((1.25, 1.25, 1.25, 1))))
     # ---------- hook and rope ----------
-    if s < T['enter']:
+    if hidden:
         hook_pos = Vector((0, -40, 0))
     elif s < attach_end - .1:
-        hook_pos = hand_w
+        hip_w = to_story(PM @ (PP['hipR'] + Vector((-.09, .02, 0))))        # clipped to his belt until he heads for the vault
+        hook_pos = hip_w.lerp(hand_w, ease(prog(s, 9.25, 9.45)))
     else:
         hook_pos = hub
     S['hook'].matrix_world = Matrix.Translation(B(*hook_pos)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
     r0, r1 = S['rope']
-    if s < T['enter']:
+    if hidden:
         place_seg(r0, B(0, -40, 0), B(0, -40, 1)); place_seg(r1, B(0, -41, 0), B(0, -41, 1))
     else:
         taut = ease(prog(s, T['rip'] - .32, T['rip'] - .08))
@@ -461,8 +519,11 @@ def update(frame):
     sip_end = ease(prog(q, 2.15, 2.5))
     hook_sip = ease(prog(t, .85, 1.25)) * (1 - ease(prog(t, 1.7, 1.98))) if t < T['hookEnd'] else 0
     sip = max(sip_end, hook_sip)
-    arm_r = blend(c['up'], c['down'], sk)
-    bend = .14
+    a1 = ease(prog(s, 7.2, 7.4)); a2 = ease(prog(s, 7.4, 7.75)); a3 = ease(prog(s, 7.75, 8.3))     # stamp down, reach under, cash up
+    a4 = ease(prog(s, 8.45, 8.85)); a5 = ease(prog(s, 8.95, 9.2))                                   # back to the stamp, pick it up
+    arm_r = blend(c['up'], c['down'], max(sk, a1 * (1 - a5)))
+    arm_r = blend(arm_r, c['under'], a2 * (1 - a3)); arm_r = blend(arm_r, c['give'], a3 * (1 - a4))
+    bend = lerp(.14, .4, a3 * (1 - a4))
     if q > 1.0:
         tgt = blend(c['sign_a'], c['sign_b'], slide)
         arm_r = blend(arm_r, tgt, reach); bend = lerp(.14, .42, reach)
@@ -471,18 +532,20 @@ def update(frame):
     arm_l = blend(c['cup_rest'], c['cup_sip'], sip)
     bend = lerp(bend, .05, sip)
     pose = dict(arm_r); pose.update(arm_l); pose['bend'] = bend
-    look = ease(prog(s, 5.0, 5.4)) * (1 - ease(prog(s, 6.5, 6.9)))                # watches the player walk past
-    sigh = ease(prog(s, 6.45, 6.75)) * (1 - ease(prog(s, 6.9, 7.2)))
-    yaw = lerp(.25, .95, prog(s, 5.2, 6.6)) * look
+    look = ease(prog(s, 5.4, 5.65)) * (1 - ease(prog(s, 8.9, 9.3)))               # looks up at the gun
+    sigh = ease(prog(s, 7.0, 7.3)) * (1 - ease(prog(s, 7.7, 8.0)))
+    yaw = .3 * look
     note_look = ease(prog(q, .35, .6)) * (1 - ease(prog(q, 1.0, 1.2)))
     cam_look = ease(prog(q, 2.45, 2.75))
-    pitch = .42 * (1 - look) * (1 - sip) * (1 - cam_look) + .12 * sigh - .1 * sip + .1 * note_look
+    pitch = .42 * (1 - look) * (1 - sip) * (1 - cam_look) + .2 * sigh - .1 * sip + .1 * note_look
     root = person_root(CASH[0], 0, CASH[1], 0)
     P, M = apply_person(npc, root, pose, (pitch, yaw, 0), m_npc)
     hand_r = to_story(M @ P['handR']); hand_l = to_story(M @ P['handL'])
     # the stamp: in his right hand until he lets go of it to slide the sign
     stamp = S['stamp']
-    if q < 1.05:
+    if 7.4 <= s < 8.85:
+        stamp.matrix_world = Matrix.Translation(B(PAD.x, COUNTER_TOP + .0, PAD.z))          # left on the form while he gets the cash
+    elif q < 1.05:
         stamp.matrix_world = Matrix.Translation(B(hand_r.x, hand_r.y - .145 + .0, hand_r.z))
     else:
         stamp.matrix_world = Matrix.Translation(B(INK[0], COUNTER_TOP + .025, INK[1]))      # parked on the ink pad
@@ -492,6 +555,26 @@ def update(frame):
     # coffee: in his left hand the whole time, upright
     cup.location = B(hand_l.x + .0, hand_l.y - .0, hand_l.z + .05)
     cup.rotation_euler = (0, 0, 0)
+    # ---------- the cash he hands over ----------
+    bundle = S['bundle']
+    if s < 7.6 or s >= 9.1 or t < T['rewindEnd']:
+        bundle.location = B(0, -40, 0); bundle.rotation_euler = (0, 0, 0)
+    else:
+        bp = (hand_r + Vector((0, -.11, .06))).lerp(GIVE, ease(prog(s, 8.2, 8.4)))
+        bp = bp.lerp(hand_w + Vector((0, -.06, 0)), ease(prog(s, 8.72, 8.88)))
+        bundle.matrix_world = Matrix.Translation(B(*bp)) @ Matrix.Rotation(.25, 4, 'Z')
+    # ---------- the customer ----------
+    cust = S['cust']
+    if t < T['rewindEnd'] or s >= 7.0 or s < 2.0:
+        apply_person(cust, person_root(0, -60, 0), {}, (0, 0, 0), 1)
+    else:
+        up = ease(prog(s, 5.4, 5.62)); rk = prog(s, 5.8, 6.9)
+        cpose = dict(shR=.95 * (1 - up), elR=.9 * (1 - up) + .5 * up, elL=.15 + .35 * up, shzL=2.6 * up, shzR=2.6 * up)
+        if rk > 0:
+            cpose.update({kk: v for kk, v in pose_of('walk', s * 17, 1.4).items() if kk[:2] in ('hi', 'kn', 'bo')})
+        crot = lerp(math.pi, 2 * math.pi - .19, ease(prog(s, 5.75, 6.05)))
+        croot = person_root(lerp(CUST[0], -1.9, rk), 0, lerp(CUST[1], 7.5, rk ** 1.3), crot)
+        apply_person(cust, croot, cpose, (.25 * (1 - up), 0, 0), 5 if up > .5 else 1)
     # ---------- banknotes ----------
     for k, o in enumerate(S['notes']):
         st = note_state(k, s)
@@ -531,11 +614,17 @@ def set_camera(t, s):
     t = min(t, T['title'] - 1e-6)
     if t < T['rewindEnd']:
         return hook_cam(t, s)
-    if t < T['wide']:                                          # a quiet bank: medium on him stamping, the vault behind
+    if t < T['wide']:                                          # a quiet bank: he is serving a customer
         k = ease(prog(t, T['rewindEnd'], T['wide']))
-        return aim((lerp(-.6, -.5, k), 1.5, lerp(3.0, 2.75, k)), (-.2, 1.36, -1.5), 46)
-    if t < T['action']:                                        # the player walks in past the window
-        k = prog(t, T['wide'], T['action'])
+        return aim((1.6, 1.5, 3.2 - .15 * k), (-.5, 1.22, .1), 42)
+    if t < T['ots']:                                           # the player walks in and pulls a gun
+        k = prog(t, T['wide'], T['ots'])
+        return aim((.9, 1.55, 4.6 - .3 * k), (-.1, 1.25, -.6), 50)
+    if t < T['wide2']:                                         # over the player's shoulder: the cashier and the gun
+        k = ease(prog(t, T['ots'], T['wide2']))
+        return aim((lerp(3.9, 3.6, k), 1.45, .95), (-.3, 1.22, .36), lerp(54, 52, k))
+    if t < T['action']:                                        # the player takes the cash and runs to the vault
+        k = prog(t, T['wide2'], T['action'])
         return aim((.5, 1.55, 5.0 - .3 * k), (.42, 1.3, -3.0), 50)
     if t < T['quiet']:
         return hook_cam(t, s)

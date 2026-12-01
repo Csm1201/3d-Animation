@@ -11,8 +11,8 @@
 // Captions, rewind effect, vignette and title card for the Blender render, drawn on a transparent canvas.
 // Same timings as animations/fantastic-3d. render.js captures it; compose.sh lays it over the Cycles frames.
 (() => {
-const W = 1080, H = 1920, DUR = 14.0;
-const T = { hookEnd: 2.0, freezeEnd: 2.0, rewindEnd: 2.6, title: 13.1 };
+const W = 1080, H = 1920, DUR = 17.3;
+const T = { hookEnd: 2.0, freezeEnd: 2.0, rewindEnd: 2.6, title: 16.4 };
 const HEAD = '"Anton", "Inter Display", sans-serif';      // condensed, heavy: hook text and captions
 const PUNCH = '"Bangers", "Anton", sans-serif';            // comic punch: title and rewind stamp
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -50,7 +50,7 @@ function page(a, b, text) {
   let acc = 0; return [a, b, ws.map(w => { const r = [w, a + (b - a - .15) * acc / total]; acc += w.length + 1; return r; })];
 }
 const SUBS = [
-  page(5.3, 6.1, 'OH,'), page(6.28, 7.28, "FOR FUCK'S SAKE."),
+  page(6.1, 6.9, 'OH,'), page(7.08, 8.2, "FOR FUCK'S SAKE."),
 ];
 // speed lines while he's being dragged (the hook and the chase)
 function speed(t) {

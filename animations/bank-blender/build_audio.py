@@ -1,11 +1,12 @@
-"""Builds the soundtrack for Ep. 4 "The Bank": quiet lobby music, the rubber stamp, the vault door being dragged out,
-banknotes in the air and the one voice line. Reuses the synth helpers from Ep. 1 (animations/fantastic-3d/build_audio.py).
+"""Builds the soundtrack for Ep. 4 "The Bank": lobby muzak while the bank is calm, a heist-funk track from the moment the
+player walks in, the rubber stamp, the hold-up, the vault door being dragged out, banknotes in the air and the one voice line. Reuses the synth helpers from Ep. 1 (animations/fantastic-3d/build_audio.py).
 
 Usage: python3 build_audio.py <voice_dir> <out.wav>
-voice_dir holds sake.mp3. Timings match T, LINES and STAMPS in scene.py.
+voice_dir holds sake.mp3 and the two music tracks (music_lobby.mp3, music_heist.mp3). Timings match T, LINES and STAMPS in scene.py.
 """
 import importlib.util
 import os
+import subprocess
 import sys
 import wave
 
@@ -16,7 +17,7 @@ spec = importlib.util.spec_from_file_location('ep1_audio', os.path.join(HERE, '.
 ep1 = importlib.util.module_from_spec(spec); spec.loader.exec_module(ep1)
 
 SR = ep1.SR
-DUR = 14.0
+DUR = 17.3
 N = int(SR * DUR)
 ep1.N, ep1.DUR = N, DUR
 ep1.mix = np.zeros(N)
@@ -24,9 +25,17 @@ mix = ep1.mix
 at, add, tt, lowpass, highpass = ep1.at, ep1.add, ep1.tt, ep1.lowpass, ep1.highpass
 rng = np.random.default_rng(41)
 
-T = dict(hookEnd=2.0, rewindEnd=2.6, enter=4.8, rip=7.9, quiet=10.2, title=13.1)
-LINES = [('sake', 5.2)]
-STAMPS = [2.95, 3.65, 4.35, 5.05, 6.95, 7.65, 8.35, 9.05, 9.75, 11.15]
+T = dict(hookEnd=2.0, rewindEnd=2.6, enter=4.2, rip=11.2, quiet=13.5, title=16.4)
+LINES = [('sake', 6.0)]
+STAMPS = [2.95, 3.65, 9.55, 10.25, 10.95, 11.65, 12.35, 13.05, 14.45]
+
+
+def load_music(path, start, dur, fade_in=.05, fade_out=.3):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(start), '-t', str(dur), '-i', path, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
+                         capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, dtype=np.float32).astype(np.float64)
+    a = a / max(np.sqrt((a ** 2).mean()), 1e-9) * .1                # same loudness for every track
+    return env(a, fade_in, fade_out)
 
 
 def env(sig, a=.05, r=.1):
@@ -83,21 +92,36 @@ def main():
     add(env(flutter(T['hookEnd'], 4.0), .01, .1), 0, .3)
     add(stamp(.6), 1.88, .7)
     add(ep1.tape_rewind(), T['hookEnd'], .35)
-    # a quiet bank: lobby music all the way through (ducked under the action), a ticking clock, the stamp
-    music = ep1.beach_music(T['rewindEnd'], T['title']) * .2
-    lvl = np.ones(N); lvl[at(T['rip'] - .3):at(T['quiet'])] = .35
-    mix[:] += lowpass(music, 2600) * lowpass(lvl, 4)
+    # music that follows the scene: heist funk under the hook, muzak while the bank is calm, the heist track from the moment
+    # the player walks in (ducked while the door goes), and the muzak again once the lobby is quiet
+    lobby, heist = os.path.join(voice_dir, 'music_lobby.mp3'), os.path.join(voice_dir, 'music_heist.mp3')
+    add(load_music(heist, 12.0, T['hookEnd'], .02, .08), 0, 1.5)
+    add(load_music(lobby, 2.0, T['enter'] - T['rewindEnd'] + .05, .15, .05), T['rewindEnd'], 1.9)
+    t = tt(.22); add(highpass(rng.standard_normal(len(t)), 900) * np.sin(2 * np.pi * (900 - 2600 * t) * t) * np.exp(-t * 9), T['enter'] - .08, .3)   # needle scratch
+    h = load_music(heist, 0, T['quiet'] - T['enter'] + .3, .03, .5)
+    lvl = np.ones(len(h)); lvl[at(T['rip'] - .25 - T['enter']):] = .55
+    add(h * lowpass(lvl, 4), T['enter'], 2.2)
+    add(load_music(lobby, 3.0, T['title'] - T['quiet'] + .3, .4, .4), T['quiet'] + .15, 1.7)
     for k in range(int((T['enter'] - T['rewindEnd']) / .5) + 1):
         add(blip(2100 if k % 2 else 1750, .03, 160), T['rewindEnd'] + .15 + k * .5, .1)
     for ts in STAMPS:
         add(stamp(), ts, .75 if ts < T['rip'] or ts > T['quiet'] else .5)
-    # the player walks in: door chime, footsteps, the hook on the vault wheel
+    # the player walks in: door chime, footsteps, the gun
     add(blip(880, .5, 6), T['enter'] - .1, .22); add(blip(660, .6, 5), T['enter'] + .12, .22)
-    for k in range(8):
-        add(step(), T['enter'] + .15 + k * .3, .38)
-    add(blip(2900, .25, 14), 7.48, .3); add(blip(1900, .2, 18), 7.5, .25)
+    for k in range(4):
+        add(step(), T['enter'] + .15 + k * .26, .38)
+    for dt_, f in ((0, 3100), (.09, 2300)):                                   # the gun comes up: click-clack
+        add(blip(f, .05, 70) + lowpass(rng.standard_normal(int(.05 * SR)), 5000) * np.exp(-tt(.05) * 90) * .8, 5.3 + dt_, .45)
+    for k in range(7):                                                       # the customer runs for it
+        add(step(), 5.85 + k * .15, .3 * (1 - k / 9))
+    t = tt(.3); add(highpass(lowpass(rng.standard_normal(len(t)), 1400), 300) * np.sin(np.pi * np.linspace(0, 1, len(t))), 7.5, .12)   # rummaging under the counter
+    add(ep1.thud(110, .12), 8.36, .5); add(stamp(.7), 8.37, .4)               # the cash lands on the counter
+    add(ep1.whoosh(.2), 8.78, .2)                                              # ...and is gone
+    for k in range(8):                                                       # off to the vault
+        add(step(), 9.15 + k * .18, .36)
+    add(blip(2900, .25, 14), 10.78, .3); add(blip(1900, .2, 18), 10.8, .25)   # the hook on the vault wheel
     # the car outside, the rope, the door
-    add(env(engine(2.9, 70, 210), .25, 1.2), 7.15, .5)
+    add(env(engine(2.9, 70, 210), .25, 1.2), T['rip'] - .75, .5)
     add(ep1.pluck(98, .5), T['rip'] - .3, .6); add(ep1.pluck(147, .4), T['rip'] - .28, .4)
     add(clang(), T['rip'], .6)
     add(ep1.thud(60, .4), T['rip'] + .02, .9)
