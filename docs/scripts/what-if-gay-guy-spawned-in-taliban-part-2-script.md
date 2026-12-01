@@ -1,62 +1,63 @@
-# One-off Short: "What if a really gay guy spawned in the Taliban? PART 2" (script, draft 2: as cut)
+# One-off Short: "What if a really gay guy spawned in the Taliban? PART 2" (script, draft 3: rewrite)
 
-50.3 s, vertical, in the same look as Part 1 (`renders/camp-makeover-example.mp4`):
+About 45 s, vertical, in the same look as Part 1 (`renders/camp-makeover-example.mp4`):
 - the low-poly village, a low golden sun, a rim light, dust and a warm/cool grade;
 - an italic serif caption with a yellow keyword, a counter top-left and a yellow pill.
 
-Code: `src/films/youre-the-ref/GayCampPart2.tsx` (composition `GayCampPart2`). Score and SFX: `tools/gaycamp2_music.py` (synthesized, ducked under every line). Render: `renders/camp-part-2.mp4`.
+> Draft 2 (the runway version, rendered as `renders/camp-part-2.mp4`) was rejected: the whole camp ended up in boas on a runway. In this draft **nobody else changes**. Only the boss has a secret: he can't resist a beard appointment. The fighters stay gruff and suspicious the whole way through, and the comedy is the boss trying to hide it from them.
 
-**Picks up from Part 1's ending:** the leader smoothing his beard ("Who's next?"). He cracks first and sneaks off to find the guy, and then the whole camp follows him.
+**Picks up from Part 1's ending:** the boss alone, smoothing his beard ("Who's next?").
 
-**The angle:** the joke is hardened, scowling fighters secretly loving being pampered: beard oil, blow-dries, a runway. He's the hero and the expert. Nobody is mocked for being gay, and the Taliban are the ones who look silly.
+**The angle:** a tough boss with one embarrassing secret, beard care, and a camp that is getting suspicious. The guy is the hero: the expert, the one who keeps the secret, and the one who talks the boss out of trouble at the end. Nobody is mocked for being gay, and the boss is the one who looks silly.
 
 **Guardrails:**
-- No religion: no mosque, prayer, holy book or religious phrases. ("Alhamdulillah" was requested and left out for this reason; "Ya habibi", "Ya salaam" and "Yalla" are everyday words, not religious ones.)
-- No violence on screen. Rifles are slung or pointed at the ground, and on runway night they're on a rack. No rifle is ever aimed at anyone.
-- He comes out on top. He's in charge from his first line to his last.
-- Voices are generic stock voices, never imitations of real people. The leader's accent comes from a native Egyptian-Arabic stock voice reading English (with subtitles), not from an impression or pitch effect.
+- No religion: no mosque, prayer, holy book or religious phrases ("Ya habibi", "Ya salaam" and "Yalla" are everyday words).
+- No violence on screen. Rifles are slung or held low, never aimed at anyone, including when they burst in.
+- He comes out on top: he saves the boss and keeps his salon.
+- Voices are generic stock voices, never imitations of real people. The boss's accent comes from the native-Arabic stock voice reading English, with subtitles.
 
 **Characters:**
-- **Him:** the Part 1 look (pink shades, a pink boa), now with his own little salon in the next town.
-- **The leader / "boss":** easy to tell apart from everyone else. He wears an all-black kit with gold trim and a white turban with a gold band, and he's 8% bigger. He's gruff, proud and desperate about his beard, which turns glossy and braided with a pink bead after the makeover.
-- **The four fighters:** suspicious, then jealous, then queueing.
-- **New, the rival commander:** a bigger, scarier man with a frizzy beard and a dark red turban. He appears only in the last shot.
+- **Him:** the Part 1 look (pink shades, a pink boa), now running a little salon in the next town.
+- **The boss:** black outfit with gold trim, a white turban, a bit bigger than everyone. Gruff, proud and secretly desperate about his beard.
+- **The four fighters:** gruff, suspicious and not interested in beard care at all. They never get pampered and never wear boas.
 
 | Time | Visual | On-screen text | Voiceover / sound |
 |---|---|---|---|
-| 0.0-1.5 | **HOOK.** Mid-strut on frame 0: runway night in the cave, the disco ball spinning. **The leader** struts down the rug in a pink boa, his beard glossy and braided. The fighters cheer in coloured boas, and he's at the judge's table with the "10". Hard cut. | Part 2. **How** did this happen? (counter: 5) | Frame 0: a disco hit and a cheer. Him: "Ya habibi! Serve, boss—" cut off by a record scratch. |
+| 0.0-1.5 | **HOOK.** Mid-motion on frame 0: the salon door bursts open. The four fighters pile into the doorway (rifles held low). Inside, **the boss** sits in the salon chair in a pink cape, his beard in curlers, cucumber slices on his eyes, the dryer roaring. Everyone freezes. Hard cut. | Part 2. **How** did they find him? | Frame 0: the door crash, the dryer roar. Fighter: "BOSS?!" Record scratch on the cut. |
 | 1.5-1.9 | Black. | Day 4 | Wind. |
-| 1.9-6.5 | Night at the camp. The leader sits alone by the campfire, holds up a dry, frizzy beard end, then sees the hair straightener the guy dropped in Part 1. He looks around and pockets it. | Day 4. **The leader cracks.** | Fire crackle, a low tense pulse. Leader: "Ya salaam... split ends." |
-| 6.5-15.3 | Morning in the next town. The leader, "in disguise" with a tiny fake moustache over his huge beard, knocks on a pink door under a SALON sign. It opens: him, shades on, sipping a drink. | Day 4. **The leader cracks.** | Knock, door creak. Him: "Well, well, well. Look who came crawling back." Leader: "My beard... fix it. Yalla." Him: "Oh, honey. **Sit.**" |
-| 15.3-21.8 | **The makeover.** A beard oil drip, a blow-dryer blast with the beard billowing, sparkles, a braid with a pink bead. The leader turns to the mirror: a long silence, then one single tear. | Day 4. **The leader cracks.** (counter 0 → 1) | A sassy groove, a dryer whoosh, sparkle stings. Him: "Volume, darling. Volume!" Leader (softly): "Ya habibi... bomboclaat." |
-| 21.8-22.2 | Black. | Day 5 | |
-| 22.2-32.2 | Back at camp in daylight, the fighters stop dead and stare at his glossy beard. One leans in and sniffs (rifle pointed at the ground). He roars and they scatter. | Day 5. **Act normal.** | Fighter: "Boss... your beard..." Leader: "Sand. It is the sand." Fighter: "...Is that lavender?" Silence. Leader: "BOMBOCLAAT! Yalla yalla, get back to work!" |
-| 32.2-32.6 | Black. | Day 6 | |
-| 32.6-38.9 | Night outside the salon: a queue. All four fighters in terrible "disguises" (sunglasses, a scarf, a newspaper held upside down), pretending not to know each other. The door opens and he checks his clipboard. | Day 6. **Who's next?** (counter 1 → 5) | Crickets. Him: "Next, habibi!" Fighters (all at once, pointing): "HE was first!" Him: "Mm-hm. Beard oil's buy one, get one, boys." |
-| 38.9-39.3 | Black. | Day 7 | |
-| 39.3-44.8 | **The hook paid off:** the full runway night. The leader's strut, spin and pose, the fighters cheering in boas, him raising the "10", the rifles on a rack. | Day 7. **Runway night.** | Disco, cheering. Him: "Ya habibi! Serve, boss! SERVE!" Leader, after his spin: "Ya habibi!" |
-| 44.8-50.3 | **ENDING, a cliffhanger.** Headlights sweep the cave mouth. The music cuts. The rival commander stands in the entrance. Everyone freezes mid-pose. He slowly touches his own dry, frizzy beard. Reverse angle from the judge's side: everyone points at the guy, who waves with the "10" still up. | **Part 3?** (from "Hi, babe") | Truck, record scratch, silence. Rival (very deep, slow): "...Who did your beard?" Him (sweetly): "Hi, babe." Bass hit. |
-
-## Subtitles
-
-The leader's lines carry subtitles above the caption so the accent never hides a joke: "Ya salaam... split ends.", "My beard... fix it. Yalla.", "Ya habibi... bomboclaat.", "Sand. It is the sand.", "BOMBOCLAAT! Yalla yalla, get back to work!" and "Ya habibi!".
+| 1.9-6.0 | Night at the camp. The boss sits alone by the campfire, holds up a dry, frizzy beard end, then spots the straightener the guy dropped in Part 1. He looks left, right, and pockets it. | Day 4. **The boss cracks.** | Fire crackle, a low pulse. Boss: "Ya salaam... split ends." |
+| 6.0-13.5 | Morning in the next town. The boss in "disguise" (a tiny fake moustache over his huge beard) knocks on the pink SALON door. The guy opens it, sipping a drink, and lowers his shades. | Day 4. **The boss cracks.** | Knock. Him: "Well, well, well. Look who came crawling back." Boss: "My beard... fix it. Nobody can know." Him: "Your secret's safe with me, habibi. Sit." |
+| 13.5-19.0 | **The makeover**, quick snaps: oil drip, blow-dryer, sparkles. The boss turns to the mirror: silence, then one single tear. | Day 4. **The boss cracks.** (counter: 0 → 1) | Groove, dryer whoosh, sparkle. Him: "Volume, darling. Volume!" Boss (softly): "Ya habibi... bomboclaat." |
+| 19.0-19.4 | Black. | Day 5 | |
+| 19.4-27.0 | Daylight at camp. The fighters stop dead and stare at his glossy beard. One leans in and sniffs, then pulls a face. The boss roars and they scatter, but two of them exchange a look. | Day 5. **Act normal.** | Fighter: "Boss... your beard..." Boss: "Sand. It is the sand." Fighter (sniffing, disgusted): "...Is that lavender?" Boss: "BOMBOCLAAT! Yalla, back to work!" Fighter 2 (muttering): "Something is wrong with boss." |
+| 27.0-27.4 | Black. | Day 6 | |
+| 27.4-33.5 | **The stake-out.** Night. The boss sneaks out of camp in his tiny moustache. Behind him, the four fighters creep in a line, ducking behind a barrel, a palm and a truck every time he glances back. He reaches the pink door and slips inside. The fighters peek round the corner at the SALON sign, horrified. | Day 6. **Follow him.** (counter: 2 → 3) | Sneaky pizzicato, footsteps, a cricket. Fighter: "Follow him." Fighter 2 (whispering): "...A salon?!" |
+| 33.5-33.9 | Black. | Day 7 | |
+| 33.9-41.5 | **The hook paid off:** the door bursts open, the boss in curlers, cape and cucumbers, frozen. Beat. The guy steps in front of him without missing a beat. The boss catches on and throws his head back dramatically. The fighters lower their eyes, then nod slowly, impressed, and back out of the door. | Day 7. **Busted?** | Crash, dryer. "BOSS?!" Him (dead serious): "Interrogation. Very painful. Twelve hours of steam." Boss (wailing over the dryer): "I WILL NEVER TALK!" Fighter (gruff, respectful): "...Respect." Door closes. |
+| 41.5-45.0 | **ENDING.** The door clicks shut. Silence. The boss peels off one cucumber slice. The guy flips his hair. | **Part 3?** | Boss (quietly): "...Same time next week." Him: "Mm-hm, habibi." Bass hit. |
 
 ## Counter
 
-"BEARDS SAVED", top-left, with a yellow pill for the day: 0 → 1 (Day 4 mirror) → 5 (Day 6 queue). In the hook it shows 5.
+"DAYS UNDETECTED", top-left, with a yellow pill for the day: 0 → 1 (Day 4 mirror) → 2 (Day 5) → 3 (Day 6), and it flips to a red "BUSTED?" on the Day 7 crash. In the hook it shows "BUSTED?".
 
 ## Voices
 
-All voices are generic vidIQ stock voices, not imitations of anyone:
-- **Him:** Liam, pitched up for the camp voice. "Ya habibi! Serve, boss! SERVE!", "Well, well, well...", "Oh, honey. Sit.", "Volume, darling. Volume!", "Next, habibi!", "Mm-hm. Beard oil's buy one, get one, boys.", "Hi, babe."
-- **Leader:** Haytham (Egyptian-Arabic stock voice) reading the English lines written in Arabic script, which gives a strong natural accent. "Ya salaam... split ends.", "My beard... fix it. Yalla.", "Ya habibi... bomboclaat.", "Sand. It is the sand.", "BOMBOCLAAT! Yalla yalla, get back to work!", "Ya habibi!"
-- **Fighters:** Callum. "Boss... your beard...", "...Is that lavender?", "HE was first!" (four layered pitches).
-- **Rival commander:** Harry, pitched down. "...Who did your beard?"
+All generic vidIQ stock voices, not imitations of anyone:
+- **Him:** Liam, camp pitch. "Well, well, well...", "Your secret's safe with me, habibi. Sit.", "Volume, darling. Volume!", "Interrogation. Very painful. Twelve hours of steam.", "Mm-hm, habibi."
+- **Boss:** Haytham (accented English, subtitled). "Ya salaam... split ends.", "My beard... fix it. Nobody can know.", "Ya habibi... bomboclaat.", "Sand. It is the sand.", "BOMBOCLAAT! Yalla, back to work!", "I WILL NEVER TALK!", "...Same time next week."
+- **Fighters:** Callum. "BOSS?!", "Boss... your beard...", "...Is that lavender?", "Something is wrong with boss.", "Follow him.", "...A salon?!", "...Respect."
+
+## Production notes
+
+- **Reused from draft 2:** the campfire, the street with the SALON door, the salon interior, the makeover snaps, the mirror tear, the Day 5 camp scene, the boss's look and the "split ends", "Well, well, well", "Volume", "bomboclaat", "sand" and "lavender" lines.
+- **Cut:** the runway, the boas on the fighters, the queue, the "10" card and the rival commander.
+- **New:** curlers, a pink cape and cucumber slices on the boss; the door-burst shot; the stake-out (barrel, palm and truck hiding spots); the counter's "BUSTED?" flip.
+- **New voice lines:** about 12 (the boss's "Nobody can know", "back to work", "I WILL NEVER TALK!" and "Same time next week"; his "secret's safe", "Interrogation" and "Mm-hm, habibi"; the fighters' "BOSS?!", "Something is wrong", "Follow him", "A salon?!" and "Respect").
 
 ## Self-review checks
 
-- Frame 0 is mid-strut with sound; the hook caption is a question; the hook matches the Day 7 payoff.
-- The leader is clearly distinct (black kit, white turban, bigger) in every shot.
-- No religious imagery or phrases; no rifle ever aimed at anyone.
-- He's in charge in every scene.
-- Every line is clear over the music, and every subtitle matches its line.
+- Frame 0 is the door burst with sound; the hook caption is a question; the hook matches the Day 7 payoff.
+- Only the boss is in on the secret. The fighters never get pampered.
+- No religious imagery; no rifle ever aimed at anyone, including in the doorway.
+- He's in charge in every scene and saves the boss at the end.
+- Every line is clear over the music, and every boss subtitle matches its line.
