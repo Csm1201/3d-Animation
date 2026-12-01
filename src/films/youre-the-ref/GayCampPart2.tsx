@@ -59,21 +59,21 @@ const HOOK_FROM = 0.8; // the hook shows the runway from this many seconds in
 
 // ---------------------------------------------------------------- cast
 /** The boss stands out: all-black outfit with gold trim, white turban, a bigger build (the rest wear black turbans and beige robes). */
-const bossBase = fighter('#b07b55', '#0d0d0f');
-const BOSS = (beard: 'frizz' | 'glam', extra: Partial<Style> = {}): Style => ({
+export const bossBase = fighter('#b07b55', '#0d0d0f');
+export const BOSS = (beard: 'frizz' | 'glam', extra: Partial<Style> = {}): Style => ({
   ...bossBase,
   kit: {...bossBase.kit!, shirt: '#0d0d0f', shorts: '#0d0d0f', socks: '#0d0d0f', trim: '#d4a63a'},
   hat: {kind: 'turban', color: '#f2efe8', band: '#d4a63a'},
   ...(beard === 'glam' ? {beardGlam: true} : {beardFrizz: true}),
   ...extra,
 });
-const BOSS_SCALE = 1.08;
+export const BOSS_SCALE = 1.08;
 const RIVAL: Style = {...fighter('#8e5f40', '#4a5a3a'), beardFrizz: true, hat: {kind: 'turban', color: '#5a2a22', band: '#5a2a22'}};
 const BOAS = ['#b46bff', '#ffd23a', '#5fd0ff', '#7dff8a'];
-const talking = (t: number, a: number, d: number) => t > a && t < a + d;
-const mouth = (t: number, on: boolean, k = 12): Partial<Look> => (on ? {mouth: 'open', mouthOpen: 0.12 + 0.2 * Math.abs(Math.sin(t * k))} : {});
-const SHOUT: Look = {...STARE, brows: -1, browLift: -0.5, mouth: 'open', mouthOpen: 0.7, pupils: 0.7};
-const yawTo = (dx: number, dz: number) => Math.atan2(-dz, dx);
+export const talking = (t: number, a: number, d: number) => t > a && t < a + d;
+export const mouth = (t: number, on: boolean, k = 12): Partial<Look> => (on ? {mouth: 'open', mouthOpen: 0.12 + 0.2 * Math.abs(Math.sin(t * k))} : {});
+export const SHOUT: Look = {...STARE, brows: -1, browLift: -0.5, mouth: 'open', mouthOpen: 0.7, pupils: 0.7};
+export const yawTo = (dx: number, dz: number) => Math.atan2(-dz, dx);
 
 // ---------------------------------------------------------------- props
 const Straightener: React.FC = () => (
@@ -106,7 +106,7 @@ const Clipboard: React.FC = () => (
     <mesh geometry={boxG(0.022, 0.22, 0.17)} material={flat('#ffffff')} position={[0.003, -0.01, 0]} />
   </group>
 );
-const textTex = (key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => keep(key, () => canvasTex(w, h, draw));
+export const textTex = (key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => keep(key, () => canvasTex(w, h, draw));
 const signTex = () =>
   textTex('salonSign', 256, 80, (g) => {
     g.fillStyle = '#ff4fa8';
@@ -141,12 +141,12 @@ const newsTex = () =>
     for (let k = 0; k < 9; k++) g.fillRect(-50, -40 + k * 12, k % 3 === 2 ? 60 : 100, 5);
     g.restore();
   });
-const Card: React.FC<{tex: () => ReturnType<typeof canvasTex>; w: number; h: number}> = ({tex, w, h}) => (
+export const Card: React.FC<{tex: () => ReturnType<typeof canvasTex>; w: number; h: number}> = ({tex, w, h}) => (
   <mesh geometry={planeG} scale={[w, h, 1]}>
     <meshStandardMaterial map={tex()} side={2} roughness={0.8} />
   </mesh>
 );
-const Spark: React.FC<{p: [number, number, number]; s: number; c?: string}> = ({p, s, c = '#ffffff'}) => (
+export const Spark: React.FC<{p: [number, number, number]; s: number; c?: string}> = ({p, s, c = '#ffffff'}) => (
   <mesh geometry={keep('spark2', () => new IcosahedronGeometry(1, 0))} material={glowM(c, 3)} position={p} scale={s} />
 );
 /** A rack with rifles stood up in it (runway night: weapons put away). */
@@ -193,7 +193,7 @@ const Street: React.FC<{t: number; doorOpen: number; night?: boolean}> = ({t, do
 );
 
 /** Sharp characters over a softly blurred set (the reel look). */
-const Shot: React.FC<{cam: Cam; sky: string; fog?: [number, number]; night?: boolean; indoor?: boolean; set: React.ReactNode; children: React.ReactNode; lights?: React.ReactNode; blur?: number}> = ({cam, sky, fog, night, indoor, set, children, lights, blur = 2.5}) => (
+export const Shot: React.FC<{cam: Cam; sky: string; fog?: [number, number]; night?: boolean; indoor?: boolean; set: React.ReactNode; children: React.ReactNode; lights?: React.ReactNode; blur?: number}> = ({cam, sky, fog, night, indoor, set, children, lights, blur = 2.5}) => (
   <AbsoluteFill>
     <AbsoluteFill style={{filter: `blur(${blur}px)`}}>
       <Canvas3D cam={cam} sky={sky} fog={fog} night={night} indoor={indoor}>
@@ -650,7 +650,7 @@ const Subtitle: React.FC<{t: number}> = ({t}) => {
     <div style={{position: 'absolute', bottom: 330, left: 30, right: 30, textAlign: 'center', whiteSpace: 'pre-line', fontFamily: FONT, fontWeight: 800, fontSize: 50, color: '#fff', WebkitTextStroke: '2px #000', textShadow: '0 3px 10px rgba(0,0,0,.8)'}}>{s[2]}</div>
   ) : null;
 };
-const Card0: React.FC<{text: string}> = ({text}) => (
+export const Card0: React.FC<{text: string}> = ({text}) => (
   <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', fontFamily: SERIF, fontStyle: 'italic', color: '#fff', fontSize: 90}}>{text}</AbsoluteFill>
 );
 
