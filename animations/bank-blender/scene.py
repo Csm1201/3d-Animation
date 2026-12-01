@@ -495,7 +495,7 @@ def update(frame):
     # ---------- banknotes ----------
     for k, o in enumerate(S['notes']):
         st = note_state(k, s)
-        if st is None:
+        if st is None or (k == 156 and t >= T['quiet']):   # 156 would drift across his face in the close-up
             o.location = B(0, -40, 0); continue
         o.matrix_world = Matrix.Translation(B(*st[0])) @ st[1].to_matrix().to_4x4()
     hero = S['hero_note']
