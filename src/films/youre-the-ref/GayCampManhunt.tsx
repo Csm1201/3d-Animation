@@ -336,7 +336,7 @@ const ShotBarrel: React.FC = () => {
       : {position: v3(1.35, 1.5, 3.2), target: v3(0.0, 1.15, 0.2), fov: 46};
   const hx = BARREL.x + DIR.x * reach;
   const hz = BARREL.z + DIR.z * reach;
-  const hy = t < T_OUT ? lerp(-0.9, -0.5, smooth(clamp01((t - T_LID - 0.15) / 0.25))) : lerp(lerp(lerp(-0.5, -0.12, ca), 0.06, cb), 0, cd) + Math.sin(cd * Math.PI) * 0.06;
+  const hy = t < T_OUT ? lerp(-0.9, -0.5, smooth(clamp01((t - T_LID - 0.15) / 0.25))) : lerp(lerp(lerp(-0.5, -0.12, ca), 0.06, cb), 0, cd) + Math.sin(cd * Math.PI) * 0.32;
   return (
     <Shot cam={cam} sky="#a9cbe6" fog={[25, 110]} set={<Village t={t} />}>
       <WoodBarrel lid={lid} />
@@ -347,7 +347,7 @@ const ShotBarrel: React.FC = () => {
         z={hz}
         y={hy}
         yaw={lookCam ? yawTo(0.1, 1) : climbing ? yawTo(DIR.x, DIR.z) : yawTo(-1, 0.25)}
-        spec={climbing ? {...idleSpec(frame, 0.2), lean: lerp(lerp(14, 6, cb), 2, cd), near: {thigh: lerp(100 * cb, 10, cd), knee: lerp(100 * cb, 10, cd)}, far: {thigh: 95 * Math.sin(cd * Math.PI), knee: 100 * Math.sin(cd * Math.PI)}, nearArm: cb < 0.5 ? [lerp(18, 2, ca), lerp(135, 8, ca)] : [lerp(10, 40, cd), 20], farArm: cb < 0.5 ? [lerp(18, 2, ca), lerp(135, 8, ca)] : [lerp(10, 30, cd), 25]} : t < T_OUT ? {...idleSpec(frame, 0.1), lean: -4, headTilt: -12, nearArm: [18, 135], farArm: [18, 135]} : {...idleSpec(frame, 0.2), lean: -2, nearArm: torch ? [70, 40] : [26, 58], farArm: [22, 40]}}
+        spec={climbing ? {...idleSpec(frame, 0.2), lean: lerp(lerp(14, 6, cb), 2, cd), near: {thigh: lerp(100 * cb, 10, cd), knee: lerp(100 * cb, 10, cd)}, far: {thigh: 95 * Math.sin(cd * Math.PI), knee: 100 * Math.sin(cd * Math.PI)}, nearArm: cb < 0.5 ? [18, 135] : [lerp(10, 40, cd), 20], farArm: cb < 0.5 ? [18, 135] : [lerp(10, 30, cd), 25]} : t < T_OUT ? {...idleSpec(frame, 0.1), lean: -4, headTilt: -12, nearArm: [18, 135], farArm: [18, 135]} : {...idleSpec(frame, 0.2), lean: -2, nearArm: torch ? [70, 40] : [26, 58], farArm: [22, 40]}}
         frame={frame}
         look={lookCam ? {...STARE, brows: 0.8, browLift: 0.6, mouth: 'flat', pupils: 0.9} : t < T_GARY_F ? {...STARE, brows: 1, browLift: 1, mouth: 'open', mouthOpen: 0.3, pupils: 0.55} : {...SMUG, mouth: 'flat', brows: -0.3, ...mouth(t, himTalk, 9)}}
       >
