@@ -1,0 +1,189 @@
+"""Match sound for episode 1 (corner), built from scratch so there are no licensing questions.
+
+Writes sfx/main_audio.wav (21.6s, matches the main cut) and sfx/hook_audio.wav (1.6s hook teaser), 48 kHz stereo.
+Crowd = hundreds of synthetic voices (glottal pulse + vowel formants + syllable envelopes) in a big reverberant bowl,
+plus claps, an original chant, gasps, a goal roar, boos and fan whistles. Close sounds: kicks, header, post, punch, net.
+Usage: python3 make_audio.py
+"""
+import os
+import numpy as np
+from scipy.signal import butter, sosfilt, sosfiltfilt, fftconvolve, sawtooth
+
+SR = 48000
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "sfx"); os.makedirs(OUT, exist_ok=True)
+rng = np.random.default_rng(7)
+
+def bp(x, lo, hi, order=2): return sosfilt(butter(order, [lo, hi], "bandpass", fs=SR, output="sos"), x)
+def lp(x, f, order=2): return sosfilt(butter(order, f, "lowpass", fs=SR, output="sos"), x)
+def hp(x, f, order=2): return sosfilt(butter(order, f, "highpass", fs=SR, output="sos"), x)
+def smooth_noise(n, rate_hz):
+    """Slowly varying random curve, about rate_hz wiggles per second, roughly in [-1, 1]."""
+    k = max(2, int(n / SR * rate_hz) + 2)
+    pts = rng.uniform(-1, 1, k); return np.interp(np.linspace(0, k - 1, n), np.arange(k), pts)
+def curve(keys, n):
+    """Piecewise-linear automation from (seconds, value) keys."""
+    t = np.arange(n) / SR; ks = np.array(keys); return np.interp(t, ks[:, 0], ks[:, 1])
+def at(buf, sig, t, gain=1.0):
+    i = int(t * SR); j = min(len(buf), i + len(sig))
+    if i < len(buf): buf[i:j] += sig[: j - i] * gain
+
+VOWELS = {"ah": (800, 1200, 2600), "oh": (500, 850, 2500), "oo": (330, 800, 2300), "eh": (550, 1800, 2550), "ay": (650, 1600, 2600)}
+def formant(x, vowel):
+    f = VOWELS[vowel]; return 1.0 * bp(x, f[0] * 0.8, f[0] * 1.25) + 0.6 * bp(x, f[1] * 0.85, f[1] * 1.18) + 0.25 * bp(x, f[2] * 0.9, f[2] * 1.1)
+
+def voices(n_voices, dur, vowel, f0=(110, 260), syll=(2.5, 6.0), sustain=0.0, glide=None, onset=None):
+    """A group of voices on one vowel. sustain 0 = chatter (syllables), 1 = held shout.
+    glide: (t0, t1, ratio) pitch glide; onset: (t, spread) everyone starts around t (gasps, roars)."""
+    n = int(dur * SR); src = np.zeros(n); t = np.arange(n) / SR
+    for _ in range(n_voices):
+        base = rng.uniform(*f0) * np.exp(0.04 * smooth_noise(n, 3))
+        if glide:
+            g0, g1, r = glide; base = base * np.interp(t, [g0, g1], [1.0, r])
+        ph = np.cumsum(base) / SR
+        v = sawtooth(2 * np.pi * ph + rng.uniform(0, 6.28), 0.15) + 0.35 * rng.standard_normal(n)   # buzz + breath
+        sy = rng.uniform(*syll); env = np.clip(smooth_noise(n, sy * 2) * 1.4 + 0.2, 0, 1) ** 1.5
+        env = sustain * np.clip(0.7 + 0.3 * smooth_noise(n, 1.5), 0, 1) + (1 - sustain) * env
+        if onset:
+            t0 = onset[0] + abs(rng.normal(0, onset[1])); env = env * np.clip((t - t0) / 0.08, 0, 1)
+        src += v * env * rng.uniform(0.4, 1.0)
+    return formant(src, vowel) / np.sqrt(n_voices)
+
+def claps(dur, times, people=120, jitter=0.03):
+    n = int(dur * SR); out = np.zeros(n); burst_len = int(0.03 * SR)
+    for tc in times:
+        for _ in range(people):
+            b = rng.standard_normal(burst_len) * np.exp(-np.arange(burst_len) / (0.005 * SR))
+            at(out, b, tc + rng.normal(0, jitter), rng.uniform(0.3, 1.0))
+    return bp(out, 900, 3500) / np.sqrt(people)
+
+def chant(dur, start, beats=0.42, people=90):
+    """Original two-note terrace chant: 'oh-oh, oh-oh-OH' then three claps, repeated."""
+    n = int(dur * SR); t = np.arange(n) / SR; out = np.zeros(n)
+    notes = [(0, 1.0, 1), (1, 1.0, 1), (2, 1.19, 1), (3, 1.0, 1), (4, 1.33, 2)]    # (beat, pitch ratio, length)
+    bar = 9 * beats; hits = []
+    for b0 in np.arange(start, dur, bar):
+        for k in (6, 7, 8): hits.append(b0 + k * beats)
+    for _ in range(people):
+        f0 = rng.uniform(120, 200); env = np.zeros(n); pitch = np.full(n, f0)
+        for b0 in np.arange(start, dur, bar):
+            for bt, r, ln in notes:
+                a = b0 + bt * beats + rng.normal(0, 0.03); e = a + ln * beats * 0.9
+                m = (t >= a) & (t < e); pitch[m] = f0 * r
+                env[m] = np.clip((t[m] - a) / 0.04, 0, 1) * np.clip((e - t[m]) / 0.06, 0, 1)
+        ph = np.cumsum(pitch) / SR
+        out += (sawtooth(2 * np.pi * ph, 0.15) + 0.3 * rng.standard_normal(n)) * env
+    return formant(out, "oh") / np.sqrt(people), claps(dur, hits, 140, 0.035)
+
+def fan_whistles(dur, t0, t1, count=14):
+    n = int(dur * SR); out = np.zeros(n)
+    for _ in range(count):
+        a = rng.uniform(t0, t1); ln = rng.uniform(0.4, 1.3); m = int(ln * SR); tt = np.arange(m) / SR
+        f = rng.uniform(2300, 3400) * (1 + 0.08 * np.sin(2 * np.pi * rng.uniform(4, 8) * tt)) * np.interp(tt, [0, ln], [1.0, rng.uniform(0.85, 1.1)])
+        w = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.clip(tt / 0.03, 0, 1) * np.clip((ln - tt) / 0.08, 0, 1)
+        at(out, w + 0.05 * rng.standard_normal(m), a, rng.uniform(0.2, 0.6))
+    return out
+
+def reverb(x, secs=1.9, wet=0.55, seed=0):
+    """Big open stadium bowl: diffuse exponential tail, slightly darker over time; returns stereo."""
+    r = np.random.default_rng(seed); m = int(secs * SR); tt = np.arange(m) / SR
+    outs = []
+    for ch in range(2):
+        ir = r.standard_normal(m) * np.exp(-tt * 6.9 / secs); ir = lp(ir, 5000); ir[: int(0.03 * SR)] *= 0.2
+        ir /= np.sqrt(np.sum(ir ** 2))
+        outs.append((1 - wet) * x + wet * fftconvolve(x, ir)[: len(x)])
+    return np.stack(outs, 1)
+
+# ---------------------------------------------------------------- close sounds
+def thump(f0=130, f1=55, decay=0.07, slap=0.6, slap_band=(700, 2400), click=0.3, dur=0.35):
+    m = int(dur * SR); tt = np.arange(m) / SR
+    f = f1 + (f0 - f1) * np.exp(-tt / 0.012)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / decay)
+    s = bp(rng.standard_normal(m), *slap_band) * np.exp(-tt / 0.012) * slap
+    c = hp(rng.standard_normal(m), 3000) * np.exp(-tt / 0.0015) * click
+    return body + s * 2.5 + c
+def clang():
+    m = int(2.2 * SR); tt = np.arange(m) / SR; out = np.zeros(m)
+    for f, a, d in ((452, 1.0, 0.9), (1187, 0.6, 0.55), (2210, 0.35, 0.35), (3480, 0.2, 0.22), (611, 0.4, 0.7)):
+        out += a * np.sin(2 * np.pi * f * tt * (1 + 0.0015 * np.sin(2 * np.pi * 5 * tt))) * np.exp(-tt / d)
+    return out * 0.5 + thump(160, 70, 0.05, 0.8, (1000, 4000), 0.6, 2.2) * 0.8
+def net():
+    m = int(0.9 * SR); tt = np.arange(m) / SR
+    sw = bp(rng.standard_normal(m), 1500, 7000) * np.exp(-tt / 0.22) * np.clip(tt / 0.02, 0, 1)
+    rattle = bp(rng.standard_normal(m), 300, 1200) * (0.5 + 0.5 * np.sin(2 * np.pi * 23 * tt)) * np.exp(-tt / 0.15)
+    return 0.6 * sw + 0.5 * rattle
+def whoosh(dur=0.6, rise=True):
+    m = int(dur * SR); tt = np.arange(m) / SR; x = rng.standard_normal(m); out = np.zeros(m); seg = m // 24
+    for k in range(24):           # sweep a band through the noise
+        u = k / 23 if rise else 1 - k / 23; fc = 300 * (12 ** u); a, b = k * seg, (k + 1) * seg + 400
+        out[a:min(b, m)] += bp(x[a:min(b, m)], fc * 0.7, min(fc * 1.4, 20000))
+    return out * np.sin(np.pi * tt / dur) ** 2 * 0.6
+def slowmo_thud(): return thump(55, 22, 0.35, 0.4, (200, 700), 0.05, 1.6) * 1.3
+def heartbeat(dur):
+    m = int(dur * SR); tt = np.arange(m) / SR
+    return 0.9 * np.sin(2 * np.pi * 52 * tt) * np.exp(-25 * np.mod(tt, 0.8)) + 0.6 * np.sin(2 * np.pi * 46 * tt) * np.exp(-25 * np.mod(tt + 0.6, 0.8))
+def ding():
+    m = int(1.5 * SR); tt = np.arange(m) / SR
+    return 0.35 * np.sin(2 * np.pi * 880 * tt) * np.exp(-5 * tt) + 0.2 * np.sin(2 * np.pi * 1320 * tt) * np.exp(-6 * tt)
+
+def master(st, peak=0.9):
+    st = st / (np.max(np.abs(st)) + 1e-9) * 1.25
+    st = np.tanh(st) ; st = st / np.max(np.abs(st)) * peak
+    return st
+def write_wav(path, st):
+    import wave
+    d = (np.clip(st, -1, 1) * 32767).astype("<i2")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(d.tobytes())
+
+# ---------------------------------------------------------------- main cut (21.6s): live 0-7.6, replay 7.6-10.6, live2 10.6-16.6, freeze 16.6-21.6
+D = 21.6; N = int(D * SR)
+print("crowd layers...", flush=True)
+chatter = voices(110, D, "ah", syll=(3, 6)) + voices(90, D, "eh", syll=(3, 6), f0=(160, 300)) + voices(70, D, "oh", syll=(2, 5))
+build = voices(110, D, "oh", sustain=0.8, glide=(0.8, 2.6, 1.35))            # rising "ooooo" as the corner comes in
+gasp = voices(150, D, "oo", sustain=0.9, glide=(2.9, 3.9, 0.72), onset=(2.84, 0.05), f0=(140, 300))   # off the post
+roar = voices(220, D, "ah", sustain=0.95, f0=(170, 380), onset=(5.98, 0.06)) + voices(120, D, "ay", sustain=0.9, f0=(200, 420), onset=(6.0, 0.08))
+boo = voices(130, D, "oo", sustain=0.85, f0=(90, 170), onset=(10.9, 0.3))
+ch_v, ch_c = chant(D, 10.9)
+pre_v, pre_c = chant(D, -1.2, people=60)
+whis = fan_whistles(D, 11.0, 16.5)
+crowd = (chatter * curve([(0, 0.9), (1.0, 1.0), (2.8, 1.0), (3.4, 0.6), (5.9, 0.7), (7.6, 0.4), (16.6, 0.5)], N)
+         + pre_v * 0.9 * curve([(0, 1), (0.9, 1), (1.3, 0)], N) + pre_c * 0.8 * curve([(0, 1), (1.0, 1), (1.2, 0)], N)
+         + build * curve([(0.7, 0), (1.2, 0.5), (2.7, 1.0), (2.85, 0.2), (3.2, 0)], N)
+         + gasp * 1.3 * curve([(2.8, 0), (2.9, 1.2), (3.6, 0.8), (4.3, 0.3), (4.6, 0.5), (5.5, 0.9), (5.95, 0.6)], N)
+         + roar * 2.6 * curve([(5.95, 0), (6.15, 1.6), (7.4, 1.3), (9, 0.8), (11, 0.35), (16.6, 0.3)], N)
+         + boo * 0.7 * curve([(10.8, 0), (11.8, 1.0), (15.5, 0.8), (16.6, 0.6)], N)
+         + ch_v * 0.6 * curve([(10.8, 0), (11.4, 1.0), (16.6, 0.8)], N) + ch_c * 0.7 * curve([(10.8, 0), (11.4, 1.0), (16.6, 0.7)], N)
+         + whis * 0.5)
+dist = lp(crowd, 7000) + 0.12 * lp(rng.standard_normal(N), 400) * curve([(0, 1), (6, 1.2), (16.6, 0.6)], N)   # low stadium rumble
+print("reverb...", flush=True)
+crowd_st = reverb(dist, 1.9, 0.6, 1)
+# replay (7.6-10.6) and freeze (16.6+): crowd pulled back and muffled, like slow motion / thinking time
+duck = curve([(7.5, 1), (7.7, 0.35), (10.5, 0.35), (10.7, 1), (16.5, 1), (16.9, 0.28)], N)
+muffled = np.stack([lp(crowd_st[:, c], 650) for c in range(2)], 1)
+mfx = curve([(7.55, 0), (7.7, 1), (10.5, 1), (10.65, 0), (16.5, 0), (16.9, 1)], N)[:, None]
+crowd_st = (crowd_st * (1 - mfx) + muffled * mfx * 1.6) * duck[:, None]
+
+fx = np.zeros(N)
+at(fx, thump(), 1.0, 1.0)                                    # corner kick
+at(fx, thump(110, 60, 0.05, 0.9, (500, 1600), 0.1), 2.1, 0.7)  # header
+at(fx, clang(), 2.8, 0.75)                                   # post
+at(fx, thump(150, 70, 0.04, 1.2, (900, 3000), 0.4), 3.3, 0.8)   # keeper's punch
+at(fx, thump(90, 45, 0.06, 0.2, (300, 900), 0.0), 3.9, 0.35)  # bounce
+at(fx, thump(100, 50, 0.05, 0.5, (400, 1200), 0.1), 4.25, 0.65)  # shin
+at(fx, thump(120, 60, 0.04, 0.6, (500, 1500), 0.05), 4.7, 0.55)  # arm
+at(fx, thump(90, 45, 0.06, 0.2, (300, 900), 0.0), 5.15, 0.3)  # bounce
+at(fx, thump(150, 50, 0.08, 1.0, (600, 2600), 0.5), 5.6, 1.2)  # volley
+at(fx, net(), 5.95, 0.9)                                      # net
+at(fx, whoosh(0.5, True), 7.35, 0.8); at(fx, slowmo_thud(), 9.8, 0.9); at(fx, whoosh(0.5, False), 10.45, 0.7)
+fx_st = reverb(fx, 0.9, 0.18, 2)
+tense = np.zeros(N); at(tense, heartbeat(5.0), 16.6, 0.5); at(tense, ding(), 16.8, 0.8)
+main = master(crowd_st * 1.0 + fx_st * 1.1 + tense[:, None])
+write_wav(os.path.join(OUT, "main_audio.wav"), main)
+
+# ---------------------------------------------------------------- hook (1.6s, slow-motion arm moment, contact ~0.8s)
+H = 1.6; HN = int(H * SR)
+hc = reverb(lp(voices(160, H, "ah", sustain=0.6) + voices(80, H, "oh", sustain=0.6), 600), 1.9, 0.6, 3) * 0.7
+hf = np.zeros(HN); at(hf, slowmo_thud(), 0.8, 1.0)
+hook = master(hc + reverb(hf, 0.9, 0.2, 4) * 1.2, 0.85)
+write_wav(os.path.join(OUT, "hook_audio.wav"), hook)
+print("wrote", OUT)
