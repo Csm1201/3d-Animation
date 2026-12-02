@@ -334,7 +334,7 @@ def update(frame):
     elif cur == 'gym':
         # he jogs with his coffee; the player sprints on the next treadmill, staring at him, and flies off the back
         fall = prog(u, 1.35, 1.75)
-        glance = ease(prog(u, .7, .95)) * (1 - ease(prog(u, 1.25, 1.4))) + ease(prog(u, 1.8, 1.95)) * (1 - ease(prog(u, 2.1, 2.25))) * .0
+        glance = ease(prog(u, .7, .95)) * (1 - ease(prog(u, 1.25, 1.4))) + ease(prog(u, 1.8, 1.95)) * (1 - ease(prog(u, 2.15, 2.28))) * 1.0
         pose = pose_of('walk', t * 12, 1.0); pose.update(c['jog_cup'])
         P, M = apply_person(npc, person_root(-.55, .2, 0), pose, (0, .8 * glance, 0), 1)
         hl = to_story(M @ P['handL']); cup_pos = Vector((hl.x, hl.y, hl.z + .05))
@@ -345,7 +345,9 @@ def update(frame):
             k = fall
             z = lerp(.05, -2.1, k ** .8); y = lerp(.2, .0, k) + .5 * math.sin(math.pi * min(k, 1)) * (1 - k * .3)
             rot = (lerp(0, -math.pi / 2, ease(prog(k, 0, .8))), 0, 0)
-            apply_person(player, person_root(.55, y + .12 * (k >= 1), z, rot=rot), pose_of('flail', t * 18) if k < 1 else pose_of('lying'), (0, -1.0, 0), 1)
+            legs_up = pose_of('lying'); tw = .18 * math.sin(t * 30) * max(0, 1 - (u - 1.75) / .4)
+            legs_up.update(hipL=1.45 + tw, hipR=1.5 - tw, kneeL=.1, kneeR=.1)
+            apply_person(player, person_root(.55, y + .12 * (k >= 1), z, rot=rot), pose_of('flail', t * 18) if k < 1 else legs_up, (0, -1.0, 0), 1)
         aim((0, 1.5, lerp(4.3, 4.1, u / 2.3)), (0, 1.22, 0), 44)
     else:
         # bed: he thinks he is alone. The player slides out from under the bed. He pats the empty side. Lights out.
