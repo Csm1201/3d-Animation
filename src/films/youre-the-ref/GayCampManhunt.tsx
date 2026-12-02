@@ -67,7 +67,7 @@ const SERVED_FROM = 0.45; // the hook's cut of the line: "...outfit? It SERVE—
 /** Him in disguise: no shades, no boa on show, plain robe, black turban (the fake beard is a separate prop so it can peel off). */
 // his "disguise" is still too styled to blend in: a crisp cream robe with hot-pink trim, a pink turban band,
 // and a glossy fake beard with a braid and a pink bead, against the fighters' dull beige
-const STYLED = (shades: boolean): Style => ({
+export const STYLED = (shades: boolean): Style => ({
   ...HIM(shades),
   boa: undefined,
   kit: {...HIM(shades).kit!, shirt: '#f3ede2', trim: '#ff4fa8'},
@@ -96,7 +96,7 @@ const FakeBeard: React.FC<{pose: Parameters<typeof handLocal>[0]; peel: number}>
     </group>
   );
 };
-const posterTex = () =>
+export const posterTex = () =>
   textTex('wanted', 200, 260, (g) => {
     g.fillStyle = '#efe2c2';
     g.fillRect(0, 0, 200, 260);
@@ -149,14 +149,14 @@ const BoaTail: React.FC<{k: number}> = ({k}) => (
   </group>
 );
 const pebbleG = keep('pebble', () => new DodecahedronGeometry(0.05, 0));
-const holdLow = (pose: Parameters<typeof handLocal>[0]) => (
+export const holdLow = (pose: Parameters<typeof handLocal>[0]) => (
   <group position={handLocal(pose, false).add(v3(0, 0, -0.15))} rotation={[0, 0, -1.3]}>
     <Rifle />
   </group>
 );
 
 // ---------------------------------------------------------------- sets
-const Post: React.FC<{x: number; z: number; poster: boolean}> = ({x, z, poster}) => (
+export const Post: React.FC<{x: number; z: number; poster: boolean}> = ({x, z, poster}) => (
   <group position={[x, 0, z]}>
     <mesh geometry={boxG(0.12, 2.1, 0.12)} material={flat('#5a3e26')} position={[0, 1.05, 0]} castShadow />
     {poster ? (
@@ -166,7 +166,7 @@ const Post: React.FC<{x: number; z: number; poster: boolean}> = ({x, z, poster})
     ) : null}
   </group>
 );
-const Village: React.FC<{t: number}> = ({t}) => (
+export const Village: React.FC<{t: number}> = ({t}) => (
   <group>
     <Camp t={t} />
     <House x={-4.2} z={-4.5} w={3.6} h={2.6} d={3} c={1} />
@@ -261,8 +261,8 @@ const ShotWanted: React.FC = () => {
 // ---------------------------------------------------------------- B: the barrel
 const BARREL = {x: 0.3, z: 0.0};
 // ---------------------------------------------------------------- a proper wooden barrel
-const BH = 0.95; // height
-const brad = (y: number) => 0.41 + 0.07 * Math.sin((Math.PI * y) / BH); // bulging middle
+export const BH = 0.95; // height
+export const brad = (y: number) => 0.41 + 0.07 * Math.sin((Math.PI * y) / BH); // bulging middle
 const staveTex = (dark: number) =>
   keep('staveTex' + dark, () => {
     const c = document.createElement('canvas');
@@ -284,23 +284,23 @@ const staveTex = (dark: number) =>
     t.anisotropy = 4;
     return t;
   });
-const barrelOuterG = keep('barrelOuterG', () => {
+export const barrelOuterG = keep('barrelOuterG', () => {
   const pts: Vector2[] = [];
   for (let i = 0; i <= 12; i++) pts.push(new Vector2(brad((i / 12) * BH), (i / 12) * BH));
   return new LatheGeometry(pts, 32);
 });
-const barrelInnerG = keep('barrelInnerG', () => {
+export const barrelInnerG = keep('barrelInnerG', () => {
   const pts: Vector2[] = [];
   for (let i = 12; i >= 0; i--) pts.push(new Vector2(brad((i / 12) * BH) - 0.035, 0.04 + (i / 12) * (BH - 0.04)));
   return new LatheGeometry(pts, 32);
 });
-const barrelRimG = keep('barrelRimG', () => new TorusGeometry(brad(BH) - 0.017, 0.02, 6, 32));
-const hoopG = (y: number) => keep('hoop' + y, () => new TorusGeometry(brad(y) + 0.006, 0.022, 6, 32));
-const woodM = keep('barrelWoodM', () => new MeshStandardMaterial({map: staveTex(1), roughness: 0.85, metalness: 0}));
-const woodInM = keep('barrelWoodInM', () => new MeshStandardMaterial({map: staveTex(0.45), roughness: 0.95, metalness: 0, side: DoubleSide}));
-const hoopM = keep('barrelHoopM', () => new MeshStandardMaterial({color: '#2e2a26', roughness: 0.45, metalness: 0.7}));
-const lidG = keep('barrelLidG', () => cylG(brad(BH) + 0.01, brad(BH) + 0.01, 0.045, 32));
-const lidM = keep('barrelLidM', () => new MeshStandardMaterial({map: staveTex(0.9), roughness: 0.85}));
+export const barrelRimG = keep('barrelRimG', () => new TorusGeometry(brad(BH) - 0.017, 0.02, 6, 32));
+export const hoopG = (y: number) => keep('hoop' + y, () => new TorusGeometry(brad(y) + 0.006, 0.022, 6, 32));
+export const woodM = keep('barrelWoodM', () => new MeshStandardMaterial({map: staveTex(1), roughness: 0.85, metalness: 0}));
+export const woodInM = keep('barrelWoodInM', () => new MeshStandardMaterial({map: staveTex(0.45), roughness: 0.95, metalness: 0, side: DoubleSide}));
+export const hoopM = keep('barrelHoopM', () => new MeshStandardMaterial({color: '#2e2a26', roughness: 0.45, metalness: 0.7}));
+export const lidG = keep('barrelLidG', () => cylG(brad(BH) + 0.01, brad(BH) + 0.01, 0.045, 32));
+export const lidM = keep('barrelLidM', () => new MeshStandardMaterial({map: staveTex(0.9), roughness: 0.85}));
 const WoodBarrel: React.FC<{lid: number}> = ({lid}) => (
   <group position={[BARREL.x, 0, BARREL.z]}>
     <mesh geometry={barrelOuterG} material={woodM} castShadow receiveShadow />
