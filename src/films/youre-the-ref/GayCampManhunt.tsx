@@ -7,7 +7,7 @@
  */
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {BackSide, ConeGeometry, IcosahedronGeometry, MeshBasicMaterial, MeshStandardMaterial, DodecahedronGeometry} from 'three';
+import {BackSide, CanvasTexture, DoubleSide, LatheGeometry, TorusGeometry, Vector2, ConeGeometry, IcosahedronGeometry, MeshBasicMaterial, MeshStandardMaterial, DodecahedronGeometry} from 'three';
 import {BodySpec, idleSpec} from '../../core/sportPoses';
 import {Cam} from '../../character3d/stage';
 import {Style} from '../../character3d/Worker3D';
@@ -252,14 +252,78 @@ const ShotWanted: React.FC = () => {
 
 // ---------------------------------------------------------------- B: the barrel
 const BARREL = {x: 0.3, z: 0.0};
+// ---------------------------------------------------------------- a proper wooden barrel
+const BH = 0.95; // height
+const brad = (y: number) => 0.41 + 0.07 * Math.sin((Math.PI * y) / BH); // bulging middle
+const staveTex = (dark: number) =>
+  keep('staveTex' + dark, () => {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 64;
+    const g = c.getContext('2d')!;
+    const n = 16;
+    for (let i = 0; i < n; i++) {
+      const k = 0.85 + 0.15 * Math.sin(i * 2.7) * Math.cos(i * 1.3);
+      const r = Math.round(150 * k * dark), gg = Math.round(96 * k * dark), b = Math.round(52 * k * dark);
+      g.fillStyle = `rgb(${r},${gg},${b})`;
+      g.fillRect((i * c.width) / n, 0, c.width / n, c.height);
+      g.fillStyle = `rgba(40,22,10,${0.9 * dark})`;
+      g.fillRect((i * c.width) / n, 0, 3, c.height);
+      g.fillStyle = 'rgba(255,230,190,0.08)';
+      g.fillRect((i * c.width) / n + 6, 0, 4, c.height);
+    }
+    const t = new CanvasTexture(c);
+    t.anisotropy = 4;
+    return t;
+  });
+const barrelOuterG = keep('barrelOuterG', () => {
+  const pts: Vector2[] = [];
+  for (let i = 0; i <= 12; i++) pts.push(new Vector2(brad((i / 12) * BH), (i / 12) * BH));
+  return new LatheGeometry(pts, 32);
+});
+const barrelInnerG = keep('barrelInnerG', () => {
+  const pts: Vector2[] = [];
+  for (let i = 12; i >= 0; i--) pts.push(new Vector2(brad((i / 12) * BH) - 0.035, 0.04 + (i / 12) * (BH - 0.04)));
+  return new LatheGeometry(pts, 32);
+});
+const barrelRimG = keep('barrelRimG', () => new TorusGeometry(brad(BH) - 0.017, 0.02, 6, 32));
+const hoopG = (y: number) => keep('hoop' + y, () => new TorusGeometry(brad(y) + 0.006, 0.022, 6, 32));
+const woodM = keep('barrelWoodM', () => new MeshStandardMaterial({map: staveTex(1), roughness: 0.85, metalness: 0}));
+const woodInM = keep('barrelWoodInM', () => new MeshStandardMaterial({map: staveTex(0.45), roughness: 0.95, metalness: 0, side: DoubleSide}));
+const hoopM = keep('barrelHoopM', () => new MeshStandardMaterial({color: '#2e2a26', roughness: 0.45, metalness: 0.7}));
+const lidG = keep('barrelLidG', () => cylG(brad(BH) + 0.01, brad(BH) + 0.01, 0.045, 32));
+const lidM = keep('barrelLidM', () => new MeshStandardMaterial({map: staveTex(0.9), roughness: 0.85}));
+const WoodBarrel: React.FC<{lid: number}> = ({lid}) => (
+  <group position={[BARREL.x, 0, BARREL.z]}>
+    <mesh geometry={barrelOuterG} material={woodM} castShadow receiveShadow />
+    <mesh geometry={barrelInnerG} material={woodInM} receiveShadow />
+    <mesh geometry={cylG(brad(0.04) - 0.03, brad(0.04) - 0.03, 0.02, 24)} material={hoopM} position={[0, 0.05, 0]} />
+    <mesh geometry={barrelRimG} material={lidM} position={[0, BH, 0]} rotation={[Math.PI / 2, 0, 0]} />
+    {[0.1, 0.3, BH - 0.3, BH - 0.1].map((y) => (
+      <mesh key={y} geometry={hoopG(y)} material={hoopM} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow />
+    ))}
+    {/* the lid: lifted, tipped and dropped at its foot */}
+    <group position={[lerp(0, -0.75, lid), lerp(BH + 0.02, 0.03, lid) + Math.sin(lid * Math.PI) * 0.35, lerp(0, -0.45, lid)]} rotation={[Math.sin(lid * Math.PI) * 1.2, 0, lerp(0, Math.PI * 2, lid)]}>
+      <mesh geometry={lidG} material={lidM} castShadow />
+      <mesh geometry={boxG(0.06, 0.03, 0.5)} material={hoopM} position={[0, 0.035, 0]} />
+    </group>
+  </group>
+);
 const ShotBarrel: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / MH_FPS + B0;
   const lid = smooth(clamp01((t - T_LID) / 0.3));
   const recog = smooth(clamp01((t - (T_GARY_F - 0.2)) / 0.3));
-  const out = smooth(clamp01((t - T_OUT) / 0.6));
-  const hop = Math.sin(out * Math.PI) * 0.8;
-  const outH = smooth(clamp01((out - 0.4) / 0.6));
+  // climbing out: push up on the rim, swing a leg over and sit on the edge, then the other leg, drop down
+  const CLIMB = 1.15;
+  const cl = clamp01((t - T_OUT) / CLIMB);
+  const out = smooth(cl);
+  const ca = smooth(clamp01(cl / 0.35));
+  const cb = smooth(clamp01((cl - 0.35) / 0.3));
+  const cd = smooth(clamp01((cl - 0.65) / 0.35));
+  const climbing = t >= T_OUT && cl < 1;
+  const DIR = {x: 0.196, z: 0.981};
+  const reach = 0.36 * cb + 0.42 * cd;
   const torch = t > T_TORCH;
   const lookCam = t > T_TORCH + 0.4;
   const fx = lerp(-1.6, -0.55, smooth(clamp01((t - B0) / 0.7)));
@@ -270,20 +334,20 @@ const ShotBarrel: React.FC = () => {
     t < T_OUT - 0.1
       ? {position: v3(-0.75, 1.4, 2.6), target: v3(-0.05, 1.0, 0), fov: 46}
       : {position: v3(1.35, 1.5, 3.2), target: v3(0.0, 1.15, 0.2), fov: 46};
-  const hx = lerp(BARREL.x, 0.45, outH);
-  const hz = lerp(BARREL.z, 0.75, outH);
+  const hx = BARREL.x + DIR.x * reach;
+  const hz = BARREL.z + DIR.z * reach;
+  const hy = t < T_OUT ? lerp(-0.9, -0.5, smooth(clamp01((t - T_LID - 0.15) / 0.25))) : lerp(lerp(lerp(-0.5, -0.12, ca), 0.06, cb), 0, cd) + Math.sin(cd * Math.PI) * 0.06;
   return (
     <Shot cam={cam} sky="#a9cbe6" fog={[25, 110]} set={<Village t={t} />}>
-      <mesh geometry={cylG(0.46, 0.43, 0.9, 14)} material={flat('#566a40', 0.6, 0.3)} position={[BARREL.x, 0.45, BARREL.z]} castShadow receiveShadow />
-      <mesh geometry={cylG(0.47, 0.47, 0.04, 14)} material={flat('#4a5a36', 0.6, 0.3)} position={[BARREL.x + lerp(0, -0.25, lid), lerp(0.92, 0.05, lid), BARREL.z + lerp(0, 0.45, lid)]} rotation={[lerp(0, 1.3, lid), 0, 0]} castShadow />
+      <WoodBarrel lid={lid} />
       {/* him crouched in the barrel, then out */}
       <Actor
         style={GARY}
         x={hx}
         z={hz}
-        y={lerp(-0.5, 0, out) + hop}
-        yaw={lookCam ? yawTo(0.1, 1) : yawTo(-1, 0.25)}
-        spec={out > 0 && out < 1 ? {...idleSpec(frame, 0.2), near: {thigh: 40, knee: 60}, far: {thigh: 10, knee: 20}, nearArm: [120, 30], farArm: [100, 30]} : t < T_OUT ? {...idleSpec(frame, 0.1), lean: -4, headTilt: -12, nearArm: [18, 135], farArm: [18, 135]} : {...idleSpec(frame, 0.2), lean: -2, nearArm: torch ? [70, 40] : [26, 58], farArm: [22, 40]}}
+        y={hy}
+        yaw={lookCam ? yawTo(0.1, 1) : climbing ? yawTo(DIR.x, DIR.z) : yawTo(-1, 0.25)}
+        spec={climbing ? {...idleSpec(frame, 0.2), lean: lerp(lerp(14, 6, cb), 2, cd), near: {thigh: lerp(100 * cb, 10, cd), knee: lerp(100 * cb, 10, cd)}, far: {thigh: 95 * Math.sin(cd * Math.PI), knee: 100 * Math.sin(cd * Math.PI)}, nearArm: cb < 0.5 ? [lerp(18, 2, ca), lerp(135, 8, ca)] : [lerp(10, 40, cd), 20], farArm: cb < 0.5 ? [lerp(18, 2, ca), lerp(135, 8, ca)] : [lerp(10, 30, cd), 25]} : t < T_OUT ? {...idleSpec(frame, 0.1), lean: -4, headTilt: -12, nearArm: [18, 135], farArm: [18, 135]} : {...idleSpec(frame, 0.2), lean: -2, nearArm: torch ? [70, 40] : [26, 58], farArm: [22, 40]}}
         frame={frame}
         look={lookCam ? {...STARE, brows: 0.8, browLift: 0.6, mouth: 'flat', pupils: 0.9} : t < T_GARY_F ? {...STARE, brows: 1, browLift: 1, mouth: 'open', mouthOpen: 0.3, pupils: 0.55} : {...SMUG, mouth: 'flat', brows: -0.3, ...mouth(t, himTalk, 9)}}
       >
@@ -304,7 +368,7 @@ const ShotBarrel: React.FC = () => {
         x={t > T_OUT ? lerp(fx, -0.35, out) : fx}
         z={0.15}
         yaw={yawTo(1, -0.1)}
-        spec={t > T_TORCH - 0.3 && t < T_TORCH + 0.5 ? {...idleSpec(frame, 0.2), nearArm: [85, 10], farArm: [26, 58]} : t > T_OUT - 0.2 && t < T_OUT + 0.6 ? {...idleSpec(frame, 0.2), lean: 8, nearArm: [95, 20], farArm: [26, 58]} : t > T_OUT + 0.6 && t < T_TORCH - 0.3 ? {...idleSpec(frame, 0.2), nearArm: [150, 120], farArm: [26, 58]} : {...idleSpec(frame, 0.2), lean: t > T_LID && t < T_GARY_F ? 10 : 2, nearArm: lid < 1 && t > T_LID - 0.3 ? [80, 30] : [26, 58], farArm: [48, 34]}}
+        spec={t > T_TORCH - 0.3 && t < T_TORCH + 0.5 ? {...idleSpec(frame, 0.2), nearArm: [85, 10], farArm: [26, 58]} : t > T_OUT - 0.2 && t < T_OUT + 1.0 ? {...idleSpec(frame, 0.2), lean: 8, nearArm: [95, 20], farArm: [26, 58]} : t > T_OUT + 1.0 && t < T_TORCH - 0.3 ? {...idleSpec(frame, 0.2), nearArm: [150, 120], farArm: [26, 58]} : {...idleSpec(frame, 0.2), lean: t > T_LID && t < T_GARY_F ? 10 : 2, nearArm: lid < 1 && t > T_LID - 0.3 ? [80, 30] : [26, 58], farArm: [48, 34]}}
         frame={frame}
         look={recog > 0 ? {...JOY, mouthOpen: fTalk ? 0.2 + 0.35 * Math.abs(Math.sin(t * 11)) : 0.3} : {...STARE, brows: -0.8, browLift: -0.3, mouth: 'flat', pupils: 0.8}}
       >
