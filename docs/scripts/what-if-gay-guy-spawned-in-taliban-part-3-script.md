@@ -1,4 +1,4 @@
-# One-off Short: "What if a really gay guy spawned in the Taliban? PART 3" (script, draft 1: the trap)
+# One-off Short: "What if a really gay guy spawned in the Taliban? PART 3" (script, draft 2: the trap, as built)
 
 About 45 s, vertical, in the same look as Parts 1 and 2 (`renders/camp-part-2.mp4`):
 - the low-poly village, a low golden sun, a rim light, dust and a warm/cool grade;
@@ -17,8 +17,9 @@ About 45 s, vertical, in the same look as Parts 1 and 2 (`renders/camp-part-2.mp
 **Characters:**
 - **Him:** back in his own look: pink shades, the pink boa, and the cream robe with the pink trim from Part 2. No fake beard this time; that came off in Part 2.
 - **The boss:** for the trap, a deliberately awful outfit:
-  - an orange vest over a purple robe;
-  - socks with sandals;
+  - a purple floral robe with orange trim (no vest: it read as clutter in the stills);
+  - a lime-green turban with an orange band;
+  - white socks with sandals;
   - a lopsided beard he trimmed himself.
 
   He's dead serious about it.
@@ -28,12 +29,12 @@ About 45 s, vertical, in the same look as Parts 1 and 2 (`renders/camp-part-2.mp
 |---|---|---|---|
 | 0.0-1.5 | **HOOK.** Mid-motion on frame 0: the village square. He's mid-swoop over the boss, comb in one hand and beard brush in the other, both blurring through the lopsided beard. Behind them four barrel lids blast into the air as the fighters burst up. Shake on the cut. Hard cut. | Part 3. **Can** he resist? | Frame 0: him, full camp: "Oh honey, NO. Sit DOWN." Barrel lids popping. Record scratch on the cut. |
 | 1.5-1.9 | Black. | Day 7 | Wind. |
-| 1.9-8.5 | **The plan.** The camp at sunset. The boss stands at the WANTED poster. He taps the boa in the picture, then turns to the fighters. Snap zoom on the boss. | Day 7. **The plan.** (counter: 0) | Boss: "He cannot resist... bad style." Beat. "So. We give him bad style." Fighters look at each other: "...Yes, boss?" |
-| 8.5-12.5 | **The reveal.** The tent flap opens: the boss in the orange vest over a purple robe, with socks and sandals and the lopsided beard. Freeze-frame with a flash. The fighters stare. | Day 7. **The plan.** | A sad trombone sting. Fighter: "Boss... you look terrible." Boss (proud): "Good." |
+| 1.9-8.5 | **The plan.** The camp at sunset. The boss stands at the WANTED poster. He taps the boa in the picture, then turns to the fighters. Snap zoom on the boss. | Day 7. **The plan.** (counter: 0) | Boss: "He cannot resist... bad style." Beat. "So. We give him bad style." The fighters turn to the camera, baffled: "...Yes, boss?" |
+| 8.5-12.5 | **The reveal.** The boss walks into frame, hands on hips, in the purple floral robe and lime turban, with socks and sandals and the lopsided beard. Freeze-frame with a flash. The fighters stare. | Day 7. **The plan.** | A sad trombone sting. Fighter: "Boss... you look terrible." Boss (proud): "Good." |
 | 12.5-12.9 | Black. | Day 8 | |
 | 12.9-19.0 | **The trap.** The village square, wide. The boss sits alone on a crate in the sun, arms folded. Four barrels stand around him. One lid lifts an inch and two eyes peek out, then it shuts. A tumbleweed rolls past. | Day 8. **The trap.** | Tense pulse, crickets. A barrel lid clunks. |
-| 19.0-28.5 | **He resists**, quick beats. Behind a palm, in pink shades, he peers through binoculars. (1) He spots the vest and grips the palm: "No. It's a trap. Don't do it." (2) The boss scratches his beard, which makes it worse. He bites the boa: "Breathe. Just breathe." (3) The boss crosses his legs, showing socks with sandals. Snap zoom on his face, which twitches. Freeze-frame. "...The SOCKS?! With the SANDALS?!" | Day 8. **The trap.** (counter "TIMES HE RESISTED": 1 → 2 → 3) | Sneaky pizzicato, getting faster. His lines get more strained each time. |
-| 28.5-34.0 | **He caves; the hook paid off.** He sprints across the square and the boss doesn't even see him coming. Comb and brush blur; the boss spins on the crate once. The beard is suddenly perfect and the vest is off and folded. The four barrel lids blast up and the fighters lunge: "NOW!" | Day 8. **The trap.** (counter flips to red "CAVED") | Him: "Oh honey, NO. Sit DOWN." A disco stab on each brush stroke. Fighters: "NOW!" Lids pop. |
+| 19.0-28.5 | **He resists**, quick beats. Behind a palm, in pink shades, he peers through binoculars. (1) He spots the outfit and grips the palm: "No. It's a trap. Don't do it." (2) The boss scratches his beard, which makes it worse. He bites the boa: "Breathe. Just breathe." (3) The boss crosses his legs, showing socks with sandals. Snap zoom on his face, which twitches. Freeze-frame. "...The SOCKS?! With the SANDALS?!" | Day 8. **The trap.** (counter "TIMES HE RESISTED": 1 → 2 → 3) | Sneaky pizzicato, getting faster. His lines get more strained each time. |
+| 28.5-34.0 | **He caves; the hook paid off.** He sprints across the square and the boss doesn't even see him coming. Comb and brush blur; the boss spins on the crate once. The beard is suddenly perfect and the outfit swaps to a smart, glam look. The four barrel lids blast up and the fighters lunge: "NOW!" | Day 8. **The trap.** (counter flips to red "CAVED") | Him: "Oh honey, NO. Sit DOWN." A disco stab on each brush stroke. Fighters: "NOW!" Lids pop. |
 | 34.0-39.5 | **The escape.** Mid-lunge, he spins and spritzes the spray bottle: a pink mist fills the square. Whoosh. It clears and the fighters are frozen, staring at each other. Every one of them now has a perfectly groomed, shining beard. The boss holds a hand mirror, stunned. He's gone. | Day 8. **The trap.** | Spray hiss, a sparkle twinkle, silence. Fighter (touching his beard, quietly): "...Soft." |
 | 39.5-45.0 | **ENDING.** The boss looks at the mirror, then the empty square, then the mirror again. Cut wide: down the dusty road a lone barrel rolls away downhill, a pink boa trailing out of the top. | **Part 4?** | Boss (low): "...Find him." A beat; he glances at the mirror. "...Tomorrow." From inside the rolling barrel, him: "Mwah! Same time next week, boys!" A sparkle sting and a bass hit. |
 
@@ -64,11 +65,11 @@ All are generic vidIQ stock voices, not imitations of anyone. They're the same v
   - the boss's model, his look and the pink boa;
   - the captions, counter, grade, score engine and the whole punchy-edit system: PUNCH, SHAKE, WHIP and FREEZE.
 - **New props:**
-  - the trap outfit: an orange vest, socks with sandals, and a lopsided beard variant;
+  - the trap outfit: a purple floral robe with orange trim, a lime turban, socks with sandals, and a lopsided beard variant;
   - binoculars, a comb, a beard brush, a spray bottle and a hand mirror;
   - a pink mist cloud, shiny "groomed" beard variants for the fighters, a tumbleweed, and a rolling barrel with a boa tail.
 - **New voice lines:** about 15, so about 3 vidIQ calls.
-- **Rendering:** for audio, use the ffmpeg mixer from Part 2 (`scratchpad/mix/mix.py`) or one continuous render, never chunk joins. Chunk joins made Part 2's sound drift up to 0.25 s late.
+- **Rendering:** for audio, use the ffmpeg mixer (`scratchpad/mix/mix2.py`, which reads the cues straight from the .tsx) or one continuous render, never chunk joins. Chunk joins made Part 2's sound drift up to 0.25 s late.
 
 ## Self-review checks
 
@@ -78,3 +79,10 @@ All are generic vidIQ stock voices, not imitations of anyone. They're the same v
 - Nobody in the camp "turns gay". They're just groomed and annoyed.
 - Every line is clear over the music, and every boss subtitle matches its line.
 - Audio is in sync from start to end: check the lag at the start, middle and end.
+
+## Changes from draft 1 (made during the build)
+
+- No orange vest. The purple floral robe with orange trim does the job and reads more clearly.
+- The boss walks into the reveal instead of stepping out of a tent flap.
+- "...Yes, boss?" is played on the fighters turning to the camera; the reverse angle kept getting blocked by the boss.
+- The total runtime is 47 s.
