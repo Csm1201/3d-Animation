@@ -65,9 +65,17 @@ const SERVED_FROM = 0.45; // the hook's cut of the line: "...outfit? It SERVE—
 
 // ---------------------------------------------------------------- cast
 /** Him in disguise: no shades, no boa on show, plain robe, black turban (the fake beard is a separate prop so it can peel off). */
-const GARY: Style = {...HIM(false), boa: undefined, hair: '#141012', beard: true, beardLong: true};
-const BARE: Style = {...HIM(false), boa: undefined};
-const GARY_SHADES: Style = {...HIM(true), boa: undefined};
+// his "disguise" is still too styled to blend in: a crisp cream robe with hot-pink trim, a pink turban band,
+// and a glossy fake beard with a braid and a pink bead, against the fighters' dull beige
+const STYLED = (shades: boolean): Style => ({
+  ...HIM(shades),
+  boa: undefined,
+  kit: {...HIM(shades).kit!, shirt: '#f3ede2', trim: '#ff4fa8'},
+  hat: {kind: 'turban', color: '#1a1a1c', band: '#ff4fa8'},
+});
+const GARY: Style = {...STYLED(false), hair: '#141012', beard: true, beardLong: true, beardGlam: true};
+const BARE: Style = STYLED(false);
+const GARY_SHADES: Style = STYLED(true);
 const POSTER_LOOK = HIM(true);
 
 // ---------------------------------------------------------------- props
