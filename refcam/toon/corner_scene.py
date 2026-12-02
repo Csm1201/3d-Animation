@@ -389,6 +389,9 @@ for f in frames:
     t = T(f); rv = curve([(0, 0.3), (1.0, 0.5), (2.8, 0.8), (5.9, 0.6), (6.05, 1.0), (9, 1.0), (15, 0.8)], t)
     for ng, node in REACT_NODES:
         node.outputs[0].default_value = rv; node.outputs[0].keyframe_insert("default_value", frame=f)
+    gl = curve([(0, 0.0), (6.0, 0.0), (6.9, 1.0)], t)      # fans react to the goal over ~1s, not all at once
+    for ng, node in GOAL_NODES:
+        node.outputs[0].default_value = gl; node.outputs[0].keyframe_insert("default_value", frame=f)
 
 # ---------------------------------------------------------------- referee POV camera + toy hands
 cam_d = bpy.data.cameras.new("refcam"); cam_d.sensor_width = 36; cam_d.sensor_fit = "VERTICAL"; cam_d.lens = 17; cam_d.clip_start = 0.05

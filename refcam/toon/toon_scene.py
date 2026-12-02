@@ -24,7 +24,7 @@ src = src.replace("concrete = mat(\"concrete\", (0.36, 0.36, 0.38), 0.9)", "conc
 g = dict(globals()); g["__file__"] = os.path.abspath(BASE); g["__name__"] = "stadium"
 sys.argv = [sys.argv[0], "--", OUT, "CYCLES", str(SCALE), "600"]
 exec(compile(src, os.path.abspath(BASE), "exec"), g)
-for k in ("scn", "mat", "link", "box", "L", "W", "ROOF_Z", "REACT_NODES", "tick", "lamp", "dark", "steel", "SPAN"):
+for k in ("scn", "mat", "link", "box", "L", "W", "ROOF_Z", "REACT_NODES", "GOAL_NODES", "tick", "lamp", "dark", "steel", "SPAN"):
     globals()[k] = g[k]
 FPS = 30
 random.seed(11)

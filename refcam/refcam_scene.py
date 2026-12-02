@@ -171,6 +171,7 @@ def fan_variant(name, kind):
         V = [((0, 0, 0.92), .15, .11), ((0, 0, 1.15), .135, .1), ((0, 0, 1.38), .17, .11), ((0, 0, 1.5), .055, .055),
              ((0, 0.01, 1.59), .1, .11), ((0, 0, 1.67), .08, .085)]
     E = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5)]
+    HANDS, HI = [], []
     for sx in (-1, 1):
         i = len(V)
         if seated: V += [((0.09 * sx, 0.05, 0.5), .075, .075), ((0.1 * sx, 0.42, 0.52), .055, .055), ((0.1 * sx, 0.45, 0.08), .045, .05)]
@@ -179,18 +180,32 @@ def fan_variant(name, kind):
         j = len(V); sz = 0.95 if seated else 1.4
         if seated: arm = [((0.18 * sx, 0, sz), .05, .05), ((0.22 * sx, 0.12, 0.76), .04, .04), ((0.15 * sx, 0.32, 0.68), .035, .03)]
         elif kind == "cheer": arm = [((0.18 * sx, 0, sz), .05, .05), ((0.3 * sx, 0.05, 1.68), .04, .04), ((0.3 * sx, 0.1, 1.95), .035, .03)]
+        elif kind == "clap": arm = [((0.18 * sx, 0, sz), .05, .05), ((0.24 * sx, 0.16, 1.2), .04, .04), ((0.05 * sx, 0.32, 1.3), .035, .03)]
+        elif kind == "scarf": arm = [((0.18 * sx, 0, sz), .05, .05), ((0.34 * sx, 0.04, 1.62), .04, .04), ((0.36 * sx, 0.06, 1.9), .035, .03)]
+        elif kind == "headhands": arm = [((0.18 * sx, 0, sz), .05, .05), ((0.33 * sx, 0.04, 1.6), .04, .04), ((0.11 * sx, 0.0, 1.73), .035, .035)]
+        elif kind == "folded": arm = [((0.18 * sx, 0, sz), .05, .05), ((0.22 * sx, 0.08, 1.15), .045, .045), ((-0.1 * sx, 0.14, 1.22 + 0.03 * sx), .04, .035)]
         else: arm = [((0.18 * sx, 0, sz), .05, .05), ((0.24 * sx, 0.02, 1.15), .04, .04), ((0.25 * sx, 0.06, 0.9), .035, .03)]
-        V += arm; E += [(2, j), (j, j + 1), (j + 1, j + 2)]
+        V += arm; E += [(2, j), (j, j + 1), (j + 1, j + 2)]; HANDS.append(Vector(arm[2][0])); HI.append(j + 2)
+    if kind == "scarf":                       # scarf stretched between the raised hands
+        prev, k0 = HI; a, b = V[prev][0], V[k0][0]
+        for t in (0.15, 0.32, 0.5, 0.68, 0.85, 0.96):    # open chain (the skin modifier wants a tree, not a loop)
+            V.append(((a[0] + (b[0] - a[0]) * t, a[1] + 0.02, a[2] + (b[2] - a[2]) * t - 0.03), .055, .018)); E.append((prev, len(V) - 1)); prev = len(V) - 1
+        SCARF = (min(a[2], b[2]) - 0.1)
     o = skin_build(name, V, E, 1)
     ca = o.data.color_attributes.new("mask", "FLOAT_COLOR", "POINT")
     for v in o.data.vertices:
         m = fan_mask(v.co, seated, kind == "cap")
         if kind == "cheer" and abs(v.co.x) > 0.15 and v.co.z > 1.45: m = (0, 1, 0)
-        if not seated and kind != "cheer" and abs(v.co.x) > 0.2 and v.co.z < 1.2: m = (0, 1, 0)
+        if not seated and kind not in ("cheer", "scarf", "headhands", "clap", "folded") and abs(v.co.x) > 0.2 and v.co.z < 1.2: m = (0, 1, 0)
+        if kind in ("scarf", "headhands") and abs(v.co.x) > 0.2 and v.co.z > 1.2: m = (1, 0, 0)          # sleeves
+        if kind == "scarf" and v.co.z > SCARF and abs(v.co.x) < 0.3: m = (1, 0, 0)                     # scarf (shirt colour)
+        if kind in ("clap", "folded") and v.co.y > 0.06 and 1.0 < v.co.z < 1.4: m = (1, 0, 0)            # jacket sleeves
+        for h in HANDS:
+            if (v.co - h).length < 0.065: m = (0, 1, 0)
         ca.data[v.index].color = (*m, 1)
     return o
 fan_coll = bpy.data.collections.new("fans")  # not linked to the scene: only used as an instance source
-FAN_KINDS = ["seated", "stand", "cheer", "cap"]
+FAN_KINDS = ["seated", "stand", "cheer", "cap", "clap", "scarf", "headhands", "folded"]
 for k, kind in enumerate(FAN_KINDS):
     o = fan_variant(f"fan{k}_{kind}", kind)
     for c in o.users_collection: c.objects.unlink(o)
@@ -206,7 +221,9 @@ for ch, attr in (("Red", "shirt"), ("Green", "skin"), ("Blue", "pants")):
     mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
     nt.links.new(sp.outputs[ch], mx.inputs["Factor"])
     if prev: nt.links.new(prev, mx.inputs["A"])
-    else: mx.inputs["A"].default_value = (0.02, 0.015, 0.01, 1)
+    else:
+        hr = nt.nodes.new("ShaderNodeAttribute"); hr.attribute_type = "INSTANCER"; hr.attribute_name = "hair"
+        nt.links.new(hr.outputs["Color"], mx.inputs["A"])
     nt.links.new(at.outputs["Color"], mx.inputs["B"]); prev = mx.outputs["Result"]
 nt.links.new(prev, bsdf.inputs["Base Color"])
 for o in fan_coll.objects: o.data.materials.append(fanmat)
@@ -226,7 +243,7 @@ seat_me.materials.append(seatmat)
 seat_coll = bpy.data.collections.new("seatc"); seat_coll.objects.link(seat_obj)
 
 # geometry-nodes instancer, with a keyframable crowd "react" value
-REACT_NODES = []
+REACT_NODES, GOAL_NODES = [], []
 def instancer(name, coll, animate):
     ng = bpy.data.node_groups.new(name, "GeometryNodeTree")
     ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
@@ -246,17 +263,23 @@ def instancer(name, coll, animate):
         st = N.new("GeometryNodeInputSceneTime")
         rv = N.new("ShaderNodeValue"); rv.name = "react"; rv.outputs[0].default_value = 0.0; REACT_NODES.append((ng, rv))
         wave = math("SINE", math("ADD", math("MULTIPLY", st.outputs["Seconds"], attr("freq")), attr("phase")), 0)
-        amp = math("MULTIPLY", attr("excite"), math("ADD", 0.015, math("MULTIPLY", rv.outputs[0], 0.16)))
+        amp = math("MULTIPLY", attr("excite"), math("ADD", 0.01, math("MULTIPLY", rv.outputs[0], 0.1)))
         dz = math("MULTIPLY", math("MAXIMUM", wave, 0.0), amp)
         cx = N.new("ShaderNodeCombineXYZ"); Lk(dz, cx.inputs["Z"])
         spn = N.new("GeometryNodeSetPosition"); Lk(geo, spn.inputs["Geometry"]); Lk(cx.outputs[0], spn.inputs["Offset"]); geo = spn.outputs[0]
     ci = N.new("GeometryNodeCollectionInfo"); ci.inputs["Collection"].default_value = coll
     ci.inputs["Separate Children"].default_value = True; ci.inputs["Reset Children"].default_value = True
     ip = N.new("GeometryNodeInstanceOnPoints"); Lk(geo, ip.inputs["Points"]); Lk(ci.outputs[0], ip.inputs["Instance"])
-    ip.inputs["Pick Instance"].default_value = True; Lk(attr("var", "INT"), ip.inputs["Instance Index"])
+    ip.inputs["Pick Instance"].default_value = True
+    if animate:   # each fan swaps to its after-goal pose once the keyed "goal" value passes its own threshold
+        gv = N.new("ShaderNodeValue"); gv.name = "goal"; gv.outputs[0].default_value = 0.0; GOAL_NODES.append((ng, gv))
+        step = math("GREATER_THAN", gv.outputs[0], attr("thr"))
+        idx = math("ADD", attr("var"), math("MULTIPLY", step, math("SUBTRACT", attr("gvar"), attr("var"))))
+        Lk(idx, ip.inputs["Instance Index"])
+    else: Lk(attr("var", "INT"), ip.inputs["Instance Index"])
     rc = N.new("ShaderNodeCombineXYZ"); Lk(attr("yaw"), rc.inputs["Z"])
     e2r = N.new("FunctionNodeEulerToRotation"); Lk(rc.outputs[0], e2r.inputs[0]); Lk(e2r.outputs[0], ip.inputs["Rotation"])
-    Lk(attr("scale"), ip.inputs["Scale"])
+    Lk(attr("scale", "FLOAT_VECTOR"), ip.inputs["Scale"])
     Lk(ip.outputs[0], go.inputs[0])
     return ng
 def point_cloud(name, pts, attrs, ng):
@@ -264,15 +287,17 @@ def point_cloud(name, pts, attrs, ng):
     for an, (typ, vals) in attrs.items():
         a = me.attributes.new(an, typ, "POINT")
         flat = [c for v in vals for c in (v if isinstance(v, tuple) else (v,))]
-        a.data.foreach_set("color" if typ == "FLOAT_COLOR" else "value", flat)
+        a.data.foreach_set({"FLOAT_COLOR": "color", "FLOAT_VECTOR": "vector"}.get(typ, "value"), flat)
     o = link(bpy.data.objects.new(name, me)); md = o.modifiers.new("inst", "NODES"); md.node_group = ng
     return o
 
 SHIRT_HOME = [(0.04, 0.12, 0.6), (0.05, 0.15, 0.7), (0.9, 0.9, 0.92), (0.03, 0.08, 0.4)]
 SHIRT_AWAY = [(0.7, 0.03, 0.03), (0.55, 0.02, 0.02), (0.05, 0.05, 0.05)]
-SHIRT_MISC = [(0.05, 0.05, 0.05), (0.2, 0.2, 0.22), (0.6, 0.55, 0.45), (0.15, 0.25, 0.15), (0.85, 0.85, 0.85), (0.4, 0.3, 0.2)]
+SHIRT_MISC = [(0.03, 0.03, 0.035), (0.04, 0.05, 0.09), (0.12, 0.12, 0.13), (0.22, 0.22, 0.24), (0.05, 0.07, 0.16), (0.3, 0.26, 0.18),
+              (0.1, 0.14, 0.08), (0.45, 0.06, 0.05), (0.5, 0.45, 0.36), (0.7, 0.7, 0.68), (0.18, 0.1, 0.06), (0.02, 0.12, 0.22)]
+HAIRS = [(0.02, 0.015, 0.01)] * 4 + [(0.09, 0.05, 0.025)] * 3 + [(0.25, 0.15, 0.07), (0.45, 0.33, 0.15), (0.35, 0.33, 0.31), (0.6, 0.58, 0.55)]
 SKINS = [(0.55, 0.36, 0.25), (0.33, 0.2, 0.13), (0.75, 0.55, 0.42), (0.2, 0.12, 0.08), (0.65, 0.45, 0.33), (0.8, 0.62, 0.5)]
-FAN, SEAT = {k: [] for k in ("p", "shirt", "skin", "pants", "var", "yaw", "phase", "freq", "excite", "scale")}, {k: [] for k in ("p", "seatcol", "var", "yaw", "scale")}
+FAN, SEAT = {k: [] for k in ("p", "shirt", "skin", "pants", "hair", "var", "gvar", "thr", "yaw", "phase", "freq", "excite", "scale")}, {k: [] for k in ("p", "seatcol", "var", "yaw", "scale")}
 
 def add_seat_row(a0, a1, place, yaw, floor, away):
     a = a0 + 0.3
@@ -282,16 +307,24 @@ def add_seat_row(a0, a1, place, yaw, floor, away):
         SEAT["p"].append((x, y, floor)); SEAT["yaw"].append(yaw); SEAT["var"].append(0); SEAT["scale"].append(1.0)
         SEAT["seatcol"].append((0.6, 0.04, 0.04, 1) if away else (0.04, 0.1, 0.45, 1))
         if random.random() > 0.07:
-            r = random.random(); var = 0 if r < 0.55 else (1 if r < 0.82 else (2 if r < 0.92 else 3))
+            # before the goal: mostly standing/watching at a last-minute corner; a few clap, fold arms, hold scarves
+            r = random.random(); var = 0 if r < 0.3 else 1 if r < 0.62 else 4 if r < 0.72 else 7 if r < 0.82 else 3 if r < 0.9 else 5 if r < 0.95 else 2
             pool = SHIRT_AWAY if away else SHIRT_HOME
-            sh = random.choice(pool if random.random() < 0.7 else SHIRT_MISC)
+            kit = random.random() < 0.42 or var == 5
+            sh = random.choice(pool if kit else SHIRT_MISC)
             sh = tuple(min(1, c * random.uniform(0.8, 1.15)) for c in sh)
             j = random.uniform(-0.06, 0.06)
-            FAN["p"].append((x + j, y + j, floor)); FAN["var"].append(var)
-            FAN["yaw"].append(yaw + random.uniform(-0.25, 0.25)); FAN["shirt"].append((*sh, 1))
-            FAN["skin"].append((*random.choice(SKINS), 1)); FAN["pants"].append((*random.choice([(0.03, 0.03, 0.04), (0.06, 0.08, 0.14), (0.12, 0.1, 0.08)]), 1))
+            sk = random.choice(SKINS)
+            hair = sk if random.random() < 0.08 else random.choice(HAIRS)          # some bald heads
+            # after the goal (a keyed "goal" value): the scoring side's end goes up, the other end holds its head or sits still
+            if away: g = 2 if random.random() < 0.6 else 5 if random.random() < 0.4 else var
+            else: g = 6 if random.random() < 0.45 else 7 if random.random() < 0.3 else var
+            FAN["p"].append((x + j, y + j, floor)); FAN["var"].append(var); FAN["gvar"].append(g); FAN["thr"].append(random.uniform(0.02, 0.9))
+            FAN["yaw"].append(yaw + random.uniform(-0.3, 0.3)); FAN["shirt"].append((*sh, 1)); FAN["hair"].append((*hair, 1))
+            FAN["skin"].append((*sk, 1)); FAN["pants"].append((*random.choice([(0.03, 0.03, 0.04), (0.06, 0.08, 0.14), (0.12, 0.1, 0.08), (0.2, 0.2, 0.22), (0.04, 0.06, 0.12)]), 1))
             FAN["phase"].append(random.uniform(0, 6.28)); FAN["freq"].append(random.uniform(9, 14))
-            FAN["excite"].append(0.25 if var == 0 else 1.0); FAN["scale"].append(random.uniform(0.92, 1.06))
+            FAN["excite"].append(1.0 if away else 0.15); hs = random.uniform(0.9, 1.08)
+            FAN["scale"].append((hs * random.uniform(0.88, 1.22), hs * random.uniform(0.9, 1.15), hs))   # different builds
         a += 0.55
 
 # stand layout (distance d behind the touch/goal line, floor height z)
@@ -347,8 +380,9 @@ fan_ng = instancer("fan_inst", fan_coll, True)
 fan_coll.objects.unlink(seat_obj)
 seat_ng = instancer("seat_inst", seat_coll, False)
 point_cloud("crowd", FAN["p"], {"shirt": ("FLOAT_COLOR", FAN["shirt"]), "skin": ("FLOAT_COLOR", FAN["skin"]), "pants": ("FLOAT_COLOR", FAN["pants"]),
+            "hair": ("FLOAT_COLOR", FAN["hair"]), "gvar": ("INT", FAN["gvar"]), "thr": ("FLOAT", FAN["thr"]),
             "var": ("INT", FAN["var"]), "yaw": ("FLOAT", FAN["yaw"]), "phase": ("FLOAT", FAN["phase"]), "freq": ("FLOAT", FAN["freq"]),
-            "excite": ("FLOAT", FAN["excite"]), "scale": ("FLOAT", FAN["scale"])}, fan_ng)
+            "excite": ("FLOAT", FAN["excite"]), "scale": ("FLOAT_VECTOR", FAN["scale"])}, fan_ng)
 point_cloud("seats", SEAT["p"], {"seatcol": ("FLOAT_COLOR", SEAT["seatcol"]), "var": ("INT", SEAT["var"]), "yaw": ("FLOAT", SEAT["yaw"]),
             "scale": ("FLOAT", SEAT["scale"])}, seat_ng)
 print("fans", len(FAN["p"]), "seats", len(SEAT["p"]))

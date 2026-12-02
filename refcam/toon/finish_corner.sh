@@ -9,7 +9,8 @@ FC="[0:v]scale=1080:1920:flags=lanczos,eq=saturation=0.75:enable='between(t,7.6,
 i=1; last=v0
 while read -r name a b; do
   IN+=(-loop 1 -t "$DUR" -i "overlays_corner/$name.png")
-  FC+="[$i:v]format=rgba,fade=in:st=$a:d=0.1:alpha=1[o$i];[$last][o$i]overlay=0:0:enable='between(t,$a,$b)'[v$i];"
+  if [ "$a" = "0.0" ]; then FC+="[$i:v]format=rgba[o$i];"; else FC+="[$i:v]format=rgba,fade=in:st=$a:d=0.1:alpha=1[o$i];"; fi
+  FC+="[$last][o$i]overlay=0:0:enable='between(t,$a,$b)'[v$i];"
   last=v$i; i=$((i+1))
 done < overlays_corner/timeline.txt
 A=$i
@@ -32,4 +33,18 @@ FC+="[$((A+5)):a]adelay=15300|15300[hb];"
 FC+="[$((A+6)):a]adelay=16800|16800[ding];"
 FC+="[hits][c1][c2][roar][boo][hb][ding]amix=inputs=7:normalize=0,alimiter=limit=0.9[a]"
 ffmpeg -nostdin -v error -y "${IN[@]}" -filter_complex "$FC" -map "[$last]" -map "[a]" -t "$DUR" \
-  -c:v libx264 -crf 18 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k episode1_corner.mp4 && echo built
+  -c:v libx264 -crf 18 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -ar 48000 -ac 2 main_corner.mp4
+
+# hook: open on the arm moment from the slow replay (output frames 270-317, contact ~0.8s in) with the hook text,
+# then cut to the corner from the start.
+HS=270; HN=48
+ffmpeg -nostdin -v error -y -framerate 30 -start_number $HS -i out_corner/t_%04d.png -loop 1 -t 1.6 -i overlays_corner/hook.png \
+  -loop 1 -t 1.6 -i overlays_corner/calls.png \
+  -f lavfi -i "anoisesrc=d=1.6:c=pink:a=0.09,lowpass=f=900" \
+  -f lavfi -i "aevalsrc='gte(t,0.8)*exp(-30*(t-0.8))*sin(2*PI*160*(t-0.8))*0.6':d=1.6" \
+  -filter_complex "[0:v]trim=end_frame=$HN,scale=1080:1920:flags=lanczos,eq=saturation=0.8,vignette=PI/7[b];[b][1:v]overlay=0:0[b1];[b1][2:v]overlay=0:0[v];[3:a][4:a]amix=inputs=2:normalize=0[a]" \
+  -map "[v]" -map "[a]" -t 1.6 -c:v libx264 -crf 18 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -ar 48000 -ac 2 hook_corner.mp4
+ffmpeg -nostdin -v error -y -i hook_corner.mp4 -i main_corner.mp4 \
+  -filter_complex "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]" -map "[v]" -map "[a]" \
+  -c:v libx264 -crf 18 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k episode1_corner.mp4
+rm -f hook_corner.mp4 main_corner.mp4 && echo built

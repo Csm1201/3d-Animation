@@ -19,10 +19,19 @@ WHITE, GREEN, TEAL, PURPLE = (255, 255, 255), (30, 150, 75), (0, 150, 145), (110
 
 def canvas(): return Image.new("RGBA", (W, H), (0, 0, 0, 0))
 
-def correct_calls():
-    im = canvas(); d = ImageDraw.Draw(im); f = ImageFont.truetype(FB, 30)
-    d.rounded_rectangle((40, 70, 360, 128), 14, fill=(*GREEN, 235))
-    d.text((200, 99), "✓ CORRECT CALLS", font=f, fill=WHITE, anchor="mm")
+def correct_calls(n=0):
+    im = canvas(); d = ImageDraw.Draw(im); f = ImageFont.truetype(FB, 34)
+    text = f"CORRECT CALLS: {n}"; tw = f.getlength(text) + 52
+    d.rounded_rectangle((40, 70, 40 + tw, 132), 14, fill=(*GREEN, 235))
+    d.text((40 + tw / 2, 101), text, font=f, fill=WHITE, anchor="mm")
+    return im
+
+def hook(l1, l2, y=380):
+    """Opening hook: two big lines, white then pink, outlined so they read over the pitch."""
+    im = canvas(); d = ImageDraw.Draw(im)
+    for k, (t, col, size) in enumerate(((l1, WHITE, 84), (l2, (255, 105, 180), 70))):
+        f = ImageFont.truetype(FB, size)
+        d.text((W / 2, y + k * 118), t, font=f, fill=col, anchor="mm", stroke_width=7, stroke_fill=(8, 10, 16))
     return im
 
 def subtitle(text, who=None, colour=None, y=1500, size=56):
@@ -91,7 +100,9 @@ EPISODES["penalty"] = [
                       ("C", "Play on", "No foul. No card.", (90, 100, 120))], "Your decision"), 17.8, 99),
     ("end", subtitle("Comment A, B or C", y=1370, size=60), 19.6, 99),
 ]
+HOOKS = {"corner": ("GOAL OR HANDBALL?", "You're the ref.")}
 ITEMS = EPISODES[EP]
+if EP in HOOKS: hook(*HOOKS[EP]).save(os.path.join(OUT, "hook.png"))
 with open(os.path.join(OUT, "timeline.txt"), "w") as fh:
     for name, im, a, b in ITEMS:
         im.save(os.path.join(OUT, name + ".png")); fh.write(f"{name} {a} {b}\n")
