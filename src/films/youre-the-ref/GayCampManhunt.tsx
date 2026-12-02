@@ -6,7 +6,7 @@
  * No religion; rifles held low, never aimed at him; he's never hurt; he gets the last laugh.
  */
 import React from 'react';
-import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Freeze, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {BackSide, CanvasTexture, DoubleSide, LatheGeometry, TorusGeometry, Vector2, ConeGeometry, IcosahedronGeometry, MeshBasicMaterial, MeshStandardMaterial, DodecahedronGeometry} from 'three';
 import {BodySpec, idleSpec} from '../../core/sportPoses';
 import {Cam} from '../../character3d/stage';
@@ -658,9 +658,77 @@ const Subtitle: React.FC<{t: number}> = ({t}) => {
   ) : null;
 };
 
+// ---------------------------------------------------------------- punchy edit: snap zooms, shakes, whip cuts, freeze-frames
+// snap zoom-ins on reactions: [start, duration, scale, focus x %, focus y %]
+const PUNCH: [number, number, number, number, number][] = [
+  [6.8, 0.32, 1.45, 70, 50], // found in the barrel (freeze)
+  [12.6, 1.0, 1.3, 70, 45], // "Yes. Me. Gary."
+  [16.0, 1.35, 1.5, 66, 30], // looks at the camera
+  [22.65, 0.35, 1.15, 45, 30], // the feather catch (freeze)
+  [33.9, 0.85, 1.2, 50, 55], // "...This man?"
+  [39.0, 1.35, 1.3, 25, 38], // "flawless actually—"
+  [43.4, 1.15, 1.55, 33, 50], // "...BOMBOCLAAT."
+];
+// camera shakes on big beats: [start, duration, amplitude px]
+const SHAKE: [number, number, number][] = [
+  [0, 0.35, 16], [T_SLAP, 0.25, 14], [T_LEAP, 0.4, 18], [T_SCRATCH, 0.2, 10], [T_BC, 0.3, 12], [T_POOF, 0.35, 14],
+];
+// cuts that land with a quick zoom-in and motion blur
+const WHIP = [A0, B0, T_OUT - 0.1, C0, C1, C2, C3, E0, T_DESC + 1.9, T_SLIDE, T_CRACK, T_LEAP, T_SCRATCH, T_POOF + 0.6];
+// freeze-frames on the funniest moments: [start, duration]
+const FREEZE: [number, number][] = [
+  [6.82, 0.28], // him in the barrel, caught
+  [22.65, 0.32], // the fighter holding the pink feather
+  [T_SCRATCH, 0.5], // everyone recoiling, record scratch
+];
+const snap = (t: number, a: number, d: number) => {
+  const i = clamp01((t - a) / 0.1);
+  const o = clamp01((a + d - t) / 0.13);
+  return t < a || t > a + d ? 0 : Math.min(1 - Math.pow(1 - i, 3), smooth(o));
+};
+const editFx = (t: number) => {
+  let scale = 1;
+  let ox = 50;
+  let oy = 50;
+  for (const [a, d, k, x, y] of PUNCH) {
+    const w = snap(t, a, d);
+    if (w > 0) {
+      scale = lerp(1, k, w);
+      ox = x;
+      oy = y;
+    }
+  }
+  let dx = 0;
+  let dy = 0;
+  let rot = 0;
+  for (const [a, d, amp] of SHAKE) {
+    if (t >= a && t < a + d) {
+      const k = amp * (1 - (t - a) / d);
+      dx += k * Math.sin(t * 97.3);
+      dy += k * Math.cos(t * 83.1);
+      rot += (k / 14) * Math.sin(t * 61.7);
+    }
+  }
+  let blur = 0;
+  for (const c of WHIP) {
+    if (t >= c && t < c + 0.24) {
+      const k = 1 - smooth((t - c) / 0.24);
+      scale *= 1 + 0.16 * k;
+      blur = Math.max(blur, 7 * k);
+    }
+  }
+  return {transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(${scale})`, transformOrigin: `${ox}% ${oy}%`, blur};
+};
+const FreezeFlash: React.FC<{t: number}> = ({t}) => {
+  const fz = FREEZE.find(([a]) => t >= a && t < a + 0.15);
+  return fz ? <AbsoluteFill style={{backgroundColor: '#fff', opacity: 0.55 * (1 - (t - fz[0]) / 0.15)}} /> : null;
+};
+
 export const GayCampManhunt: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / MH_FPS;
+  const fx = editFx(t);
+  const fz = FREEZE.find(([a, d]) => t >= a && t < a + d);
   const card = t >= T_D4 && t < A0 ? 'Day 4' : t >= T_D5 && t < C0 ? 'Day 5' : t >= T_D6 && t < E0 ? 'Day 6' : null;
   let cap: [string, boolean][] | null = null;
   let counter: [number | null, string, boolean] | null = null;
@@ -687,7 +755,8 @@ export const GayCampManhunt: React.FC = () => {
   );
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
-      <AbsoluteFill style={{filter: 'contrast(1.12) saturate(1.2)'}}>
+      <AbsoluteFill style={{filter: `contrast(1.12) saturate(1.2)${fx.blur > 0.2 ? ` blur(${fx.blur.toFixed(1)}px)` : ''}`, transform: fx.transform, transformOrigin: fx.transformOrigin}}>
+       <Freeze frame={fz ? F(fz[0]) : 0} active={!!fz}>
         <Sequence from={0} durationInFrames={F(T_D4)}>
           <ShotQuestion from={HOOK_T} />
         </Sequence>
@@ -703,7 +772,9 @@ export const GayCampManhunt: React.FC = () => {
         <Sequence from={F(E0)}>
           <ShotQuestion />
         </Sequence>
+       </Freeze>
       </AbsoluteFill>
+      <FreezeFlash t={t} />
       {card ? <Card0 text={card} /> : null}
       <Grade frame={frame} />
       {counter ? <Counter3 n={counter[0]} day={counter[1]} caught={counter[2]} /> : null}
@@ -744,6 +815,10 @@ export const GayCampManhunt: React.FC = () => {
       {A('gaycamp/pop.wav', T_POOF, 0.8)}
       {A('ep4/twinkle.wav', T_POOF + 0.05, 0.6)}
       {A('gaycamp3/bye.mp3', T_BYE, 1.3)}
+      {/* edit sounds: whooshes on the cuts, scratches on the freeze-frames */}
+      {[A0, B0, C0, C1, C3, E0, T_DESC + 1.9, T_CRACK].map((c) => A('ep4/whoosh.wav', c - 0.08, 0.3))}
+      {A('gaycamp/scratch.wav', 6.8, 0.45)}
+      {A('ep4/whack.wav', 22.65, 0.45)}
       {void T_END}
     </AbsoluteFill>
   );
