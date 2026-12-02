@@ -22,6 +22,9 @@ def hud(part="PART 1", score="BLU 1–1 RED", clock="90+4'"):
     rounded(d, (40, 70, 360, 170), 16, (10, 12, 20, 235), WHITE, 4)
     d.text((200, 104), "YOUR CALL", font=ImageFont.truetype(FB, 40), fill=WHITE, anchor="mm")
     d.text((200, 145), part, font=ImageFont.truetype(FX, 26), fill=YEL, anchor="mm")
+    # "correct calls" tag under the badge
+    rounded(d, (40, 182, 360, 236), 12, (20, 120, 60, 235), WHITE, 3)
+    d.text((200, 209), "✓ CORRECT CALLS", font=ImageFont.truetype(FB, 28), fill=WHITE, anchor="mm")
     # scoreboard, top right
     rounded(d, (640, 70, 1040, 150), 12, (10, 12, 20, 235))
     d.rectangle((640, 70, 652, 150), fill=BLU); d.rectangle((1028, 70, 1040, 150), fill=RED)
