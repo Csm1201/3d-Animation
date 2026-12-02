@@ -2,16 +2,16 @@
 # Assemble toon.mp4 from out/t_####.png + overlays/*.png (timeline.txt) + synthesised sound.
 set -e
 cd "$(dirname "$0")"
-python3 make_overlays.py
+python3 make_overlays.py penalty
 DUR=$(python3 -c "print(len(__import__('glob').glob('out/t_*.png'))/30)")
 IN=(-framerate 30 -i out/t_%04d.png)
 FC="[0:v]scale=1080:1920:flags=lanczos,eq=saturation=0.35:brightness=-0.09:enable='gte(t,17.7)',vignette=PI/7[v0];"
 i=1; last=v0
 while read -r name a b; do
-  IN+=(-loop 1 -t "$DUR" -i "overlays/$name.png")
+  IN+=(-loop 1 -t "$DUR" -i "overlays_penalty/$name.png")
   FC+="[$i:v]format=rgba,fade=in:st=$a:d=0.12:alpha=1[o$i];[$last][o$i]overlay=0:0:enable='between(t,$a,$b)'[v$i];"
   last=v$i; i=$((i+1))
-done < overlays/timeline.txt
+done < overlays_penalty/timeline.txt
 A=$i
 # sound: crowd bed (muffled during slow-mo), roar at the tackle, heartbeat, a ding for the question
 IN+=(-f lavfi -i "anoisesrc=d=$DUR:c=pink:a=0.05,lowpass=f=1100")

@@ -18,6 +18,7 @@ SCALE = int(argv[2]) if len(argv) > 2 else 50
 src = open(BASE).read()
 src = src[:src.index("# ---------------------------------------------------------------- world + light")]
 src = src.replace("FPS = 60", "FPS = 30")
+for a, b in globals().get("STADIUM_SUBS", []): src = src.replace(a, b)     # per-episode tweaks (crowd colours...)
 # night-time palette for the stand fabric / seats
 src = src.replace("concrete = mat(\"concrete\", (0.36, 0.36, 0.38), 0.9)", "concrete = mat(\"concrete\", (0.2, 0.22, 0.28), 0.9)")
 g = dict(globals()); g["__file__"] = os.path.abspath(BASE); g["__name__"] = "stadium"
@@ -172,7 +173,7 @@ def make_toon(name, kit, skin_i, hair_style, hair_i, num, height=1.0, build=1.0)
     m.rotation_euler = (0, math.radians(90), 0); m.location = Vector(m.location) + Vector((0.03, 0, 0)); face["mouth"] = m
     if hair_style != "bald": hair_cap(name + "_hair", hair_style, HAIRS[hair_i], hc)
     if hair_style in ("bald", "buzz") and name in ("R4",): hair_cap(name + "_beard", "beard", HAIRS[hair_i], hc)
-    arms, legs = [], []
+    arms, legs, feet = [], [], []
     for sd, sx in (("L", -1), ("R", 1)):
         sh = empty(name + "_sh" + sd, torso, (0.25 * sx * build, 0, 0.44))
         capsule(name + "_slv" + sd, 0.068, 0.17, K["shirt"], sh, (0, 0, 0.04))
@@ -188,9 +189,9 @@ def make_toon(name, kit, skin_i, hair_style, hair_i, num, height=1.0, build=1.0)
         capsule(name + "_sock" + sd, 0.064, 0.38, K["socks"], kn, (0, 0, -0.02))
         ft = empty(name + "_ft" + sd, kn, (0, 0, -0.4))
         rbox(name + "_boot" + sd, (0.12, 0.26, 0.1), BOOT, ft, (0, 0.06, -0.035))
-        legs.append((hp, kn))
+        legs.append((hp, kn)); feet.append(ft)
     for o in (body, hips, torso, neck, head): o.rotation_mode = "XYZ"
-    return dict(root=root, body=body, hips=hips, torso=torso, neck=neck, head=head, arms=arms, legs=legs, face=face)
+    return dict(root=root, body=body, hips=hips, torso=torso, neck=neck, head=head, arms=arms, legs=legs, feet=feet, face=face)
 
 # ---------------------------------------------------------------- cast (all original)
 CAST = {

@@ -1,17 +1,17 @@
 #!/bin/bash
-# Assemble corner.mp4 (episode 2) from out_corner/t_####.png + overlays_ep2 + synthesised sound.
+# Assemble episode1_corner.mp4 (episode 1) from out_corner/t_####.png + overlays_corner + synthesised sound.
 set -e
 cd "$(dirname "$0")"
-python3 make_overlays.py ep2
+python3 make_overlays.py corner
 DUR=$(python3 -c "print(len(__import__('glob').glob('out_corner/t_*.png'))/30)")
 IN=(-framerate 30 -i out_corner/t_%04d.png)
 FC="[0:v]scale=1080:1920:flags=lanczos,eq=saturation=0.75:enable='between(t,7.6,10.6)',eq=saturation=0.35:brightness=-0.09:enable='gte(t,16.6)',vignette=PI/7[v0];"
 i=1; last=v0
 while read -r name a b; do
-  IN+=(-loop 1 -t "$DUR" -i "overlays_ep2/$name.png")
+  IN+=(-loop 1 -t "$DUR" -i "overlays_corner/$name.png")
   FC+="[$i:v]format=rgba,fade=in:st=$a:d=0.1:alpha=1[o$i];[$last][o$i]overlay=0:0:enable='between(t,$a,$b)'[v$i];"
   last=v$i; i=$((i+1))
-done < overlays_ep2/timeline.txt
+done < overlays_corner/timeline.txt
 A=$i
 # ball contacts: kick, header, post (metal clang), punch, shin, arm, volley
 HIT() { echo "gte(t,$1)*exp(-$3*(t-$1))*sin(2*PI*$2*(t-$1))*$4"; }
@@ -32,4 +32,4 @@ FC+="[$((A+5)):a]adelay=15300|15300[hb];"
 FC+="[$((A+6)):a]adelay=16800|16800[ding];"
 FC+="[hits][c1][c2][roar][boo][hb][ding]amix=inputs=7:normalize=0,alimiter=limit=0.9[a]"
 ffmpeg -nostdin -v error -y "${IN[@]}" -filter_complex "$FC" -map "[$last]" -map "[a]" -t "$DUR" \
-  -c:v libx264 -crf 18 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k corner.mp4 && echo built
+  -c:v libx264 -crf 18 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k episode1_corner.mp4 && echo built
