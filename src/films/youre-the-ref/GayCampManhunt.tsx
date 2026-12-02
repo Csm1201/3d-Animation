@@ -538,8 +538,10 @@ const ShotQuestion: React.FC<{from?: number}> = ({from}) => {
           ? {position: v3(0.25, 1.75, 1.3), target: v3(0.05, 0.85, 0), fov: 42}
           : t < T_LEAP
             ? {position: v3(lerp(-0.1, 0.15, crack), 1.32, lerp(1.5, 1.15, crack)), target: v3(0.78, 1.22, 0), fov: 40}
-            : t < T_POOF + 0.6
+            : t < T_SCRATCH
               ? {position: v3(-0.6, 1.5, 2.6), target: v3(0.5, 1.4, 0), fov: 52}
+            : t < T_POOF + 0.6
+              ? {position: v3(-0.1, 1.6, 5.0), target: v3(-0.3, 1.2, 0), fov: 56}
               : {position: v3(0.3, 1.5, 2.1), target: v3(0.6, 0.8, 0), fov: 46};
   const himSpec: BodySpec =
     leap > 0
