@@ -424,7 +424,7 @@ const ShotCave: React.FC<{from?: number}> = ({from}) => {
   const t = frame / TR_FPS + (from ?? E0);
   const cam: Cam =
     t < T_SIT
-      ? {position: v3(0.2, 1.7, 5.0), target: v3(-0.9, 0.95, 0.6), fov: 52}
+      ? {position: v3(-0.45, 1.7, 5.2), target: v3(-0.3, 0.95, 0.4), fov: 58}
       : t < T_CLEAR
         ? {position: v3(0.55, 1.6, 3.9), target: v3(0.05, 1.05, -0.4), fov: 52}
         : {position: v3(-1.1, 1.45, 1.75), target: v3(-1.1, 1.05, -0.8), fov: 50};
