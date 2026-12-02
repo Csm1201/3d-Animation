@@ -12,13 +12,13 @@
 |---|---|---|---|---|
 | 0.0–2.2 | **Hook**: bathroom, from the mirror | Already happening from frame 1: he brushes his teeth; the hooded player is at his shoulder and leans in closer. He stops, glances sideways, and carries on brushing. | Text (top): **"GTA 6 NPCs when a player follows them for 24 hours:"** · stamp **7:00 AM** | Sneaky pizzicato music, brushing that stops and starts |
 | 2.2–4.4 | Bus stop, facing the bench | He sits with his coffee. The player slides along the bench until their shoulders touch. He looks, slides away. The player slides after him. | Stamp **8:15 AM** | Street air, a sip, three bench squeaks |
-| 4.4–7.4 | Office, facing his desk | He types. The player's hood rises slowly over the cubicle wall behind him. He stops typing and doesn't turn round. The hood sinks again. | Stamp **11:30 AM** · NPC: **"Don't you have a mission?"** (after a sigh) | Typing, slide whistle up, slide whistle down |
+| 4.4–7.4 | Office, facing his desk | He types. The player's hood rises slowly over the cubicle wall behind him. He stops typing and doesn't turn round. The hood sinks again. | Stamp **11:30 AM** · NPC: **"This motherfucker again."** (after a sigh, fed up) | Typing, slide whistle up, slide whistle down |
 | 7.4–9.7 | Gym, two treadmills | He jogs with his coffee. On the next treadmill the player sprints flat out with their head turned to stare at him, and shoots off the back. He glances over and keeps jogging. | Stamp **6:00 PM** | Treadmills, two sets of footsteps, whoosh, crash |
 | 9.7–12.5 | Bedroom, from above | He is in bed, sunglasses on, alone at last. The player slides out from under the bed and lies on the floor looking up at him. He looks, sighs, and pats the empty side of the bed twice. | Stamp **11:00 PM** | Crickets, a scrape, two pats |
 | 12.5–13.9 | Same shot | Both in bed, side by side, staring at the ceiling. He reaches over and turns off the lamp. | Stamp **11:01 PM** | Lamp click; the music drops |
 | 13.9–14.8 | **Title card** over the dark bedroom | Title slams in, five stars pop, episode sticker. | **"LIFE AS A GTA 6 NPC"** · **"EP. 5: THE FOLLOWER"** | Whoosh, sting |
 
-**Beat:** hook (the player behind him in the mirror) → the bus stop bench → the hood over the cubicle: "Don't you have a mission?" → the treadmill → under the bed → he gives up and makes room → lights out → title.
+**Beat:** hook (the player behind him in the mirror) → the bus stop bench → the hood over the cubicle: "This motherfucker again." → the treadmill → under the bed → he gives up and makes room → lights out → title.
 
 **Why it should work:**
 - Frame 1 reads with the sound off: a man brushing his teeth and a faceless hood at his shoulder.
@@ -37,7 +37,7 @@
 **Voices:** NPC (George, as Eps. 1–4). The player says nothing.
 
 **Lines:**
-1. NPC: "Don't you have a mission?" (a sigh first; weary)
+1. NPC: "This motherfucker again." (a sigh first; flat and fed up)
 
 **Suggested title:** "I got followed by a player for 24 hours in GTA 6"
 

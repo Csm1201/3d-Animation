@@ -25,10 +25,10 @@ base.FPS = FPS
 # timeline (seconds): one gag per set. The hook is the first set: on frame 0 the player is already behind him at the mirror.
 T = dict(bath=0.0, bus=2.2, office=4.4, gym=7.4, bed=9.7, bed2=12.5, lamp=13.3, title=13.9)
 ORDER = ['bath', 'bus', 'office', 'gym', 'bed']
-LINES = dict(mission=(5.2, 'mission'))
-TALK = [(6.15, 7.29)]             # spoken span (set from the voice file; a sigh comes first, from 5.2)
+LINES = dict(again=(4.45, 'again'))
+TALK = [(5.45, 7.32)]             # spoken span (set from the voice file; a sigh comes first, from 4.55)
 SEAT = -.46                       # root height of a seated person (seat at .47)
-BED_Y = .55                       # root height of someone lying on the mattress
+BED_Y = .62                       # root height of someone lying on the mattress
 LIE = (-math.pi / 2, 0, 0)        # lying on the back, head away from the camera
 
 
@@ -161,26 +161,70 @@ def set_gym():
     area('gym_rim2', 350, 1.5, (.25, .85, 1.0), (-2.8, 2.4, -2.0), (0, 1.3, 0))
 
 
+def duvet_mesh(name, bodies):
+    """A duvet draped over the mattress in story coords, with a bump for each sleeper (x positions) and sides that hang down."""
+    def sm(v, lo, hi):
+        k = clamp((v - lo) / (hi - lo), 0, 1); return k * k * (3 - 2 * k)
+    nx, nz = 56, 44; x0, x1, z0, z1 = -1.0, 1.0, -.72, .9
+    verts, faces, white = [], [], []
+    for j in range(nz + 1):
+        z = lerp(z0, z1, j / nz)
+        for i in range(nx + 1):
+            x = lerp(x0, x1, i / nx)
+            y = .585 + .007 * math.sin(9 * x + 2) * math.sin(7 * z + 1)
+            bump = 0
+            for bx in bodies:
+                dx = x - bx
+                torso = .27 * math.exp(-(dx / .3) ** 2)
+                legs = .21 * max(math.exp(-((dx - .1) / .12) ** 2), math.exp(-((dx + .1) / .12) ** 2))
+                body = lerp(torso, legs, sm(z, -.25, .1)) * (1 - sm(z, .56, .72))
+                toes = .31 * math.exp(-((z - .5) / .1) ** 2) * math.exp(-(dx / .2) ** 2)
+                bump = max(bump, body + toes)
+            y += bump
+            d = max(abs(x) - .85, z - .76, 0)
+            y = lerp(y, .26 + .02 * math.sin(14 * x + 9 * z), sm(d, 0, .13))
+            verts.append(tuple(B(x, y, z)))
+    for j in range(nz):
+        for i in range(nx):
+            a_ = j * (nx + 1) + i
+            faces.append((a_, a_ + 1, a_ + nx + 2, a_ + nx + 1)); white.append(j < 4)
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
+    return me, white
+
+
 def set_bed():
-    room('bed', mat('bed_wall', hexc(0x39446a), rough=.85), mat('bed_floor', hexc(0x8a5f3c), rough=.5), back=-1.7, half=2.6, height=6.0, depth=5.0)
+    room('bed', mat('bed_wall', hexc(0x39446a), rough=.85), mat('bed_floor', hexc(0x8a5f3c), rough=.5), back=-1.7, half=2.6, height=3.6, depth=5.4)
     S['bed_ceil'] = bpy.data.objects['bed_ceil']
-    sb('rug', (3.0, .02, 2.4), (.5, .01, .3), mat('rug', hexc(0xd9c7a4), rough=.95))
-    sb('bed_frame', (1.76, .32, 2.25), (0, .16, -.32), mat('bed_wood', hexc(0x5a3a24), rough=.5))
-    sb('mattress', (1.66, .2, 2.12), (0, .42, -.32), mat('sheet', (.92, .92, .9), rough=.8))
-    sb('headboard', (1.8, 1.0, .1), (0, .5, -1.5), bpy.data.materials['bed_wood'])
+    wood = mat('bed_wood', hexc(0x5a3a24), rough=.5)
+    sb('rug', (3.4, .02, 2.6), (.5, .01, .2), mat('rug', hexc(0xd9c7a4), rough=.95))
+    sb('bed_frame', (1.78, .14, 2.28), (0, .31, -.32), wood)                      # on legs, so there is room underneath
+    for x in (-.82, .82):
+        for z in (-1.38, .74):
+            sb(f'bed_leg{x}_{z}', (.09, .26, .09), (x, .13, z), wood)
+    sb('under_dark', (1.6, .22, 2.1), (-.1, .12, -.36), mat('under_dark', (.01, .01, .012), rough=.9))
+    m = sb('mattress', (1.7, .2, 2.16), (0, .42, -.32), mat('sheet', (.92, .92, .9), rough=.8)); base.subsurf(m, 1); m.modifiers[-1].levels = 1
+    sb('headboard', (1.86, 1.15, .1), (0, .575, -1.5), wood)
+    sb('headboard_pad', (1.6, .5, .05), (0, .88, -1.43), mat('bed_pad', hexc(0x7a8ec8), rough=.9))
     for x in (-.42, .42):
-        p = sb(f'pillow{x}', (.66, .13, .42), (x, .585, -1.12), mat('pillow', (.97, .97, .96), rough=.9)); base.subsurf(p, 2)
-    d = sb('duvet', (1.74, .3, 1.5), (0, .66, .1), mat('duvet', hexc(0x2f6fb5), rough=.9)); base.subsurf(d, 2)
-    sb('duvet_fold', (1.72, .1, .24), (0, .8, -.6), mat('duvet_in', hexc(0xe8eef8), rough=.9))
-    sb('stand', (.5, .5, .45), (-1.25, .25, -1.25), bpy.data.materials['bed_wood'])
+        p = sb(f'pillow{x}', (.7, .16, .44), (x, .6, -1.16), mat('pillow', (.97, .97, .96), rough=.9)); base.subsurf(p, 2)
+    blue = mat('duvet', hexc(0x2f6fb5), rough=.9); white = mat('duvet_in', hexc(0xe8eef8), rough=.9)
+    for key, bodies in (('duvet1', (-.42,)), ('duvet2', (-.42, .42))):
+        me, wh = duvet_mesh(key, bodies)
+        o = new_obj(key, me, blue, smooth=True); me.materials.append(white)
+        for poly, w_ in zip(me.polygons, wh):
+            poly.material_index = 1 if w_ else 0
+        sol = o.modifiers.new('solid', 'SOLIDIFY'); sol.thickness = .035; sol.offset = 1
+        S[key] = o
+    sb('stand', (.5, .5, .45), (-1.25, .25, -1.25), wood)
     cyl('lamp_base', .05, .08, .22, (-1.32, .61, -1.32), mat('lamp_base', hexc(0xd0a040), rough=.25, metal=1.0))
     S['lamp_on'] = cyl('lamp_on', .11, .17, .2, (-1.32, .82, -1.32), emissive('lamp_glow', (1.0, .8, .5), 9.0))
     S['lamp_off'] = cyl('lamp_off', .11, .17, .2, (-1.32, .82, -1.32), mat('lamp_shade', hexc(0x8a7a5a), rough=.8))
     lt = bpy.data.lights.new('lamp_l', 'POINT'); lt.energy = 260; lt.color = (1.0, .78, .5); lt.shadow_soft_size = .25
     S['lamp_l'] = link(bpy.data.objects.new('lamp_l', lt)); S['lamp_l'].location = B(-1.32, 1.25, -1.2)
-    S['bed_warm'] = area('bed_warm', 380, 2.5, (1.0, .82, .6), (-1.5, 4.5, 1.0), (0, .5, -.3))
-    area('bed_moon', 300, 2.0, (.45, .6, 1.0), (2.4, 4.6, .5), (0, .5, -.3))
-    sb('bed_window', (.05, 1.3, 1.0), (2.58, 1.6, -.2), emissive('moon_glow', (.5, .65, 1.0), 2.5))
+    S['bed_warm'] = area('bed_warm', 420, 2.5, (1.0, .82, .6), (-.5, 4.2, 2.2), (0, .5, -.3))
+    area('bed_moon', 320, 2.0, (.45, .6, 1.0), (2.4, 3.4, 1.5), (0, .5, -.3))
+    sb('bed_window', (1.2, 1.3, .05), (1.3, 2.2, -1.68), emissive('moon_glow', (.5, .65, 1.0), 2.5))
+    sb('bed_window_bar', (.05, 1.3, .07), (1.3, 2.2, -1.67), wood)
     sb('slipper1', (.11, .05, .26), (-1.15, .03, .1), mat('slipper', hexc(0xff8a5c), rough=.9)); sb('slipper2', (.11, .05, .26), (-1.0, .03, .14), bpy.data.materials['slipper'])
 
 
@@ -192,6 +236,10 @@ def build_people():
     hood = new_obj('player_hood', sphere_mesh('player_hood', .15, 24, 16), hood_m, smooth=True); hood.parent = pl['head']; hood.location = (0, .02, .02); hood.scale = (.95, 1.05, 1.12)
     face = new_obj('player_face', sphere_mesh('player_face', .11, 16, 12), mat('player_void', (.004, .004, .005), .9)); face.parent = pl['head']; face.location = (0, -.07, 0); face.scale = (.8, .7, 1)
     S['player'] = pl
+    S['foam'] = []
+    for k, (fx, fz, r) in enumerate(((0, -.064, .016), (.02, -.07, .011), (-.018, -.072, .012))):
+        f = new_obj(f'foam{k}', sphere_mesh(f'foam{k}', r, 10, 8), mat('foam', (.97, .98, 1.0), rough=.6), smooth=True); f.parent = npc['head']; f.location = (fx, -.106, fz); f.scale = (1.3, .6, 1)
+        S['foam'].append(f)
     cup = bpy.data.objects.new('cup', None); link(cup)
     plastic = mat('cup_plastic', (.9, .95, 1.0), .05, transmission=1.0)
     for nm, me_, m, loc in (('cup_shell', cyl_mesh('cup_shell', .033, .045, .14, 20), plastic, (0, 0, 0)),
@@ -258,8 +306,8 @@ SIT = dict(hipL=1.5, hipR=1.5, kneeL=1.5, kneeR=1.5)
 
 def consts():
     if not C:
-        C['brush'] = arm_ik((.05, 1.55, .2), {}, 'R')
-        C['sip'] = arm_ik((-.07, 1.47, .2), dict(bend=.05), 'L')
+        C['brush'] = arm_ik((.145, 1.69, .21), {}, 'R')
+        C['sip'] = arm_ik((-.012, 1.525, .15), {}, 'L')
         C['lap_cup'] = arm_ik((-.14, 1.0, .3), {}, 'L')
         C['keyL'] = arm_ik((-.12, .8 - SEAT, .4), dict(bend=.12), 'L'); C['keyR'] = arm_ik((.14, .8 - SEAT, .4), dict(bend=.12), 'R')
         C['jog_cup'] = arm_ik((-.22, 1.22, .24), {}, 'L')
@@ -290,19 +338,25 @@ def update(frame):
         root.location = (0, 0, 0) if n == cur else (0, 0, -300)
     npc, player, cup, brush = S['npc'], S['player'], S['cup'], S['brush']
     brush.location = B(0, -80, 0); brush.rotation_euler = (0, 0, 0)
+    for f in S['foam']:
+        f.hide_render = cur != 'bath'
     talk = any(a <= t < b for a, b in TALK)
     mouth = (5 if int(t * 12) % 2 else 2) if talk else 1
     u = t - T[cur]
-    cup_pos = None
+    cup_pos = None; cup_tilt = 0
     if cur == 'bath':
         # hook: he is brushing his teeth; the player is right behind his shoulder, leaning in. He notices, and carries on.
         stop = ease(prog(u, .9, 1.05)) * (1 - ease(prog(u, 1.65, 1.8)))
         rate = 1 - stop
-        pose = dict(c['brush']); pose['shzR'] = pose.get('shzR', 0) + .09 * math.sin(u * 26) * rate
+        scrub = math.sin(u * 34) * rate
+        pose = dict(c['brush']); pose['elR'] = pose.get('elR', 0) + .05 * scrub
         pose.update(shL=.25, elL=.5)
-        P, M = apply_person(npc, person_root(0, 0, 0), pose, (.0, .22 * stop, 0), 3 if rate > .5 else 1)
-        hr = to_story(M @ P['handR'])
-        brush.matrix_world = Matrix.Translation(B(hr.x - .06, hr.y + .02, hr.z + .03)) @ Matrix.Rotation(.2, 4, 'Z')
+        P, M = apply_person(npc, person_root(0, 0, 0), pose, (.0, .12 * stop, 0), 3.2)
+        # the brush goes in his mouth: head at the teeth, handle out to his right hand, scrubbing along its own length
+        ang = .62; d = Vector((math.cos(ang), 0, math.sin(ang)))
+        tip = Vector((.0, 1.703, .1)) + d * (.012 + .022 * scrub)
+        ctr = tip + d * .085
+        brush.matrix_world = Matrix.Translation(B(ctr.x, ctr.y, ctr.z)) @ Matrix.Rotation(-ang, 4, 'Z')
         k = ease(prog(u, 0, 1.5))
         apply_person(player, person_root(lerp(.36, .27, k), 0, lerp(-.5, -.26, k)), dict(bend=.2 * k, shL=.1, shR=.1), (0, -.25, 0), 1)
         cup_pos = Vector((-.5, .98, .55))
@@ -311,11 +365,11 @@ def update(frame):
         # he waits for the bus with his coffee; the player sits down far too close, twice
         nx = lerp(-.2, -.78, ease(prog(u, 1.3, 1.55)))
         px = lerp(1.0, .26, ease(prog(u, .55, .8))); px = lerp(px, -.32, ease(prog(u, 1.75, 1.98)))
-        sip = ease(prog(u, .0, .25)) * (1 - ease(prog(u, .7, .9)))
+        sip = ease(prog(u, .0, .22)) * (1 - ease(prog(u, .78, .98)))
         look = ease(prog(u, .85, 1.1)) * (1 - ease(prog(u, 1.3, 1.5)))
         pose = dict(SIT); pose.update(shR=.55, elR=1.0); pose.update(blend(c['lap_cup'], c['sip'], sip))
-        P, M = apply_person(npc, person_root(nx, SEAT, -.12), pose, (.25 * ease(prog(u, 1.95, 2.15)) - .08 * sip, .95 * look, 0), 1)
-        hl = to_story(M @ P['handL']); cup_pos = Vector((hl.x, hl.y, hl.z + .05))
+        P, M = apply_person(npc, person_root(nx, SEAT, -.12), pose, (.25 * ease(prog(u, 1.95, 2.15)), .95 * look, 0), .6 if sip > .5 else 1)
+        hl = to_story(M @ P['handL']); cup_pos = Vector((hl.x, hl.y, hl.z + .05)); cup_tilt = -.5 * sip
         ppose = dict(SIT); ppose.update(shL=.55, elL=1.0, shR=.55, elR=1.0, bend=.08)
         apply_person(player, person_root(px, SEAT, -.12), ppose, (0, -.75, 0), 1)
         pan = ease(prog(u, 1.2, 2.0))
@@ -355,26 +409,28 @@ def update(frame):
         out = ease(prog(u, .8, 1.5))
         look = ease(prog(u, 1.6, 1.85)) * (1 - ease(prog(u, 2.0, 2.2)))
         pat = prog(u, 2.2, 2.75)
-        pose = pose_of('lying')
+        rest = dict(shzL=.1, shzR=.1, hipzL=-.06, hipzR=.06)          # arms by his sides, under the duvet
+        pose = dict(rest)
         if 0 < pat and not b2:
             lift = math.sin(math.pi * min(pat * 1.0, 1)) ** .5
-            pose.update(shR=(.75 + .22 * math.sin(pat * 4 * math.pi)) * lift, shzR=1.15 * lift, elR=.3)
+            pose.update(shR=(.5 + .2 * math.sin(pat * 4 * math.pi)) * lift, shzR=lerp(.1, 1.2, lift), elR=.3)
         if b2:
             reach = ease(prog(t, T['lamp'] - .45, T['lamp'] - .05)) * (1 - ease(prog(t, T['lamp'] + .05, T['lamp'] + .4)))
-            pose.update(shL=.5 * reach, shzL=1.7 * reach, elL=.2)
+            pose.update(shL=.35 * reach, shzL=lerp(.1, 1.75, reach), elL=.2)
         apply_person(npc, person_root(-.42, BED_Y, .5, rot=LIE), pose, (0, .5 * look, 0), 1)
         if b2:
-            apply_person(player, person_root(.42, BED_Y, .5, rot=LIE), pose_of('lying'), (0, 0, 0), 1)
+            apply_person(player, person_root(.42, BED_Y, .5, rot=LIE), rest, (0, -.35, 0), 1)
         else:
-            apply_person(player, person_root(lerp(.5, 1.1, out), .03, .45, rot=LIE), pose_of('lying'), (0, -.6 * out, 0), 1)
+            apply_person(player, person_root(lerp(.3, 1.22, out), .13, .55, rot=LIE), dict(shzL=.12, shzR=.12), (0, -.7 * out, 0), 1)
+        S['duvet1'].hide_render = b2; S['duvet2'].hide_render = not b2
         cup_pos = Vector((-1.13, .57, -1.12))
         on = t < T['lamp']
         S['lamp_on'].hide_render = not on; S['lamp_off'].hide_render = on
-        S['lamp_l'].data.energy = 260 if on else 0; S['bed_warm'].data.energy = 380 if on else 0
+        S['lamp_l'].data.energy = 260 if on else 0; S['bed_warm'].data.energy = 420 if on else 0
         S['bed_ceil'].hide_render = True
         k = prog(t, T['bed'], T['title'])
-        aim((.22, lerp(6.3, 6.0, k), 1.0), (.22, .45, -.4), 40)
-    cup.location = B(*cup_pos); cup.rotation_euler = (0, 0, 0)
+        aim((lerp(.64, .56, k), lerp(3.2, 3.1, k), lerp(3.5, 3.38, k)), (.2, .75, -.5), 56)
+    cup.location = B(*cup_pos); cup.rotation_euler = (cup_tilt, 0, 0)
 
 
 # ---------- cameras ----------

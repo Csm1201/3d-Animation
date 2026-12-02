@@ -2,7 +2,7 @@
 sound of each part of his day (toothbrush, bus stop, office, treadmills, bedroom).
 
 Usage: python3 build_audio.py <voice_dir> <out.wav>
-voice_dir holds mission.mp3 and music_sneak.mp3. Timings match T and LINES in scene.py.
+voice_dir holds again.mp3 and music_sneak.mp3. Timings match T and LINES in scene.py.
 """
 import importlib.util
 import os
@@ -26,7 +26,7 @@ at, add, tt, lowpass, highpass = ep1.at, ep1.add, ep1.tt, ep1.lowpass, ep1.highp
 rng = np.random.default_rng(55)
 
 T = dict(bath=0.0, bus=2.2, office=4.4, gym=7.4, bed=9.7, bed2=12.5, lamp=13.3, title=13.9)
-LINES = [('mission', 5.2)]
+LINES = [('again', 4.45)]
 
 
 def env(sig, a=.05, r=.1):
