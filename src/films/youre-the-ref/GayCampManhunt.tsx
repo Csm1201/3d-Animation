@@ -383,8 +383,8 @@ const ShotBarrel: React.FC = () => {
         {(pose) => (t > T_TORCH - 0.3 && t < T_TORCH ? <group position={handLocal(pose, true)}><Torch on={false} /></group> : null)}
       </Actor>
       {/* other fighters searching in the background */}
-      {t > T_OUT - 0.1 && [2, 3].map((i, k) => (
-        <Actor key={i} style={MEN[i].st} x={k ? 2.6 : -2.6} z={k ? -3.6 : -3.4} yaw={k ? Math.PI * 0.7 : 0.4} spec={{...idleSpec(frame + i * 7, 0.2), lean: 25, nearArm: [70, 30], farArm: [60, 40]}} frame={frame + i * 7} look={STARE}>
+      {t > T_OUT - 0.1 && [3].map((i) => ({k: 1, i})).map(({i, k}) => (
+        <Actor key={i} style={MEN[i].st} x={k ? 2.6 : -2.6} z={k ? -3.6 : -3.4} yaw={k ? Math.PI * 0.7 : 0.4} spec={{...idleSpec(frame + i * 7, 0.2), lean: 18, nearArm: [26, 58], farArm: [48, 34]}} frame={frame + i * 7} look={STARE}>
           {holdLow}
         </Actor>
       ))}
