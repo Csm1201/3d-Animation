@@ -6,7 +6,7 @@
  * No religion; rifles held low, never aimed at him; he's never hurt; he gets the last laugh.
  */
 import React from 'react';
-import {AbsoluteFill, Audio, Freeze, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Freeze, Sequence, getInputProps, staticFile, useCurrentFrame} from 'remotion';
 import {BackSide, CanvasTexture, DoubleSide, LatheGeometry, TorusGeometry, Vector2, ConeGeometry, IcosahedronGeometry, MeshBasicMaterial, MeshStandardMaterial, DodecahedronGeometry} from 'three';
 import {BodySpec, idleSpec} from '../../core/sportPoses';
 import {Cam} from '../../character3d/stage';
@@ -26,7 +26,7 @@ const T_D4 = 1.5; // "Day 4" card
 const A0 = 1.9; // camp: the WANTED poster
 const T_SLAP = 2.3;
 const T_FIND = 2.6; // boss: "Find him. Yalla!" (1.49)
-const T_YES = 4.3; // fighters: "Yes, boss!" (0.89)
+const T_YES = 4.3; // fighters: "Yes, boss!" (1.04)
 const B0 = 5.6; // the village: the barrel
 const T_LID = 6.4; // lid off: him inside
 const T_GARY_F = 7.1; // fighter: "Gary! What are you doing in a barrel? Boss wants everyone searching. Yalla!" (5.28)
@@ -248,7 +248,7 @@ const ShotWanted: React.FC = () => {
             yaw={scatter > 0 ? yawTo(dirx, i < 2 ? -0.5 : 0.4) : yawTo(0.2 - x0, -0.4 - z0)}
             spec={scatter > 0 ? {...runAlong((tt) => ({x: x0 + dirx * 4 * smooth(clamp01((tt - T_YES - 0.7) / 0.8)), z: z0}), t, 0.5).spec} : {...idleSpec(frame + i * 9, 0.2), lean: 4, nearArm: [26, 58], farArm: [48, 34]}}
             frame={frame + i * 9}
-            look={{...STARE, brows: -0.6, browLift: -0.2, mouth: talking(t, T_YES, 0.9) ? 'open' : 'flat', mouthOpen: 0.4, pupils: undefined}}
+            look={{...STARE, brows: -0.6, browLift: -0.2, mouth: talking(t, T_YES, 1.05) ? 'open' : 'flat', mouthOpen: 0.4, pupils: undefined}}
           >
             {holdLow}
           </Actor>
@@ -336,7 +336,7 @@ const ShotBarrel: React.FC = () => {
   const lookCam = t > T_TORCH + 0.4;
   const fx = lerp(-1.6, -0.55, smooth(clamp01((t - B0) / 0.7)));
   const himTalk = talking(t, T_GARY, 3.7);
-  const fTalk = talking(t, T_GARY_F, 5.2);
+  const fTalk = talking(t, T_GARY_F, 4.85);
   // two angles: over the fighter's shoulder onto the barrel, then the two-shot as he climbs out
   const cam: Cam =
     t < T_OUT - 0.1
@@ -535,7 +535,7 @@ const ShotQuestion: React.FC<{from?: number}> = ({from}) => {
   const poof = clamp01((t - T_POOF) / 1.0);
   const gone = t > T_POOF + 0.45;
   const himTalk = talking(t, T_UGLY, 2.8) || talking(t, T_CRACK, 4.9) || talking(t, T_LEAP + 0.1, 2.3);
-  const bossTalk = talking(t, T_DESC, 1.85) || talking(t, T_THIS, 0.84) || talking(t, T_BC, 1.1);
+  const bossTalk = talking(t, T_DESC, 2.0) || talking(t, T_THIS, 0.84) || talking(t, T_BC, 1.1);
   // angles: wide two-shot; boss close; him close (drifting in as he cracks); wide for the leap; the empty chair
   const cam: Cam =
     t < T_DESC + 1.9
@@ -647,7 +647,7 @@ const Counter3: React.FC<{n: number | null; day: string; caught?: boolean}> = ({
 );
 const SUBS: [number, number, string][] = [
   [T_FIND, 1.6, 'Find him. Yalla!'],
-  [T_DESC, 1.95, 'You. Describe the gay man.'],
+  [T_DESC, 2.05, 'You. Describe the gay man.'],
   [T_THIS, 1.0, '...This man?'],
   [T_BC, 1.3, '...BOMBOCLAAT.'],
 ];
@@ -753,9 +753,11 @@ export const GayCampManhunt: React.FC = () => {
       <Audio src={staticFile(src)} volume={volume} startFrom={extra.startFrom} />
     </Sequence>
   );
+  // audioOnly: skip the 3D layer so the soundtrack can be mixed quickly (render with --props='{"audioOnly":true}')
+  const audioOnly = !!(getInputProps() as {audioOnly?: boolean}).audioOnly;
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
-      <AbsoluteFill style={{filter: `contrast(1.12) saturate(1.2)${fx.blur > 0.2 ? ` blur(${fx.blur.toFixed(1)}px)` : ''}`, transform: fx.transform, transformOrigin: fx.transformOrigin}}>
+      {audioOnly ? null : <AbsoluteFill style={{filter: `contrast(1.12) saturate(1.2)${fx.blur > 0.2 ? ` blur(${fx.blur.toFixed(1)}px)` : ''}`, transform: fx.transform, transformOrigin: fx.transformOrigin}}>
        <Freeze frame={fz ? F(fz[0]) : 0} active={!!fz}>
         <Sequence from={0} durationInFrames={F(T_D4)}>
           <ShotQuestion from={HOOK_T} />
@@ -773,7 +775,7 @@ export const GayCampManhunt: React.FC = () => {
           <ShotQuestion />
         </Sequence>
        </Freeze>
-      </AbsoluteFill>
+      </AbsoluteFill>}
       <FreezeFlash t={t} />
       {card ? <Card0 text={card} /> : null}
       <Grade frame={frame} />
