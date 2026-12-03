@@ -1088,7 +1088,7 @@ function buildEvents() {
   ev.push({ t: 19.95, type: 'drone', d: 1.9 });
   ev.push({ t: 21.0, type: 'boing' });
   ev.push({ t: 21.78, type: 'sting' });
-  ev.push({ t: 22.35, type: 'heel', v: 1 }, { t: 22.35, type: 'thud', v: 1 });
+  ev.push({ t: 22.35, type: 'heel', v: 1 }, { t: 22.35, type: 'thud', v: 0.5 });
   ev.push({ t: 24.0, type: 'gulp' });
   ev.push({ t: 24.9, type: 'crickets', d: 2.3 }, { t: 24.75, type: 'ticks', d: 2.55 });
   ev.push({ t: 18.6, type: 'crack' });
@@ -1156,7 +1156,7 @@ function makeSynth(ctx, out, voiceBufs = {}) {
     },
     slam(t, { v = 1 }) {
       const o = osc('sine', 90), g = gain(0); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.25);
-      o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.4); env(g, t, 0.003, 0.02, 0.25, 0.9 * v);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.4); env(g, t, 0.003, 0.02, 0.25, 0.6 * v);
       const n = noise(), f = lp(1500), g2 = gain(0); n.connect(f); f.connect(g2); g2.connect(out);
       n.start(t); n.stop(t + 0.3); env(g2, t, 0.002, 0.02, 0.15, 0.6 * v);
     },
@@ -1169,13 +1169,13 @@ function makeSynth(ctx, out, voiceBufs = {}) {
     },
     heel(t, { v = 1 }) {
       const n = noise(), f = bp(3800, 6), g = gain(0); n.connect(f); f.connect(g); g.connect(out);
-      n.start(t); n.stop(t + 0.1); env(g, t, 0.001, 0.005, 0.05, 1.1 * v);
+      n.start(t); n.stop(t + 0.1); env(g, t, 0.001, 0.005, 0.05, 0.55 * v);
       const o = osc('triangle', 2600), og = gain(0); o.connect(og); og.connect(out); o.start(t); o.stop(t + 0.08);
       env(og, t, 0.001, 0.003, 0.05, 0.15 * v);
     },
     thud(t, { v = 1 }) {
       const o = osc('sine', 70), g = gain(0); o.frequency.setValueAtTime(85, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.5);
-      o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.7); env(g, t, 0.004, 0.05, 0.5, 1.0 * v);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.7); env(g, t, 0.004, 0.05, 0.5, 0.7 * v);
     },
     step(t, { v = 0.5 }) {
       const n = noise(), f = lp(700), g = gain(0); n.connect(f); f.connect(g); g.connect(out);
@@ -1207,7 +1207,7 @@ function makeSynth(ctx, out, voiceBufs = {}) {
           env(g, t + dt, 0.02, d, 0.5, 0.09);
         }
         const k = osc('sine', 60), kg = gain(0); k.frequency.setValueAtTime(90, t + dt); k.frequency.exponentialRampToValueAtTime(35, t + dt + 0.4);
-        k.connect(kg); kg.connect(out); k.start(t + dt); k.stop(t + dt + 0.6); env(kg, t + dt, 0.003, 0.05, 0.4, 0.9);
+        k.connect(kg); kg.connect(out); k.start(t + dt); k.stop(t + dt + 0.6); env(kg, t + dt, 0.003, 0.05, 0.4, 0.5);
       }
     },
     flex(t) {
@@ -1246,7 +1246,7 @@ function makeSynth(ctx, out, voiceBufs = {}) {
     voice(t, { name, gain: gv = 1 }) {
       const buf = voiceBufs[name]; if (!buf || t < ctx.currentTime) return;
       const s = track(ctx.createBufferSource()); s.buffer = buf;
-      const g = gain(1.6 * gv); s.connect(g); g.connect(out); s.start(t);
+      const g = gain(1.0 * gv); s.connect(g); g.connect(out); s.start(t);
     },
     meep(t) {
       const o = osc('square', 1250), f = lp(3000), g = gain(0); o.connect(f); f.connect(g); g.connect(out);
@@ -1321,7 +1321,7 @@ const events = () => (EVENTS ||= buildEvents());
 
 function masterChain(ctx, dest) {
   const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -14; comp.ratio.value = 4;
+  comp.threshold.value = -16; comp.ratio.value = 6; comp.attack.value = 0.002;
   const g = ctx.createGain(); g.gain.value = 0.75;
   g.connect(comp); comp.connect(dest);
   return g;
