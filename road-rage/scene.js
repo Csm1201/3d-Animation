@@ -627,6 +627,16 @@ const SEAT = { lx: -0.2, lz: -0.42, y: 0.62 };
 const OUT = { lx: -0.15, lz: -1.55 };
 const STOP_SPOT = () => [FX - 2.75, LZ - 1.95];
 const BACK_SPOT = () => [PX - 0.2, LZ - 2.3];
+// Voice lines (story time). Audio files are optional: drop road-rage/audio/<name>.mp3 in and they play
+// in the live page and in render-video.mjs; the speech bubbles show either way.
+const VOICE = [
+  { name: 'dale-car', t: 7.9, d: 1.8, who: 'dale' },
+  { name: 'dale-hey', t: 14.6, d: 2.0, who: 'dale' },
+  { name: 'dale-out', t: 17.05, d: 1.3, who: 'dale' },
+  { name: 'dale-nope', t: 26.2, d: 0.8, who: 'dale' },
+  { name: 'brenda-bye', t: 31.6, d: 1.6, who: 'brenda', gain: 1.0 },
+];
+const talking = (who, t) => VOICE.some((v) => v.who === who && t >= v.t && t <= v.t + v.d);
 const HONKS = [[3.7, 0.25, 'honk.', 's'], [7.15, 0.22, 'HONK HONK!', 'm'], [7.45, 0.22, null], [11.72, 0.26, 'HOOOOOONK!!!', 'l']];
 const honkAt = (t) => { for (const [s, d] of HONKS) if (t >= s && t <= s + d) return 1; return 0; };
 
@@ -645,6 +655,7 @@ function guyState(t) {
     pose.brow = t < 30 ? keys([[0, 0.2], [3.2, 1], [30, 1]], t) : -0.6;
     pose.mouth = hk * 0.8;
     if (t > 7 && t < 10) pose.headY = 0.25 * Math.sin(t * 9) * sseg(t, 7, 7.4);
+    if (talking('dale', t)) { pose.mouth = 0.25 + 0.45 * Math.abs(Math.sin(t * 15)); pose.aLX = -1.6 + 0.2 * Math.sin(t * 11); pose.eLX = -0.9; pose.aLZ = 0.5; }
     if (t > 3.3 && t < 4.2) pose.spineX = 0.25 * Math.sin(seg(t, 3.3, 4.2) * PI);
     if (t >= T.close2[0]) { pose.brow = -0.8; pose.eyeS = 0.2; pose.headY = 0; pose.mouth = 0; }
   } else if (t < T.standUp[0]) {
@@ -832,6 +843,7 @@ function addBubble(t0, t1, text, cls, anchor, dx = 0, dy = 0) {
 const v3 = new THREE.Vector3();
 const headTop = (r, up) => () => r.head.getWorldPosition(v3).add(new THREE.Vector3(0, up, 0));
 const carFront = (car, up = 1.4) => () => car.localToWorld(v3.set(1.6, up, 0));
+addBubble(7.85, 9.8, 'What the fuck is this bitch doing?!', 'bubble shout', headTop(guy, 0.5));
 addBubble(14.6, 16.8, 'HEY!! WHO TAUGHT YOU TO DRIVE?!', 'bubble shout', headTop(guy, 0.55));
 addBubble(17.05, 18.5, 'GET OUT OF THE CAR!', 'bubble shout', headTop(guy, 0.55));
 addBubble(23.1, 24.75, '. . .', 'bubble small', headTop(guy, 0.5));
@@ -888,7 +900,8 @@ function cameraAt(t, S) {
     pos = V(hx, 1.4, hz); look = V(fp.x, 1.2, fp.z); fov = 48;
   } else if (t < 10.0) {
     const u = seg(t, 6.6, 10);
-    pos = V(mid - 1 + 2 * u, 1.3, LZ - 9.5 + 1.0 * u); look = V(mid + 0.5, 1.0, LZ); fov = 42;
+    const pan = 2.6 * sseg(t, 7.4, 8.0) * (1 - sseg(t, 9.6, 10.0)); // drift toward Dale while he rants
+    pos = V(mid - 1 + 2 * u - pan, 1.3, LZ - 9.5 + 1.0 * u); look = V(mid + 0.5 - pan, 1.0, LZ); fov = 42;
   } else if (t < 12.4) {
     pos = V(fp.x + 6.5, 1.5, LZ - 5.2); look = V(pp.x + 0.5, 0.9, LZ); fov = 38;
   } else if (t < 15.8) {
@@ -1005,6 +1018,7 @@ function buildEvents() {
   const ev = [];
   for (const [s, d] of HONKS) ev.push({ t: s, type: 'horn', d });
   ev.push({ t: 3.0, type: 'screech', d: 0.7, v: 0.5 }, { t: 6.45, type: 'screech', d: 0.55, v: 0.45 }, { t: 10.25, type: 'screech', d: 1.35, v: 0.7 });
+  for (const v of VOICE) ev.push({ t: v.t, type: 'voice', name: v.name, gain: v.gain || 1 });
   ev.push({ t: 12.0, type: 'doorOpen' }, { t: 13.68, type: 'slam', v: 1 });
   ev.push({ t: 18.4, type: 'creak', d: 0.65 });
   ev.push({ t: 19.45, type: 'heel', v: 1 }, { t: 19.45, type: 'thud', v: 0.8 });
@@ -1032,7 +1046,7 @@ function buildEvents() {
   return ev.sort((a, b) => a.t - b.t);
 }
 
-function makeSynth(ctx, out) {
+function makeSynth(ctx, out, voiceBufs = {}) {
   const nodes = [];
   const track = (n) => { nodes.push(n); return n; };
   let noiseBuf = null;
@@ -1167,6 +1181,11 @@ function makeSynth(ctx, out) {
         n.connect(f); f.connect(g); g.connect(out); n.start(s); n.stop(s + 0.04); env(g, s, 0.001, 0.003, 0.02, 0.9);
       }
     },
+    voice(t, { name, gain: gv = 1 }) {
+      const buf = voiceBufs[name]; if (!buf || t < ctx.currentTime) return;
+      const s = track(ctx.createBufferSource()); s.buffer = buf;
+      const g = gain(1.6 * gv); s.connect(g); g.connect(out); s.start(t);
+    },
     meep(t) {
       const o = osc('square', 1250), f = lp(3000), g = gain(0); o.connect(f); f.connect(g); g.connect(out);
       o.frequency.setValueAtTime(1250, t); o.frequency.linearRampToValueAtTime(1150, t + 0.12);
@@ -1211,10 +1230,28 @@ function makeSynth(ctx, out) {
   return {
     schedule(events, from, base) {
       engine(from, base);
-      for (const e of events) if (e.t >= from) S[e.type](base + (e.t - from), e);
+      for (const e of events) if (e.t >= from && e.type !== 'voice') S[e.type](base + (e.t - from), e);
+    },
+    scheduleVoices(events, from, base, bufs) {
+      Object.assign(voiceBufs, bufs);
+      for (const e of events) if (e.t >= from && e.type === 'voice') S.voice(base + (e.t - from), e);
     },
     stopAll() { for (const n of nodes) { try { n.stop(); } catch (_) { /* not started */ } } nodes.length = 0; },
   };
+}
+
+// fetch voice files once; decode per audio context
+const voiceFiles = Promise.all(VOICE.map(async (v) => {
+  try { const r = await fetch(`audio/${v.name}.mp3`); return r.ok ? [v.name, await r.arrayBuffer()] : null; } catch { return null; }
+})).then((a) => a.filter(Boolean));
+const decodedFor = new WeakMap();
+function voicesFor(ctx) {
+  if (!decodedFor.has(ctx)) decodedFor.set(ctx, voiceFiles.then(async (files) => {
+    const out = {};
+    for (const [n, ab] of files) { try { out[n] = await ctx.decodeAudioData(ab.slice(0)); } catch { /* skip bad file */ } }
+    return out;
+  }));
+  return decodedFor.get(ctx);
 }
 
 let EVENTS = null;
@@ -1233,7 +1270,9 @@ async function renderAudioWav() {
   const sr = 44100;
   const ctx = new OfflineAudioContext(2, Math.ceil(sr * DURATION), sr);
   const out = masterChain(ctx, ctx.destination);
-  makeSynth(ctx, out).schedule(events(), 0, 0);
+  const sy = makeSynth(ctx, out);
+  sy.schedule(events(), 0, 0);
+  sy.scheduleVoices(events(), 0, 0, await voicesFor(ctx));
   const buf = await ctx.startRendering();
   const n = buf.length, ch = [buf.getChannelData(0), buf.getChannelData(1)];
   const ab = new ArrayBuffer(44 + n * 4), dv = new DataView(ab);
@@ -1279,8 +1318,10 @@ if (!CAPTURE) {
     synth = null;
     if (!playing || muted) return;
     actx.resume();
-    synth = makeSynth(actx, master);
-    synth.schedule(events(), t, actx.currentTime + 0.03);
+    const sy = synth = makeSynth(actx, master);
+    const from = t, base = actx.currentTime + 0.03;
+    sy.schedule(events(), from, base);
+    voicesFor(actx).then((bufs) => { if (synth === sy) sy.scheduleVoices(events(), from, base, bufs); });
   };
   const stopAudio = () => { if (synth) synth.stopAll(); synth = null; };
   const setPlaying = (p) => {

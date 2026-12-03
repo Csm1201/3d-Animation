@@ -17,13 +17,14 @@ const out = resolve(args.find((a, i) => !a.startsWith('--') && !(args[i - 1] || 
 const fps = +opt('fps', 30), W = +opt('w', 1280), H = +opt('h', 720);
 const stills = opt('stills', null);
 
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.mp3': 'audio/mpeg' };
 const server = createServer(async (req, res) => {
   try {
     const p = join(here, decodeURIComponent(new URL(req.url, 'http://x').pathname));
     if (!p.startsWith(here)) throw new Error('nope');
+    const body = await readFile(p);
     res.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' });
-    res.end(await readFile(p));
+    res.end(body);
   } catch { res.writeHead(404); res.end(); }
 }).listen(0);
 const port = server.address().port;
