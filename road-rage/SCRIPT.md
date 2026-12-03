@@ -1,5 +1,5 @@
 # ROAD RAGE
-*A 3D animated short. Running time 39.8 s. No voice acting: dialogue is in comic speech bubbles, and the sound is SFX and stings. Final shooting script (revision 2, after story and staging review).*
+*A 3D animated short. Running time 39.8 s. Spoken dialogue (voice files in `audio/`), SFX and stings; no on-screen text except the title and THE END. Look: golden hour, a low warm sun, long shadows and haze. Shooting script, revision 3.*
 
 ## Characters
 - **DALE** (30s): average height, sky-blue tee, jeans, sneakers. A man whose whole personality is his horn. Drives a clean blue sedan, plate **HONK 4U**.
@@ -22,21 +22,22 @@ Honk 1 is small and polite: a little *honk.*
 
 **3. LOW SIDE TRACKING (0:06.6–0:10)**
 The pink car drifts over the centre line and **brake-checks again.** Dale shakes his head.
-Honk 2 is medium: **HONK HONK!**
+Honk 2 is medium: **HONK HONK!** The camera drifts toward Dale as he throws a hand up:
+> **DALE** *(furious, in the car)*: What the fuck is this bitch doing?!
 
 **4. AHEAD OF THE CARS, LOOKING BACK (0:10–0:13)**
 The pink car **slams to a dead stop.** Dale screeches in with about two metres to spare. Silence.
-Honk 3 fills the frame: **HOOOOOONK!!!**
+Honk 3 is the longest and loudest: **HOOOOOONK!!!**
 
 ## ACT TWO: THE CONFRONTATION
 
 **5. SIDE TRACKING DALE (0:13–0:16.8)**
 Door flung open, swivel out, and a **SLAM**. He storms forward, arms windmilling.
-> **DALE:** HEY!! WHO TAUGHT YOU TO DRIVE?!
+> **DALE** *(shouting)*: HEY!! Who taught you to drive?!
 
 **6. FROM THE PINK CAR'S FRONT CORNER (0:16.8–0:20)**
 He points and shakes his fist.
-> **DALE:** GET OUT OF THE CAR!
+> **DALE** *(shouting)*: Get out of the car!
 
 The teal door **creaks** open. Dale doesn't back down: he **cracks his knuckles and puffs his chest.** *(This is his high point; the reversal starts here.)*
 
@@ -51,15 +52,13 @@ The pink car's suspension **springs up** as she leaves it. *Boing.*
 Tension drone, then **DUN… DUN… DUNNNN.**
 
 **9. TWO-SHOT PROFILE (0:24.2–0:27.4, slowed)**
-One heel-click step forward. She towers over him, turns to camera and hits a **silent double-bicep flex.** The biceps pump. She says nothing; she doesn't need to.
-> **DALE:** . . .
-
-Sweat drop. Gulp.
+One heel-click step forward. She **just stands there**, arms hanging off those shoulders, breathing slowly and staring down at him. She says nothing; she doesn't need to.
+Dale **flinches back half a step**. His hands come up defensively, his knees buckle, his shoulders curl and he **trembles**. Wide eyes, sweat drop, gulp. Silence.
 
 ## ACT FOUR: THE RETREAT
 
 **10. CLOSE ON DALE, BRENDA BEHIND (0:27.4–0:30.7, slowed)**
-Hands on her hips. Dale **turns around. Very. Slowly.** His eyes are wide and his feet do tiny shuffle steps.
+Brenda hasn't moved. Dale, still shaking with his hands half-raised, **turns around. Very. Slowly.** His eyes are wide and his feet do tiny shuffle steps.
 SFX: crickets, and under them the pink car's blinker going *tick… tick… tick…*
 > **DALE** *(tiny)*: nope.
 

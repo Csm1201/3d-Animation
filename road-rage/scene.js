@@ -1,7 +1,14 @@
 // Road Rage — a short 3D animation built from primitives with three.js.
 // Everything is a pure function of time t, so the film can be scrubbed and
 // rendered frame-by-frame (see render-video.mjs).
-import * as THREE from './vendor/three.module.js';
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const STORY = 38; // story-time length; all choreography below is in story time
 // [story, film] knots: slows the stopped-car honk, the reveal, the frozen pause and the slow turn
@@ -47,6 +54,7 @@ function mesh(parent, geo, mat, pos = [0, 0, 0], rot = [0, 0, 0], scale) {
   return m;
 }
 const boxG = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+const rboxG = (x, y, z, r = 0.1) => new RoundedBoxGeometry(x, y, z, 4, Math.min(r, x / 2 - 0.001, y / 2 - 0.001, z / 2 - 0.001));
 const sphG = (r, w = 20, h = 14) => new THREE.SphereGeometry(r, w, h);
 const capG = (r, len) => new THREE.CapsuleGeometry(r, len, 6, 14);
 function textTexture(lines, { w = 512, h = 256, bg = '#fff', fg = '#111', font = 'bold 90px Arial', border } = {}) {
@@ -70,20 +78,52 @@ renderer.setPixelRatio(CAPTURE ? 1 : Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.08;
 stage.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 const SKY = new THREE.Color(0x9fd0f5);
+const SUN_DIR = new THREE.Vector3(-0.8, 0.28, -0.55).normalize(); // low, warm, from behind-left
 scene.background = SKY;
-scene.fog = new THREE.Fog(0xc6dcea, 45, 230);
+scene.fog = new THREE.Fog(0xe8c9a8, 40, 220);
 const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 600);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1280, 720, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+const ao = new GTAOPass(scene, camera, 1280, 720);
+ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1.0, scale: 1.0, samples: 12 });
+ao.blendIntensity = 0.85;
+composer.addPass(ao);
+const bloom = new UnrealBloomPass(new THREE.Vector2(1280, 720), 0.22, 0.55, 0.92);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, aspect: { value: 16 / 9 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time; uniform float aspect; varying vec2 vUv;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + time*17.0) * 43758.5453); }
+    void main(){
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float l = dot(c, vec3(0.2126,0.7152,0.0722));
+      // split-tone: cool teal shadows, warm highlights
+      c += mix(vec3(-0.015,0.01,0.03), vec3(0.03,0.012,-0.02), smoothstep(0.15,0.75,l));
+      // gentle S-curve contrast + a touch more saturation
+      c = mix(c, c*c*(3.0-2.0*c), 0.28);
+      c = mix(vec3(l), c, 1.08);
+      // vignette
+      vec2 q = (vUv - 0.5) * vec2(aspect, 1.0);
+      c *= 1.0 - 0.32 * smoothstep(0.45, 1.15, length(q));
+      // fine film grain
+      c += (hash(vUv*vec2(1280.,720.)) - 0.5) * 0.025;
+      gl_FragColor = vec4(c, 1.);
+    }`,
+});
+composer.addPass(grade);
 
-scene.add(new THREE.HemisphereLight(0xd8ecff, 0x5d7040, 0.55));
-const sun = new THREE.DirectionalLight(0xffeccc, 2.9);
+scene.add(new THREE.HemisphereLight(0xb4cdf0, 0x6a5a3a, 0.85));
+const sun = new THREE.DirectionalLight(0xffc488, 3.6);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 3;
-Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 120 });
+Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 160 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target);
 
@@ -92,9 +132,18 @@ scene.add(sun, sun.target);
   const geo = new THREE.SphereGeometry(500, 32, 16);
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(0x3f8fe0) }, bottom: { value: new THREE.Color(0xd6ecfb) } },
+    uniforms: { top: { value: new THREE.Color(0x3a6db5) }, mid: { value: new THREE.Color(0x9fc0e0) }, bottom: { value: new THREE.Color(0xffc995) },
+      sunDir: { value: SUN_DIR }, sunCol: { value: new THREE.Color(0xffb46a) } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying vec3 vP; void main(){ float h = clamp(vP.y*1.6+0.05,0.,1.); gl_FragColor = vec4(mix(bottom, top, pow(h,0.8)),1.); }',
+    fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; uniform vec3 sunDir; uniform vec3 sunCol; varying vec3 vP;
+      void main(){
+        float h = clamp(vP.y, 0., 1.);
+        vec3 c = mix(bottom, mid, smoothstep(0.0, 0.18, h));
+        c = mix(c, top, smoothstep(0.15, 0.7, h));
+        float s = max(dot(normalize(vP), normalize(sunDir)), 0.);
+        c += sunCol * (pow(s, 6.) * 0.45 + pow(s, 300.) * 4.0);
+        gl_FragColor = vec4(c, 1.);
+      }`,
   });
   const dome = new THREE.Mesh(geo, mat); dome.renderOrder = -1;
   scene.add(dome);
@@ -106,7 +155,7 @@ scene.add(sun, sun.target);
   gnd.rotation.x = -PI / 2; gnd.position.y = -5; envScene.add(gnd);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(envScene, 0.02).texture;
-  scene.environmentIntensity = 0.7;
+  scene.environmentIntensity = 0.75;
 }
 
 // ───────────────────────────── world ─────────────────────────────
@@ -306,7 +355,7 @@ const LZ = 1.8; // lane centre (cars drive along +x in the +z lane)
       [60 + R() * 40, 40 + R() * 30, 60]);
     h.castShadow = false;
   }
-  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xffffff, emissiveIntensity: 0.35 });
+  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xfff1e4, roughness: 1, emissive: 0xffc9a0, emissiveIntensity: 0.4 });
   for (let i = 0; i < 18; i++) {
     const g = new THREE.Group();
     g.position.set(-200 + R() * 450, 30 + R() * 25, 90 + R() * 160);
@@ -346,8 +395,8 @@ function makeCar(o) {
   const yb = 0.34, yt = 0.98, hB = yt - yb, yc = (yb + yt) / 2;
   const dF = 0.55, dR = -0.65;
   // lower body: front, rear, middle (door hole on -z side)
-  mesh(body, boxG(half - dF, hB, W), o.hoodColor ? [paint, paint, std(o.hoodColor, 0.6), paint, paint, paint] : paint, [(half + dF) / 2, yc, 0]);
-  mesh(body, boxG(half + dR, hB, W), paint, [(-half + dR) / 2, yc, 0]);
+  mesh(body, rboxG(half - dF, hB, W, 0.14), o.hoodColor ? [paint, paint, std(o.hoodColor, 0.6), paint, paint, paint] : paint, [(half + dF) / 2, yc, 0]);
+  mesh(body, rboxG(half + dR, hB, W, 0.14), paint, [(-half + dR) / 2, yc, 0]);
   mesh(body, boxG(dF - dR, hB, W / 2 + 0.75), [paint, paint, interior, paint, paint, interior], [(dF + dR) / 2, yc, (W / 2 - 0.75) / 2]);
   // rounded nose / tail caps
   mesh(body, new THREE.CylinderGeometry(hB / 2, hB / 2, W, 16, 1, false, 0, PI), paint, [half, yc, 0], [PI / 2, 0, 0], [0.45, 1, 1]);
@@ -358,7 +407,7 @@ function makeCar(o) {
   const cabGeo = new THREE.ExtrudeGeometry(shp, { depth: W - 0.16, bevelEnabled: false });
   cabGeo.translate(0, 0, -(W - 0.16) / 2);
   const cab = mesh(body, cabGeo, glass, [0, yt, 0]); cab.castShadow = false;
-  mesh(body, boxG(xf - 0.55 - xr - 0.3 + 0.12, 0.07, W - 0.1), paint, [(xf - 0.55 + xr + 0.3) / 2, yt + ch + 0.03, 0]);
+  mesh(body, rboxG(xf - 0.55 - xr - 0.3 + 0.16, 0.08, W - 0.08, 0.035), paint, [(xf - 0.55 + xr + 0.3) / 2, yt + ch + 0.03, 0]);
   // pillars
   const pil = (x0, x1) => {
     for (const z of [-(W - 0.16) / 2 - 0.01, (W - 0.16) / 2 + 0.01]) {
@@ -386,8 +435,8 @@ function makeCar(o) {
     car.userData.wheels.push(w);
   }
   // bumpers + grille
-  const bumpF = mesh(body, boxG(0.16, 0.2, W + 0.04), dark, [half + 0.06, 0.44, 0]);
-  const bumpR = mesh(body, boxG(0.16, 0.2, W + 0.04), dark, [-half - 0.06, 0.44, 0]);
+  const bumpF = mesh(body, rboxG(0.18, 0.22, W + 0.04, 0.07), dark, [half + 0.06, 0.44, 0]);
+  const bumpR = mesh(body, rboxG(0.18, 0.22, W + 0.04, 0.07), dark, [-half - 0.06, 0.44, 0]);
   if (o.saggyBumper) { bumpR.rotation.x = 0.12; bumpR.position.y = 0.38; bumpR.position.z = 0.08; }
   mesh(body, boxG(0.04, 0.2, 0.7), dark, [half + 0.15, 0.72, 0]);
   // lights
@@ -415,7 +464,7 @@ function makeCar(o) {
   // driver door (hinged at front edge, -z side)
   const door = new THREE.Group(); door.position.set(dF, 0, -W / 2); body.add(door);
   const doorMat = o.doorColor ? std(o.doorColor, 0.75) : paint;
-  mesh(door, boxG(dF - dR, hB, 0.2), [doorMat, doorMat, doorMat, doorMat, interior, doorMat], [-(dF - dR) / 2, yc, 0.1]);
+  mesh(door, rboxG(dF - dR, hB, 0.2, 0.06), [doorMat, doorMat, doorMat, doorMat, interior, doorMat], [-(dF - dR) / 2, yc, 0.1]);
   const dg = mesh(door, boxG(dF - dR - 0.12, ch - 0.04, 0.03), glass, [-(dF - dR) / 2 - 0.04, yt + (ch - 0.04) / 2, 0.05]);
   dg.castShadow = false;
   mesh(door, boxG(0.1, 0.03, 0.04), chrome, [-(dF - dR) + 0.18, yt - 0.12, -0.02]);
@@ -471,7 +520,9 @@ export const FX = frontX(20), PX = playerX(20);
 function makePerson(o) {
   const root = new THREE.Group();
   const r = { root };
-  const skin = std(o.skin, 0.6), top = std(o.top, 0.75), bottom = std(o.bottom, 0.8), shoe = std(o.shoe, 0.35, 0.1);
+  const fabric = (c, r) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, sheen: 0.6, sheenRoughness: 0.6, sheenColor: new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.4) });
+  const skin = new THREE.MeshPhysicalMaterial({ color: o.skin, roughness: 0.52, sheen: 0.25, sheenColor: new THREE.Color(0xffb69a) });
+  const top = fabric(o.top, 0.8), bottom = fabric(o.bottom, 0.85), shoe = std(o.shoe, 0.35, 0.1);
   const hairM = std(o.hair, 0.85);
   const M = o.muscle || 0; // 0 = regular guy, 1 = absolute unit
   const thigh = 0.45, shin = 0.42, ankle = o.heels ? 0.13 : 0.07;
@@ -502,6 +553,8 @@ function makePerson(o) {
     const eye = new THREE.Group(); eye.position.set(s * 0.045, hR + 0.025, hR - 0.02); head.add(eye);
     mesh(eye, sphG(0.026, 14, 10), white);
     mesh(eye, sphG(0.013, 10, 8), black, [0, 0, 0.02]);
+    const glint = new THREE.Mesh(sphG(0.0045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    glint.position.set(0.006, 0.007, 0.031); eye.add(glint);
     r.eyes.push(eye);
     const brow = mesh(head, boxG(0.055, 0.013, 0.012), hairM, [s * 0.047, hR + 0.065, hR - 0.0]);
     brow.userData.side = s; r.brows.push(brow);
@@ -723,22 +776,36 @@ function guyState(t) {
       pose.eyeS = 0.35 * sseg(t, 21.6, 22.0);
       pose.aLX += 0.05 * shrink; pose.aRX += 0.05 * shrink;
       pose.spineZ = 0;
+      // terrified: hands come up, knees go, shoulders curl, and he trembles
+      const fear = sseg(t, 22.0, 22.6);
+      if (fear > 0) {
+        const tr = Math.sin(t * 43) * 0.035 * fear, tr2 = Math.sin(t * 37 + 1) * 0.04 * fear;
+        pose = blend(pose, { ...pose,
+          aLX: -0.85 + tr2, aRX: -0.85 - tr2, aLZ: -0.2, aRZ: 0.2, eLX: -1.7, eRX: -1.7,
+          lLX: -0.18, lRX: -0.18, kL: 0.36, kR: 0.36, fL: -0.18, fR: -0.18,
+          spineX: 0.12, headX: -0.5, brow: -1, eyeS: 0.5, mouth: 0.25 }, fear);
+        pose.spineZ = tr; pose.headZ = tr * 0.8;
+      }
+      x -= 0.4 * sseg(t, 22.3, 22.7); // flinches back half a step when she steps in
       // gulp
       if (t > 23.95 && t < 24.35) pose.headX += 0.12 * Math.sin(seg(t, 23.95, 24.35) * PI);
     } else if (t < T.back[0]) {
       const u = sseg(t, ...T.turn);
+      x -= 0.4;
       yaw = lerp(FACE_PX, FACE_NX, u);
       pose.brow = -1; pose.eyeS = 0.35; pose.headX = lerp(-0.6, 0, sseg(t, 24.7, 25.6));
-      pose.mouth = (t > 26.2 && t < 26.6) ? 0.4 : 0;
+      pose.mouth = talking('dale', t) ? 0.15 + 0.25 * Math.abs(Math.sin(t * 16)) : 0;
       // tiny shuffle steps while turning
       const sh = Math.sin(seg(t, ...T.turn) * PI * 5) * 0.12 * Math.sin(seg(t, ...T.turn) * PI);
       pose.lLX = sh; pose.lRX = -sh;
       pose.aLZ = 0.02; pose.aRZ = -0.02; pose.eLX = 0; pose.eRX = 0;
-      pose.spineZ = 0.0;
+      pose.spineZ = Math.sin(t * 43) * 0.02; pose.kL = pose.kR = 0.2; pose.spineX = 0.1;
+      const hu = 1 - sseg(t, 24.7, 25.6); // hands still half up as he starts turning
+      pose.aLX = -0.85 * hu; pose.aRX = -0.85 * hu; pose.eLX = -1.7 * hu; pose.eRX = -1.7 * hu;
     } else {
       const u = seg(t, ...T.back), e = smooth(u);
       const [bx, bz] = BACK_SPOT();
-      x = lerp(sx, bx, e); z = lerp(sz, bz, e); yaw = FACE_NX;
+      x = lerp(sx - 0.4, bx, e); z = lerp(sz, bz, e); yaw = FACE_NX;
       const dist = Math.hypot(bx - sx, bz - sz) * e;
       phase = dist / 0.7 * PI;
       pose = P.walk(phase, 0.62, 1.25);
@@ -801,17 +868,10 @@ function ladyState(t) {
   } else {
     x = FX - 0.85; z = LZ - 1.95; yaw = FACE_NX;
     pose = P.stand(); pose.brow = 1; pose.aLZ = 0.32; pose.aRZ = -0.32;
-    pose.headX = 0.18; // glaring down at him
-    // double-bicep flex
-    const fl = sseg(t, 22.5, 22.85) * (1 - sseg(t, 24.3, 24.6));
-    const pump = 0.08 * Math.sin(t * 9) * fl;
-    const flex = { ...pose, aLZ: PI / 2 - 0.15 + pump, aRZ: -PI / 2 + 0.15 - pump, eLZ: PI / 2 + 0.2, eRZ: -PI / 2 - 0.2, aLX: -0.15, aRX: -0.15, headX: 0.12, mouth: 0, spineY: -0.55 };
-    pose = blend(pose, flex, fl);
-    // then hands on hips
-    const hp = sseg(t, 24.45, 24.9);
-    const hipsPose = { ...pose, aLZ: 0.58, aRZ: -0.58, eLZ: -1.5, eRZ: 1.5, aLX: 0.25, aRX: 0.25, eLX: 0, eRX: 0 };
-    pose = blend(pose, hipsPose, hp);
-    pose.headZ = 0.12 * hp;
+    // she just stands there, arms hanging off those shoulders, staring down at him. Slow, heavy breathing.
+    pose.headX = 0.22; pose.eLX = -0.12; pose.eRX = -0.12;
+    pose.spineX = -0.03 + 0.015 * Math.sin(t * 2.2);
+    pose.aLZ = 0.34 + 0.015 * Math.sin(t * 2.2); pose.aRZ = -0.34 - 0.015 * Math.sin(t * 2.2);
         // bye-bye wave at the end
     const wv = sseg(t, 31.4, 31.8);
     if (wv > 0) {
@@ -828,13 +888,15 @@ function ladyState(t) {
 function ladyExtras(t) {
   const fl = sseg(t, 22.5, 22.85) * (1 - sseg(t, 24.3, 24.6));
   const b = 1 + fl * (0.35 + 0.12 * Math.sin(t * 9));
-  for (const k of ['bicepL', 'bicepR']) lady[k].scale.set(b, 1.3 * b, b);
+  for (const k of ['bicepL', 'bicepR']) lady[k].scale.set(1, 1.3, 1);
 }
 
 // ───────────── speech bubbles ─────────────
 const overlay = document.getElementById('overlay');
 const bubbles = [];
+const SHOW_BUBBLES = params.has('bubbles');
 function addBubble(t0, t1, text, cls, anchor, dx = 0, dy = 0) {
+  if (!SHOW_BUBBLES) return;
   const el = document.createElement('div');
   el.className = cls; el.textContent = text; el.style.display = 'none';
   overlay.appendChild(el);
@@ -920,7 +982,7 @@ function cameraAt(t, S) {
   } else if (t < 24.65) {
     const u = seg(t, 22.3, 24.65);
     const m = (gp.x + lp.x) / 2;
-    pos = V(m + 0.3, 1.55, LZ - 7.2 + 1.8 * u); look = V(m, 1.45, LZ - 1.9); fov = 38;
+    pos = V(m + 0.3, 1.6, LZ - 7.6 + 1.0 * u); look = V(m, 1.65, LZ - 1.9); fov = 40;
   } else if (t < 27.3) {
     const u = seg(t, 24.7, 27.3);
     pos = V(gp.x - 2.8 + 0.3 * u, 1.7, gp.z - 1.7); look = V(gp.x + 0.4, 1.9, gp.z); fov = 44;
@@ -1002,11 +1064,12 @@ export function renderAt(film) {
   if (camera.fov !== cam.fov) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
   // sun & shadows follow the action
   sun.target.position.set(cam.look.x, 0, LZ);
-  sun.position.set(cam.look.x - 18, 34, LZ - 26);
+  sun.position.set(cam.look.x + SUN_DIR.x * 60, SUN_DIR.y * 60, LZ + SUN_DIR.z * 60);
   scene.userData.dome.position.copy(camera.position);
 
   scene.updateMatrixWorld();
-  renderer.render(scene, camera);
+  grade.uniforms.time.value = Math.floor(film * 30) / 30;
+  composer.render();
   updateBubbles(t);
   titleEl.style.opacity = 1 - sseg(t, 2.2, 2.9);
   endEl.style.opacity = t > 34.95 ? 1 : 0; // hard cut after the meep
@@ -1026,7 +1089,6 @@ function buildEvents() {
   ev.push({ t: 21.0, type: 'boing' });
   ev.push({ t: 21.78, type: 'sting' });
   ev.push({ t: 22.35, type: 'heel', v: 1 }, { t: 22.35, type: 'thud', v: 1 });
-  ev.push({ t: 22.6, type: 'flex' });
   ev.push({ t: 24.0, type: 'gulp' });
   ev.push({ t: 24.9, type: 'crickets', d: 2.3 }, { t: 24.75, type: 'ticks', d: 2.55 });
   ev.push({ t: 18.6, type: 'crack' });
@@ -1300,6 +1362,8 @@ function resize() {
   if (CAPTURE) { stage.style.left = '0'; stage.style.top = '0'; stage.style.transform = 'none'; }
   document.documentElement.style.setProperty('--u', (stageW / 100) + 'px');
   renderer.setSize(stageW, stageH, false);
+  composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(stageW, stageH);
+  grade.uniforms.aspect.value = stageW / stageH;
   camera.aspect = stageW / stageH; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
