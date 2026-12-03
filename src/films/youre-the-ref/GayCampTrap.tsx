@@ -6,6 +6,7 @@
  * No religion; rifles slung or held low, never aimed at him (none at all in the square); he's never hurt; he wins.
  */
 import React from 'react';
+import {to3} from '../../character3d/common';
 import {AbsoluteFill, Audio, Freeze, Sequence, getInputProps, staticFile, useCurrentFrame} from 'remotion';
 import {IcosahedronGeometry, MeshBasicMaterial} from 'three';
 import {BodySpec, idleSpec} from '../../core/sportPoses';
@@ -43,9 +44,9 @@ const T_TRAP = 19.9; // him: "No. It's a trap. Don't do it." (3.0)
 const D1 = 23.0; // insert: the boss scratches his beard
 const D2 = 23.85; // him again
 const T_BREA = 24.0; // him: "Breathe. Just... breathe." (3.24)
-const D3 = 27.3; // insert: the boss crosses his legs: socks and sandals
+const D3 = 27.3; // insert: the boss clips on a neon fanny pack
 const D4 = 28.1; // him: the twitch (freeze)
-const T_SOCK = 28.5; // him: "...The SOCKS?! With the SANDALS?!" (2.77)
+const T_PACK = 28.5; // him: "...A FANNY PACK?! Over the ROBE?!" (2.85)
 const E0 = 31.4; // he caves: the sprint
 const T_SIT = 32.1; // him: "Oh honey, NO. Sit DOWN." (2.85)
 const T_SPIN = 34.6; // the boss spins once on the crate (the hook opens mid-spin)
@@ -65,7 +66,7 @@ const HOOK_T = T_NOW - 0.45; // the hook plays the makeover from here: mid-motio
 // ---------------------------------------------------------------- cast
 /** Him: back in his own look: pink shades, pink boa, the cream robe with the pink trim. */
 const ME: Style = {...HIM(true), kit: {...HIM(true).kit!, shirt: '#f3ede2', trim: '#ff4fa8'}, hat: {kind: 'turban', color: '#1a1a1c', band: '#ff4fa8'}};
-/** The trap outfit: purple floral robe, orange sleeves and trim, white socks with sandals, the frizzy beard he trimmed himself. */
+/** The trap outfit: purple floral robe, orange sleeves and trim, white socks with sandals, a neon fanny pack (from Day 8), the frizzy beard he trimmed himself. */
 const TRAP: Style = BOSS('frizz', {
   kit: {shirt: '#7b2fa0', shorts: '#7b2fa0', socks: '#ffffff', trim: '#ff7a1a', longSleeves: true, trousers: false, robe: true, pattern: 'floral'},
   hat: {kind: 'turban', color: '#9ee34a', band: '#ff7a1a'},
@@ -94,6 +95,15 @@ const SprayBottle: React.FC = () => (
   <group>
     <mesh geometry={cylG(0.03, 0.03, 0.11, 10)} material={flat('#ffb3dc', 0.3)} />
     <mesh geometry={boxG(0.035, 0.03, 0.025)} material={flat('#ffffff', 0.4)} position={[0.01, 0.07, 0]} />
+  </group>
+);
+/** The final straw: a neon fanny pack, worn over the robe. */
+const FannyPack: React.FC = () => (
+  <group>
+    <mesh geometry={boxG(0.13, 0.13, 0.3)} material={flat('#d8ff1f', 0.45)} castShadow />
+    <mesh geometry={boxG(0.135, 0.025, 0.31)} material={flat('#ff2fa0', 0.5)} position={[0, 0.02, 0]} />
+    <mesh geometry={boxG(0.02, 0.05, 0.07)} material={flat('#1b1b1b', 0.4)} position={[0.07, -0.01, 0]} />
+    <mesh geometry={boxG(0.03, 0.05, 0.46)} material={flat('#1b1b1b', 0.6)} position={[-0.13, 0, 0]} />
   </group>
 );
 const Mirror: React.FC = () => (
@@ -160,6 +170,8 @@ const Mist: React.FC<{t: number}> = ({t}) => {
 
 const groundOcc = keep('groundOcc', () => new MeshBasicMaterial({colorWrite: false}));
 // ---------------------------------------------------------------- the square: boss on a crate, four barrels around him
+const PACK_FWD = 0.2;
+const PACK_UP = 0.1;
 const BOSS_AT = {x: 0, z: 0};
 const BARRELS = [
   {x: -1.35, z: -0.35, man: 0},
@@ -263,7 +275,8 @@ const Square: React.FC<{t: number; frame: number; cam: Cam; showHim: boolean; ch
   const fixed = t > T_FIXED;
   const groomed = t > T_GONE;
   const grooming = t > T_SIT - 0.1 && t < T_NOW + 0.3;
-  const crossing = t > D3 && t < E0;
+  const buckling = t > D3 && t < D4 + 0.2;
+  const packOn = t > D3 + 0.1 && !fixed;
   const scratching = t > D1 && t < D2;
   const peekK = Math.sin(Math.PI * clamp01((t - T_PEEK) / 0.9));
   // him: sprinting from the palm, grooming, spraying, gone
@@ -320,8 +333,8 @@ const Square: React.FC<{t: number; frame: number; cam: Cam; showHim: boolean; ch
           y={0.02}
           yaw={bossMirror ? yawTo(0.35, 1) : yawTo(0, 1)}
           spec={
-            crossing
-              ? {...SITTING, lean: -4, near: {thigh: 105, knee: 35, foot: 0}, nearArm: [60, 120], farArm: [60, 120]}
+            buckling
+              ? {...SITTING, lean: 4, headTilt: -14, nearArm: [30, 82], farArm: [30, 82]}
               : scratching
                 ? {...SITTING, lean: 2, headTilt: -8, nearArm: [115 + 10 * Math.sin(t * 22), 150], farArm: [60, 120]}
                 : bossMirror
@@ -339,7 +352,12 @@ const Square: React.FC<{t: number; frame: number; cam: Cam; showHim: boolean; ch
                 : {...STARE, brows: -0.8, browLift: -0.3, mouth: 'flat', pupils: 0.75}
           }
         >
-          {(pose) => (bossMirror ? <group position={faceAt(pose, -0.4, 2.1, 1.9)} rotation={[0, -0.9, 0]}><Mirror /></group> : null)}
+          {(pose) => (
+            <>
+              {bossMirror ? <group position={faceAt(pose, -0.4, 2.1, 1.9)} rotation={[0, -0.9, 0]}><Mirror /></group> : null}
+              {packOn ? <group position={to3(pose.pelvis, 0).add(v3(PACK_FWD, PACK_UP, 0))} scale={1 + 0.25 * Math.max(0, 1 - (t - D3 - 0.1) / 0.25)}><FannyPack /></group> : null}
+            </>
+          )}
         </Actor>
       </group>
       {/* makeover sparkle */}
@@ -387,11 +405,11 @@ const ShotResist: React.FC = () => {
     return <Square t={t} frame={frame} showHim={false} cam={{position: v3(0.45, 1.3, 2.5), target: v3(0, 1.1, 0), fov: 44}} />;
   }
   if (t >= D3 && t < D4) {
-    return <Square t={t} frame={frame} showHim={false} cam={{position: v3(0.75, 0.75, 1.7), target: v3(0.05, 0.45, 0), fov: 46}} />;
+    return <Square t={t} frame={frame} showHim={false} cam={{position: v3(0.95, 1.2, 2.25), target: v3(0.05, 0.9, 0), fov: 46}} />;
   }
   const beat = t < D1 ? 0 : t < D3 ? 1 : 2;
   const bino = beat === 0 ? t < T_TRAP + 0.5 : beat === 1 ? false : t < D4 + 0.25;
-  const explode = beat === 2 && t > T_SOCK;
+  const explode = beat === 2 && t > T_PACK;
   const yawBoss = yawTo(BOSS_AT.x - HIDE.x, BOSS_AT.z - HIDE.z);
   const spec: BodySpec = bino
     ? {...idleSpec(frame, 0.2), lean: 6, headTilt: beat === 2 ? 6 * Math.sin(t * 40) : 0, nearArm: [75, 115], farArm: [75, 115]}
@@ -406,7 +424,7 @@ const ShotResist: React.FC = () => {
       ? {...STARE, brows: 0.9, browLift: 0.9, mouth: 'flat' as const, pupils: 0.8, ...mouth(t, talking(t, T_TRAP, 2.9), 11)}
       : beat === 1
         ? {...STARE, eyesClosed: Math.sin(t * 1.3) > -0.2, brows: 0.6, browLift: 0.6, mouth: 'flat' as const, ...mouth(t, talking(t, T_BREA, 3.2), 8)}
-        : {...JOY, mouthOpen: talking(t, T_SOCK, 2.7) ? 0.4 + 0.35 * Math.abs(Math.sin(t * 13)) : 0.5};
+        : {...JOY, mouthOpen: talking(t, T_PACK, 2.7) ? 0.4 + 0.35 * Math.abs(Math.sin(t * 13)) : 0.5};
   const cam: Cam = {position: v3(HIDE.x + 1.55, 1.55, HIDE.z + 0.15), target: v3(HIDE.x, 1.4, HIDE.z), fov: 46};
   return (
     <Square t={t} frame={frame} showHim={false} cam={cam}>
@@ -473,6 +491,10 @@ const Counter4: React.FC<{n: number | null; day: string; caved?: boolean}> = ({n
     </div>
   </div>
 );
+/** Top-right series badge, on screen the whole video. */
+const PartBadge: React.FC = () => (
+  <div style={{position: 'absolute', top: 150, right: 40, fontFamily: FONT, fontWeight: 900, fontSize: 44, letterSpacing: 2, color: '#1b1b1b', background: '#ffd23a', padding: '8px 22px', borderRadius: 14, boxShadow: '0 3px 10px rgba(0,0,0,.35)'}}>PART 3</div>
+);
 const SUBS: [number, number, string][] = [
   [T_RES, 3.0, 'He cannot resist... bad style.'],
   [T_GIVE, 2.5, 'So. We give him bad style.'],
@@ -504,7 +526,7 @@ const PUNCH: [number, number, number, number, number][] = [
   [T_TOM, 1.0, 1.25, 50, 40], // "...Tomorrow."
 ];
 const SHAKE: [number, number, number][] = [
-  [0.45, 0.35, 16], [T_NOW, 0.4, 18], [T_SOCK, 0.3, 12], [T_SPRAY, 0.3, 10],
+  [0.45, 0.35, 16], [T_NOW, 0.4, 18], [T_PACK, 0.3, 12], [T_SPRAY, 0.3, 10],
 ];
 const WHIP = [A0, A1, B0, C0, D0, D1, D2, D3, D4, E0, T_CLEAR, G0, H0];
 const FREEZE: [number, number][] = [
@@ -570,7 +592,7 @@ export const GayCampTrap: React.FC = () => {
     counter = [0, 'DAY 7', false];
   } else if (t >= C0 && t < H0) {
     cap = [['Day 8. ', false], ['The trap.', true]];
-    counter = [t > T_SOCK ? 3 : t > T_BREA ? 2 : t > T_TRAP ? 1 : 0, 'DAY 8', t > T_SIT];
+    counter = [t > T_PACK ? 3 : t > T_BREA ? 2 : t > T_TRAP ? 1 : 0, 'DAY 8', t > T_SIT];
   } else if (t >= H0) {
     cap = [['Part 4?', true]];
     counter = [null, 'DAY 8', true];
@@ -618,6 +640,7 @@ export const GayCampTrap: React.FC = () => {
       <FreezeFlash t={t} />
       {card ? <Card0 text={card} /> : null}
       <Grade frame={frame} />
+      <PartBadge />
       {counter ? <Counter4 n={counter[0]} day={counter[1]} caved={counter[2]} /> : null}
       {cap ? <Caption parts={cap} /> : null}
       <Subtitle t={t} />
@@ -640,7 +663,8 @@ export const GayCampTrap: React.FC = () => {
       {A('gaycamp/wind.wav', T_WEED - 0.2, 0.45, {dur: 2.0})}
       {A('gaycamp4/trap.mp3', T_TRAP, 1.5)}
       {A('gaycamp4/breathe.mp3', T_BREA, 1.5)}
-      {A('gaycamp4/socks.mp3', T_SOCK, 1.4)}
+      {A('gaycamp4/pack.mp3', T_PACK, 1.4)}
+      {A('gaycamp2/knock.wav', D3 + 0.1, 0.55)}
       {A('gaycamp/run.wav', E0, 0.5, {dur: 0.8})}
       {A('gaycamp4/sitdown.mp3', T_SIT, 1.4)}
       {A('ep4/twinkle.wav', T_FIXED, 0.55)}
