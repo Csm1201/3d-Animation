@@ -683,11 +683,11 @@ const BACK_SPOT = () => [PX - 0.2, LZ - 2.3];
 // Voice lines (story time). Audio files are optional: drop road-rage/audio/<name>.mp3 in and they play
 // in the live page and in render-video.mjs; the speech bubbles show either way.
 const VOICE = [
-  { name: 'dale-car', t: 7.9, d: 1.8, who: 'dale' },
-  { name: 'dale-hey', t: 14.6, d: 2.0, who: 'dale' },
-  { name: 'dale-out', t: 17.05, d: 1.3, who: 'dale' },
-  { name: 'dale-nope', t: 26.2, d: 0.8, who: 'dale' },
-  { name: 'brenda-bye', t: 31.6, d: 1.6, who: 'brenda', gain: 1.0 },
+  { name: 'dale-car', t: 7.9, d: 1.65, who: 'dale' },
+  { name: 'dale-hey', t: 14.6, d: 1.45, who: 'dale' },
+  { name: 'dale-out', t: 17.05, d: 1.05, who: 'dale' },
+  { name: 'dale-nope', t: 26.2, d: 0.6, who: 'dale', gain: 1.4 }, // slowed section: 0.73 s of audio ≈ 0.6 s story time
+  { name: 'brenda-bye', t: 31.6, d: 1.15, who: 'brenda', gain: 1.0 },
 ];
 const talking = (who, t) => VOICE.some((v) => v.who === who && t >= v.t && t <= v.t + v.d);
 const HONKS = [[3.7, 0.25, 'honk.', 's'], [7.15, 0.22, 'HONK HONK!', 'm'], [7.45, 0.22, null], [11.72, 0.26, 'HOOOOOONK!!!', 'l']];
@@ -878,7 +878,7 @@ function ladyState(t) {
       pose.aRZ = lerp(pose.aRZ, -2.4, wv); pose.aRX = lerp(pose.aRX, 0, wv);
       pose.eRZ = lerp(pose.eRZ, -0.4 + 0.45 * Math.sin(t * 11), wv);
       pose.headZ = 0.12; pose.brow = lerp(1, 0.2, wv);
-      if (t > 31.6 && t < 33.4) pose.mouth = 0.3 * Math.abs(Math.sin(t * 9));
+      if (talking('brenda', t)) pose.mouth = 0.12 + 0.3 * Math.abs(Math.sin(t * 13));
     }
   }
   return { x, y, z, yaw, pose, visible };

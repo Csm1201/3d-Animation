@@ -42,7 +42,19 @@ async function shot(t, file) {
   await page.screenshot({ path: file, type: file.endsWith('.png') ? 'png' : 'jpeg', quality: file.endsWith('.png') ? undefined : 92 });
 }
 
-if (stills) {
+const audioOnly = args.includes('--audio-only');
+if (audioOnly) {
+  // re-render just the soundtrack and swap it into an existing video (frames are untouched)
+  const tmpWav = out.replace(/\.mp4$/, '') + '.audio.wav';
+  await writeFile(tmpWav, Buffer.from(await page.evaluate(() => window.renderAudioWav()), 'base64'));
+  const tmpOut = out.replace(/\.mp4$/, '') + '.remux.mp4';
+  await new Promise((ok, bad) => {
+    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-i', out, '-i', tmpWav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', tmpOut], { stdio: 'inherit' });
+    ff.on('exit', (c) => (c === 0 ? ok() : bad(new Error('ffmpeg ' + c))));
+  });
+  await rm(tmpWav); await rm(out); await (await import('node:fs/promises')).rename(tmpOut, out);
+  console.log('replaced audio in', out);
+} else if (stills) {
   const dir = dirname(out); await mkdir(dir, { recursive: true });
   for (const t of stills.split(',').map(Number)) {
     const f = join(dir, `still-${t.toFixed(2)}.png`); await shot(t, f); console.log('wrote', f);
