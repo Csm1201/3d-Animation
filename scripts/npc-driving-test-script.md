@@ -1,4 +1,4 @@
-# "The Driving Test" (15-second clip, 3D) — Life as a GTA 6 NPC, Ep. 6
+# "The Driving Test" (15-second clip, 3D) — Life as a GTA 6 NPC, unproduced idea
 
 **Format:** 1080×1920 vertical for TikTok/Shorts, 30 fps, 456 frames (15.2 s), with audio. Blender/Cycles, the same look and NPC as Eps. 1–5.
 **Logline:** The NPC is a driving examiner. Today's candidate is the player. He marks the test exactly as he would any other.
@@ -16,7 +16,7 @@
 | 7.6–10.0 | Same shot, faster | Two police cars now. The car mounts the pavement, cuts through a café terrace (chairs scatter) and comes back onto the road. He holds his coffee level throughout and turns a page. Ahead: the drawbridge, opening. | NPC (flat): **"At the bridge, carry on straight… oh, for fuck's sake."** | Two sirens, crashes, the bridge warning bell |
 | 10.0–12.0 | Outside, side-on to the drawbridge | The hook shot, now in context: the car takes the raised bridge as a ramp, rolls upside down over the gap and lands on its wheels on the far side with a bounce. The police cars stop at the edge. | — | Engine scream, silence in the air, landing crunch, hubcap rolling |
 | 12.0–14.3 | Back at the test centre, through the windscreen | The car is parked perfectly in its bay, smoking, one door missing. He looks down the clipboard, which is full of crosses, and ticks the last box. He hands the player a certificate. | NPC: **"Parking was fine. You've passed."** · stamp **PASSED** slams over the clipboard | Engine ticking, pen tick, rubber stamp, a distant siren |
-| 14.3–15.2 | **Title card** over the smoking car | Title slams in, five stars pop, episode sticker. | **"LIFE AS A GTA 6 NPC"** · **"EP. 6: THE DRIVING TEST"** | Whoosh, sting |
+| 14.3–15.2 | **Title card** over the smoking car | Title slams in, five stars pop, episode sticker. | **"LIFE AS A GTA 6 NPC"** · **"EP. ?: THE DRIVING TEST"** | Whoosh, sting |
 
 **Beat:** hook (upside down over the drawbridge, he ticks a box) → rewind → "Mirrors first." → the mirror comes off: "That's a minor." → two police cars and a café terrace → the bridge: "Oh, for fuck's sake." → the jump → parked perfectly: "You've passed." → title.
 
