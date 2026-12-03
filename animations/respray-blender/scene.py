@@ -361,6 +361,8 @@ def update(frame):
         look = ease(prog(a, 1.5, 1.8))
         pose = dict(hipL=1.52, hipR=1.5, kneeL=.12, kneeR=.3, hipzL=-.12, hipzR=.14, shR=.25, elR=.2, shzR=.35)
         pose.update(blend(c['cup'], c['sip'], sip))
+        point = ease(prog(a, 2.2, 2.45))                    # "It's right fucking there": he points out of the door after it
+        pose.update(shR=lerp(.25, 1.25, point), elR=lerp(.2, .04, point), shzR=lerp(.35, 1.25, point))
         root = person_root(-1.5, SEAT_Y, -2.72, .3); head = (.45 * droop, -.2 * look, 0)
         gun_dir = Vector((.6, -.2, .7))
     P, M = apply_person(npc, root, pose, head, .6 if sip > .5 else mouth)
