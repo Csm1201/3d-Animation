@@ -76,13 +76,13 @@ stage.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const SKY = new THREE.Color(0x9fd0f5);
 scene.background = SKY;
-scene.fog = new THREE.Fog(0xbfe0f7, 70, 260);
+scene.fog = new THREE.Fog(0xc6dcea, 45, 230);
 const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 600);
 
-scene.add(new THREE.HemisphereLight(0xd8ecff, 0x5d7040, 1.25));
-const sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
+scene.add(new THREE.HemisphereLight(0xd8ecff, 0x5d7040, 0.55));
+const sun = new THREE.DirectionalLight(0xffeccc, 2.9);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 3;
 Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 120 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target);
@@ -99,21 +99,61 @@ scene.add(sun, sun.target);
   const dome = new THREE.Mesh(geo, mat); dome.renderOrder = -1;
   scene.add(dome);
   scene.userData.dome = dome;
+  // image-based lighting from the same sky (+ a grassy ground) for reflections and soft fill
+  const envScene = new THREE.Scene();
+  envScene.add(new THREE.Mesh(geo, mat));
+  const gnd = new THREE.Mesh(new THREE.CircleGeometry(400, 32), new THREE.MeshBasicMaterial({ color: 0x4f6a35 }));
+  gnd.rotation.x = -PI / 2; gnd.position.y = -5; envScene.add(gnd);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(envScene, 0.02).texture;
+  scene.environmentIntensity = 0.7;
 }
 
 // ───────────────────────────── world ─────────────────────────────
 const LZ = 1.8; // lane centre (cars drive along +x in the +z lane)
 {
   const R = rng(7);
-  const ground = mesh(scene, new THREE.PlaneGeometry(1400, 700), std(0x76a94c, 1), [0, 0, 0], [-PI / 2, 0, 0]);
+  const noiseTex = (w, h, paint, rx, ry) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    paint(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8;
+    return t;
+  };
+  const grassTex = noiseTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#6f9f48'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1400; i++) {
+      const r = 6 + R() * 40, x = R() * w, y = R() * h;
+      const l = 30 + R() * 16, hue = 80 + R() * 25;
+      g.fillStyle = `hsla(${hue},${38 + R() * 20}%,${l}%,0.18)`;
+      g.beginPath(); g.arc(x, y, r, 0, 2 * PI); g.fill();
+    }
+    for (let i = 0; i < 9000; i++) { g.fillStyle = `hsla(${70 + R() * 40},45%,${22 + R() * 30}%,0.5)`; g.fillRect(R() * w, R() * h, 1.5, 3); }
+  }, 260, 130);
+  const ground = mesh(scene, new THREE.PlaneGeometry(1400, 700), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 }), [0, 0, 0], [-PI / 2, 0, 0]);
   ground.castShadow = false;
-  const road = mesh(scene, new THREE.PlaneGeometry(500, 8), std(0x3b3e44, 0.95), [50, 0.01, 0], [-PI / 2, 0, 0]);
+  const roadTex = noiseTex(256, 512, (g, w, h) => {
+    g.fillStyle = '#45474b'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26000; i++) { const l = 18 + R() * 30; g.fillStyle = `rgba(${l * 2.4},${l * 2.4},${l * 2.5},0.35)`; g.fillRect(R() * w, R() * h, 1.2, 1.2); }
+    // darker worn wheel tracks in each lane (v axis = across the road)
+    for (const zc of [-2.6, -1.0, 1.0, 2.6]) {
+      const y = (zc / 8 + 0.5) * h, grd = g.createLinearGradient(0, y - 22, 0, y + 22);
+      grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(0.5, 'rgba(20,20,24,0.28)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grd; g.fillRect(0, y - 22, w, 44);
+    }
+    for (let i = 0; i < 14; i++) { g.strokeStyle = 'rgba(25,25,28,0.5)'; g.lineWidth = 1.5; g.beginPath(); let x = R() * w, y = R() * h; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (R() - 0.5) * 40; y += (R() - 0.5) * 40; g.lineTo(x, y); } g.stroke(); }
+  }, 1, 1);
+  roadTex.repeat.set(125, 1); roadTex.rotation = 0;
+  // the texture is drawn with v across the road; rotate UVs so u runs along x
+  const roadGeo = new THREE.PlaneGeometry(500, 8);
+  const ruv = roadGeo.attributes.uv; for (let i = 0; i < ruv.count; i++) ruv.setXY(i, ruv.getX(i), ruv.getY(i));
+  const road = mesh(scene, roadGeo, new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.92 }), [50, 0.01, 0], [-PI / 2, 0, 0]);
   road.castShadow = false;
   for (const z of [-4.6, 4.6]) {
-    const sh = mesh(scene, new THREE.PlaneGeometry(500, 1.2), std(0x9c8f72, 1), [50, 0.008, z], [-PI / 2, 0, 0]);
+    const sh = mesh(scene, new THREE.PlaneGeometry(500, 1.2), std(0x8f8468, 1), [50, 0.008, z], [-PI / 2, 0, 0]);
     sh.castShadow = false;
   }
-  const white = std(0xf2f2ee, 0.8), yellow = std(0xf2c230, 0.8);
+  const white = std(0xe4e4dc, 0.8), yellow = std(0xe0b12c, 0.8);
   for (const z of [-3.75, 3.75]) {
     const l = mesh(scene, new THREE.PlaneGeometry(500, 0.14), white, [50, 0.02, z], [-PI / 2, 0, 0]);
     l.castShadow = false;
@@ -127,45 +167,111 @@ const LZ = 1.8; // lane centre (cars drive along +x in the +z lane)
   }
   dashes.receiveShadow = true; scene.add(dashes);
 
-  // trees (instanced)
-  const trunkGeo = new THREE.CylinderGeometry(0.18, 0.26, 2.2, 7);
-  const leafGeo = new THREE.IcosahedronGeometry(1.6, 0);
-  const pineGeo = new THREE.ConeGeometry(1.4, 4.2, 7);
-  const trunks = [], leaves = [], pines = [];
-  for (let i = 0; i < 260; i++) {
+  // ── vegetation: lumpy multi-lobe trees, layered pines, bushes, grass tufts; per-instance colour variation
+  const lumpy = (geo, amt, seed) => {
+    // displace vertices along their direction by a position hash (shared vertices move together)
+    const p = geo.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const h = Math.sin(v.x * 12.9898 + v.y * 78.233 + v.z * 37.719 + seed) * 43758.5453;
+      const n = (h - Math.floor(h)) * 2 - 1;
+      v.multiplyScalar(1 + n * amt);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  };
+  const merge = (parts) => {
+    // parts: [geometry, matrix] (indexed geometries)
+    let nPos = 0, nIdx = 0;
+    for (const [g] of parts) { nPos += g.attributes.position.count; nIdx += g.index.count; }
+    const pos = new Float32Array(nPos * 3), nor = new Float32Array(nPos * 3), idx = new Uint32Array(nIdx);
+    let po = 0, io = 0;
+    for (const [g, m] of parts) {
+      g.applyMatrix4(m);
+      pos.set(g.attributes.position.array, po * 3); nor.set(g.attributes.normal.array, po * 3);
+      for (let i = 0; i < g.index.count; i++) idx[io + i] = g.index.array[i] + po;
+      po += g.attributes.position.count; io += g.index.count;
+    }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    out.setIndex(new THREE.BufferAttribute(idx, 1));
+    return out;
+  };
+  const M = (x, y, z, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(s, s * 0.9, s));
+  const crownGeo = merge([
+    [lumpy(new THREE.SphereGeometry(1.25, 14, 10), 0.13, 1), M(0, 0, 0)],
+    [lumpy(new THREE.SphereGeometry(0.95, 12, 9), 0.15, 2), M(0.85, -0.35, 0.3)],
+    [lumpy(new THREE.SphereGeometry(0.9, 12, 9), 0.15, 3), M(-0.75, -0.3, -0.4)],
+    [lumpy(new THREE.SphereGeometry(0.85, 12, 9), 0.15, 4), M(0.1, 0.75, -0.2)],
+    [lumpy(new THREE.SphereGeometry(0.8, 12, 9), 0.15, 5), M(-0.2, -0.45, 0.85)],
+  ]);
+  const pineGeo = merge([
+    [lumpy(new THREE.ConeGeometry(1.45, 2.2, 10, 2), 0.06, 6), M(0, -1.1, 0)],
+    [lumpy(new THREE.ConeGeometry(1.15, 1.9, 10, 2), 0.06, 7), M(0, 0.0, 0)],
+    [lumpy(new THREE.ConeGeometry(0.8, 1.6, 9, 2), 0.06, 8), M(0, 1.0, 0)],
+    [lumpy(new THREE.ConeGeometry(0.45, 1.1, 8, 1), 0.05, 9), M(0, 1.8, 0)],
+  ]);
+  const trunkGeo = new THREE.CylinderGeometry(0.13, 0.24, 2.4, 8);
+  const trunks = [], crowns = [], pines = [];
+  for (let i = 0; i < 300; i++) {
     const side = R() < 0.62 ? 1 : -1;
     const z = side > 0 ? 8 + R() * 70 : -(17 + R() * 60);
     const x = -160 + R() * 380;
-    const s = 0.75 + R() * 0.8;
-    const kind = R() < 0.45 ? 'pine' : 'round';
-    trunks.push({ x, z, s });
-    (kind === 'pine' ? pines : leaves).push({ x, z, s, r: R() * PI });
+    const s = 0.7 + R() * 0.9;
+    const tilt = (R() - 0.5) * 0.08;
+    const kind = R() < 0.4 ? 'pine' : 'round';
+    trunks.push({ x, z, s: s * (kind === 'pine' ? 0.8 : 1), r: R() * PI, tilt, sy: 1 });
+    (kind === 'pine' ? pines : crowns).push({ x, z, s, r: R() * PI, tilt, sy: 0.85 + R() * 0.35 });
   }
-  const mk = (geo, mat, arr, yOf, sc = 1) => {
+  const tint = (base, R, spread) => { const c = new THREE.Color(base); const hsl = {}; c.getHSL(hsl); return c.setHSL(hsl.h + (R() - 0.5) * spread * 0.15, hsl.s * (0.8 + R() * 0.3), hsl.l * (0.75 + R() * 0.45)); };
+  const mk = (geo, mat, arr, yOf, sc = 1, colorOf = null) => {
     const im = new THREE.InstancedMesh(geo, mat, arr.length);
     arr.forEach((o, i) => {
       m4.compose(new THREE.Vector3(o.x, yOf(o), o.z),
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, o.r || 0, 0)),
-        new THREE.Vector3(o.s * sc, o.s * sc, o.s * sc));
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(o.tilt || 0, o.r || 0, (o.tilt || 0) * 0.7)),
+        new THREE.Vector3(o.s * sc, o.s * sc * (o.sy || 1), o.s * sc));
       im.setMatrixAt(i, m4);
+      if (colorOf) im.setColorAt(i, colorOf(o));
     });
     im.castShadow = true; im.receiveShadow = true; scene.add(im);
+    return im;
   };
-  mk(trunkGeo, std(0x6b4a2f, 0.9), trunks, (o) => 1.1 * o.s);
-  const leafMat = std(0x3f8a3a, 0.85); leafMat.flatShading = true;
-  const pineMat = std(0x2d6b3a, 0.85); pineMat.flatShading = true;
-  mk(leafGeo, leafMat, leaves, (o) => 3.0 * o.s);
-  mk(pineGeo, pineMat, pines, (o) => 3.6 * o.s);
+  mk(trunkGeo, std(0xffffff, 0.95), trunks, (o) => 1.2 * o.s, 1, () => tint(0x5e4632, R, 0.5));
+  mk(crownGeo, std(0xffffff, 0.9), crowns, (o) => 3.3 * o.s, 1, () => tint(R() < 0.25 ? 0x6a8f3a : 0x3f7a35, R, 1));
+  mk(pineGeo, std(0xffffff, 0.9), pines, (o) => 3.4 * o.s, 1, () => tint(0x2c5a34, R, 0.6));
 
   // bushes
-  const bushGeo = new THREE.IcosahedronGeometry(0.7, 1);
+  const bushGeo = merge([
+    [lumpy(new THREE.SphereGeometry(0.6, 10, 8), 0.15, 11), M(0, 0, 0)],
+    [lumpy(new THREE.SphereGeometry(0.45, 10, 8), 0.15, 12), M(0.5, -0.1, 0.1)],
+    [lumpy(new THREE.SphereGeometry(0.4, 10, 8), 0.15, 13), M(-0.45, -0.12, -0.1)],
+  ]);
   const bushes = [];
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < 220; i++) {
     const side = R() < 0.6 ? 1 : -1;
-    bushes.push({ x: -160 + R() * 380, z: side * (6 + R() * 10) + (side < 0 ? -8 : 0), s: 0.6 + R() * 0.8, r: R() * 3 });
+    bushes.push({ x: -160 + R() * 380, z: side * (6 + R() * 12) + (side < 0 ? -8 : 0), s: 0.6 + R() * 0.8, r: R() * 3, sy: 0.7 + R() * 0.3 });
   }
-  const bushMat = std(0x4f9640, 0.9); bushMat.flatShading = true;
-  mk(bushGeo, bushMat, bushes, (o) => 0.35 * o.s);
+  mk(bushGeo, std(0xffffff, 0.9), bushes, (o) => 0.3 * o.s, 1, () => tint(0x4a8a3c, R, 1));
+
+  // grass tufts (three crossed blades) along the verges near the action
+  const blade = () => { const g = new THREE.ConeGeometry(0.022, 0.2, 3, 1); g.translate(0, 0.1, 0); return g; };
+  const tuftParts = [];
+  for (let k = 0; k < 7; k++) {
+    const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler((R() - 0.5) * 0.6, R() * PI, (R() - 0.5) * 0.6));
+    m.setPosition((R() - 0.5) * 0.12, 0, (R() - 0.5) * 0.12);
+    tuftParts.push([blade(), m]);
+  }
+  const tuftGeo = merge(tuftParts);
+  const tufts = [];
+  for (let i = 0; i < 9000; i++) {
+    const side = R() < 0.5 ? 1 : -1;
+    const z = side * (4.2 + Math.pow(R(), 1.6) * 14);
+    tufts.push({ x: -40 + R() * 160, z, s: 0.5 + R() * 0.7, r: R() * PI });
+  }
+  const tuftMesh = mk(tuftGeo, std(0xffffff, 0.95), tufts, () => 0, 1, (o) => tint(Math.abs(o.z) < 5.3 ? 0x7f8f52 : 0x5f8f42, R, 0.6));
+  tuftMesh.castShadow = false;
 
   // telephone poles + wires
   const poleMat = std(0x7a5a3c, 0.9);
@@ -232,11 +338,11 @@ function makeCar(o) {
   const car = new THREE.Group();
   const body = new THREE.Group(); car.add(body);
   const L = o.len, W = 1.9, half = L / 2;
-  const paint = std(o.color, 0.35, 0.3);
+  const paint = new THREE.MeshPhysicalMaterial({ color: o.color, roughness: 0.38, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06 });
   const interior = std(0x2a2a2e, 0.9);
   const dark = std(0x1d1e22, 0.6);
   const chrome = std(0xd6dbe0, 0.25, 0.9);
-  const glass = new THREE.MeshStandardMaterial({ color: o.glass, roughness: 0.05, metalness: 0.3, transparent: true, opacity: o.glassOpacity, depthWrite: false });
+  const glass = new THREE.MeshPhysicalMaterial({ color: o.glass, roughness: 0.03, metalness: 0.1, clearcoat: 1, transparent: true, opacity: o.glassOpacity, depthWrite: false });
   const yb = 0.34, yt = 0.98, hB = yt - yb, yc = (yb + yt) / 2;
   const dF = 0.55, dR = -0.65;
   // lower body: front, rear, middle (door hole on -z side)
@@ -726,7 +832,6 @@ function addBubble(t0, t1, text, cls, anchor, dx = 0, dy = 0) {
 const v3 = new THREE.Vector3();
 const headTop = (r, up) => () => r.head.getWorldPosition(v3).add(new THREE.Vector3(0, up, 0));
 const carFront = (car, up = 1.4) => () => car.localToWorld(v3.set(1.6, up, 0));
-for (const [s, d, txt, sz] of HONKS) if (txt) addBubble(s - 0.03, s + d + (sz === 'm' ? 0.65 : 0.3), txt, 'honk ' + sz, carFront(playerCar, sz === 's' ? 0.85 : 1.4), sz === 's' ? -120 : 0, 0);
 addBubble(14.6, 16.8, 'HEY!! WHO TAUGHT YOU TO DRIVE?!', 'bubble shout', headTop(guy, 0.55));
 addBubble(17.05, 18.5, 'GET OUT OF THE CAR!', 'bubble shout', headTop(guy, 0.55));
 addBubble(23.1, 24.75, '. . .', 'bubble small', headTop(guy, 0.5));
