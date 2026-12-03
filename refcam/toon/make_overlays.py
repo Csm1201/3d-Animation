@@ -1,6 +1,6 @@
 """On-screen text for the toon ref-cam videos: transparent 1080x1920 PNGs (PIL), in this project's own plain style.
 
-Usage: python3 make_overlays.py <episode>   (corner | penalty)
+Usage: python3 make_overlays.py <episode>   (corner | freekick | penalty)
 Writes overlays_<episode>/*.png plus timeline.txt (file start end) that the finish_*.sh scripts read.
 Style: a single "correct calls" tag in the top corner, sentence-case subtitles on a soft dark box,
 plain choice cards at the end. No scoreboard, no score.
@@ -100,7 +100,21 @@ EPISODES["penalty"] = [
                       ("C", "Play on", "No foul. No card.", (90, 100, 120))], "Your decision"), 17.8, 99),
     ("end", subtitle("Comment A, B or C", y=1370, size=60), 19.6, 99),
 ]
-HOOKS = {"corner": ("GOAL OR HANDBALL?", "You're the ref.")}
+HOOKS = {"corner": ("GOAL OR HANDBALL?", "You're the ref."), "freekick": ("GOAL OR OFFSIDE?", "You're the ref.")}
+YELLOW = (205, 160, 0)
+EPISODES["freekick"] = [
+    ("calls", correct_calls(), 0.0, 99),
+    ("s1", subtitle("Last minute. Free kick."), 0.2, 1.9),
+    ("replay", corner_tag("REPLAY"), 5.2, 8.2),
+    ("s2", subtitle("Did he block the keeper's view?"), 5.8, 8.2),
+    ("s3", subtitle("I couldn't see it, ref! He's right in front of me!", "#1", YELLOW), 8.3, 10.0),
+    ("s4", subtitle("I never touched it! I got out the way!", "#9", PURPLE), 10.2, 11.8),
+    ("s5", subtitle("Your assistant isn't sure either..."), 12.2, 13.9),
+    ("s6", subtitle("Goal... or offside?"), 14.1, 15.3),
+    ("opts", choices([("A", "Goal stands", "He ducked. Never touched it. Goal counts.", (40, 160, 80)),
+                      ("B", "Offside", "He blocked the keeper's view. No goal.", (200, 70, 60))], "Your decision"), 15.5, 99),
+    ("end", subtitle("Comment A or B", y=1180, size=60), 17.1, 99),
+]
 ITEMS = EPISODES[EP]
 if EP in HOOKS: hook(*HOOKS[EP]).save(os.path.join(OUT, "hook.png"))
 with open(os.path.join(OUT, "timeline.txt"), "w") as fh:

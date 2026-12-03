@@ -1,9 +1,9 @@
 """Match sound for episode 1 (corner), built from scratch so there are no licensing questions.
 
-Writes sfx/main_audio.wav (21.6s, matches the main cut) and sfx/hook_audio.wav (1.6s hook teaser), 48 kHz stereo.
+corner: sfx/main_audio.wav + sfx/hook_audio.wav; freekick: sfx/fk_main.wav + sfx/fk_hook.wav (48 kHz stereo).
 Crowd = hundreds of synthetic voices (glottal pulse + vowel formants + syllable envelopes) in a big reverberant bowl,
 plus claps, an original chant, gasps, a goal roar, boos and fan whistles. Close sounds: kicks, header, post, punch, net.
-Usage: python3 make_audio.py
+Usage: python3 make_audio.py [corner|freekick]
 """
 import os
 import numpy as np
@@ -11,6 +11,8 @@ from scipy.signal import butter, sosfilt, sosfiltfilt, fftconvolve, sawtooth
 
 SR = 48000
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "sfx"); os.makedirs(OUT, exist_ok=True)
+import sys
+EP = sys.argv[1] if len(sys.argv) > 1 else "corner"
 rng = np.random.default_rng(7)
 
 def bp(x, lo, hi, order=2): return sosfilt(butter(order, [lo, hi], "bandpass", fs=SR, output="sos"), x)
@@ -135,55 +137,112 @@ def write_wav(path, st):
     with wave.open(path, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(d.tobytes())
 
-# ---------------------------------------------------------------- main cut (21.6s): live 0-7.6, replay 7.6-10.6, live2 10.6-16.6, freeze 16.6-21.6
-D = 21.6; N = int(D * SR)
-print("crowd layers...", flush=True)
-chatter = voices(110, D, "ah", syll=(3, 6)) + voices(90, D, "eh", syll=(3, 6), f0=(160, 300)) + voices(70, D, "oh", syll=(2, 5))
-build = voices(110, D, "oh", sustain=0.8, glide=(0.8, 2.6, 1.35))            # rising "ooooo" as the corner comes in
-gasp = voices(150, D, "oo", sustain=0.9, glide=(2.9, 3.9, 0.72), onset=(2.84, 0.05), f0=(140, 300))   # off the post
-roar = voices(220, D, "ah", sustain=0.95, f0=(170, 380), onset=(5.98, 0.06)) + voices(120, D, "ay", sustain=0.9, f0=(200, 420), onset=(6.0, 0.08))
-boo = voices(130, D, "oo", sustain=0.85, f0=(90, 170), onset=(10.9, 0.3))
-ch_v, ch_c = chant(D, 10.9)
-pre_v, pre_c = chant(D, -1.2, people=60)
-whis = fan_whistles(D, 11.0, 16.5)
-crowd = (chatter * curve([(0, 0.9), (1.0, 1.0), (2.8, 1.0), (3.4, 0.6), (5.9, 0.7), (7.6, 0.4), (16.6, 0.5)], N)
-         + pre_v * 0.9 * curve([(0, 1), (0.9, 1), (1.3, 0)], N) + pre_c * 0.8 * curve([(0, 1), (1.0, 1), (1.2, 0)], N)
-         + build * curve([(0.7, 0), (1.2, 0.5), (2.7, 1.0), (2.85, 0.2), (3.2, 0)], N)
-         + gasp * 1.3 * curve([(2.8, 0), (2.9, 1.2), (3.6, 0.8), (4.3, 0.3), (4.6, 0.5), (5.5, 0.9), (5.95, 0.6)], N)
-         + roar * 2.6 * curve([(5.95, 0), (6.15, 1.6), (7.4, 1.3), (9, 0.8), (11, 0.35), (16.6, 0.3)], N)
-         + boo * 0.7 * curve([(10.8, 0), (11.8, 1.0), (15.5, 0.8), (16.6, 0.6)], N)
-         + ch_v * 0.6 * curve([(10.8, 0), (11.4, 1.0), (16.6, 0.8)], N) + ch_c * 0.7 * curve([(10.8, 0), (11.4, 1.0), (16.6, 0.7)], N)
-         + whis * 0.5)
-dist = lp(crowd, 7000) + 0.12 * lp(rng.standard_normal(N), 400) * curve([(0, 1), (6, 1.2), (16.6, 0.6)], N)   # low stadium rumble
-print("reverb...", flush=True)
-crowd_st = reverb(dist, 1.9, 0.6, 1)
-# replay (7.6-10.6) and freeze (16.6+): crowd pulled back and muffled, like slow motion / thinking time
-duck = curve([(7.5, 1), (7.7, 0.35), (10.5, 0.35), (10.7, 1), (16.5, 1), (16.9, 0.28)], N)
-muffled = np.stack([lp(crowd_st[:, c], 650) for c in range(2)], 1)
-mfx = curve([(7.55, 0), (7.7, 1), (10.5, 1), (10.65, 0), (16.5, 0), (16.9, 1)], N)[:, None]
-crowd_st = (crowd_st * (1 - mfx) + muffled * mfx * 1.6) * duck[:, None]
+def whistle(dur=0.45):
+    """Referee's pea whistle: ~3 kHz tone with the pea's fast warble."""
+    m = int(dur * SR); tt = np.arange(m) / SR
+    f = 3050 * (1 + 0.035 * np.sin(2 * np.pi * 34 * tt))
+    w = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.65 + 0.35 * np.sin(2 * np.pi * 34 * tt))
+    w += 0.3 * np.sin(2 * np.pi * 2 * np.cumsum(f) / SR) + 0.08 * bp(rng.standard_normal(m), 2500, 6000)
+    return w * np.clip(tt / 0.015, 0, 1) * np.clip((dur - tt) / 0.05, 0, 1)
 
-fx = np.zeros(N)
-at(fx, thump(), 1.0, 1.0)                                    # corner kick
-at(fx, thump(110, 60, 0.05, 0.9, (500, 1600), 0.1), 2.1, 0.7)  # header
-at(fx, clang(), 2.8, 0.75)                                   # post
-at(fx, thump(150, 70, 0.04, 1.2, (900, 3000), 0.4), 3.3, 0.8)   # keeper's punch
-at(fx, thump(90, 45, 0.06, 0.2, (300, 900), 0.0), 3.9, 0.35)  # bounce
-at(fx, thump(100, 50, 0.05, 0.5, (400, 1200), 0.1), 4.25, 0.65)  # shin
-at(fx, thump(120, 60, 0.04, 0.6, (500, 1500), 0.05), 4.7, 0.55)  # arm
-at(fx, thump(90, 45, 0.06, 0.2, (300, 900), 0.0), 5.15, 0.3)  # bounce
-at(fx, thump(150, 50, 0.08, 1.0, (600, 2600), 0.5), 5.6, 1.2)  # volley
-at(fx, net(), 5.95, 0.9)                                      # net
-at(fx, whoosh(0.5, True), 7.35, 0.8); at(fx, slowmo_thud(), 9.8, 0.9); at(fx, whoosh(0.5, False), 10.45, 0.7)
-fx_st = reverb(fx, 0.9, 0.18, 2)
-tense = np.zeros(N); at(tense, heartbeat(5.0), 16.6, 0.5); at(tense, ding(), 16.8, 0.8)
-main = master(crowd_st * 1.0 + fx_st * 1.1 + tense[:, None])
-write_wav(os.path.join(OUT, "main_audio.wav"), main)
+def build_corner():
+    # ---------------------------------------------------------------- main cut (21.6s): live 0-7.6, replay 7.6-10.6, live2 10.6-16.6, freeze 16.6-21.6
+    D = 21.6; N = int(D * SR)
+    print("crowd layers...", flush=True)
+    chatter = voices(110, D, "ah", syll=(3, 6)) + voices(90, D, "eh", syll=(3, 6), f0=(160, 300)) + voices(70, D, "oh", syll=(2, 5))
+    build = voices(110, D, "oh", sustain=0.8, glide=(0.8, 2.6, 1.35))            # rising "ooooo" as the corner comes in
+    gasp = voices(150, D, "oo", sustain=0.9, glide=(2.9, 3.9, 0.72), onset=(2.84, 0.05), f0=(140, 300))   # off the post
+    roar = voices(220, D, "ah", sustain=0.95, f0=(170, 380), onset=(5.98, 0.06)) + voices(120, D, "ay", sustain=0.9, f0=(200, 420), onset=(6.0, 0.08))
+    boo = voices(130, D, "oo", sustain=0.85, f0=(90, 170), onset=(10.9, 0.3))
+    ch_v, ch_c = chant(D, 10.9)
+    pre_v, pre_c = chant(D, -1.2, people=60)
+    whis = fan_whistles(D, 11.0, 16.5)
+    crowd = (chatter * curve([(0, 0.9), (1.0, 1.0), (2.8, 1.0), (3.4, 0.6), (5.9, 0.7), (7.6, 0.4), (16.6, 0.5)], N)
+             + pre_v * 0.9 * curve([(0, 1), (0.9, 1), (1.3, 0)], N) + pre_c * 0.8 * curve([(0, 1), (1.0, 1), (1.2, 0)], N)
+             + build * curve([(0.7, 0), (1.2, 0.5), (2.7, 1.0), (2.85, 0.2), (3.2, 0)], N)
+             + gasp * 1.3 * curve([(2.8, 0), (2.9, 1.2), (3.6, 0.8), (4.3, 0.3), (4.6, 0.5), (5.5, 0.9), (5.95, 0.6)], N)
+             + roar * 2.6 * curve([(5.95, 0), (6.15, 1.6), (7.4, 1.3), (9, 0.8), (11, 0.35), (16.6, 0.3)], N)
+             + boo * 0.7 * curve([(10.8, 0), (11.8, 1.0), (15.5, 0.8), (16.6, 0.6)], N)
+             + ch_v * 0.6 * curve([(10.8, 0), (11.4, 1.0), (16.6, 0.8)], N) + ch_c * 0.7 * curve([(10.8, 0), (11.4, 1.0), (16.6, 0.7)], N)
+             + whis * 0.5)
+    dist = lp(crowd, 7000) + 0.12 * lp(rng.standard_normal(N), 400) * curve([(0, 1), (6, 1.2), (16.6, 0.6)], N)   # low stadium rumble
+    print("reverb...", flush=True)
+    crowd_st = reverb(dist, 1.9, 0.6, 1)
+    # replay (7.6-10.6) and freeze (16.6+): crowd pulled back and muffled, like slow motion / thinking time
+    duck = curve([(7.5, 1), (7.7, 0.35), (10.5, 0.35), (10.7, 1), (16.5, 1), (16.9, 0.28)], N)
+    muffled = np.stack([lp(crowd_st[:, c], 650) for c in range(2)], 1)
+    mfx = curve([(7.55, 0), (7.7, 1), (10.5, 1), (10.65, 0), (16.5, 0), (16.9, 1)], N)[:, None]
+    crowd_st = (crowd_st * (1 - mfx) + muffled * mfx * 1.6) * duck[:, None]
 
-# ---------------------------------------------------------------- hook (1.6s, slow-motion arm moment, contact ~0.8s)
-H = 1.6; HN = int(H * SR)
-hc = reverb(lp(voices(160, H, "ah", sustain=0.6) + voices(80, H, "oh", sustain=0.6), 600), 1.9, 0.6, 3) * 0.7
-hf = np.zeros(HN); at(hf, slowmo_thud(), 0.8, 1.0)
-hook = master(hc + reverb(hf, 0.9, 0.2, 4) * 1.2, 0.85)
-write_wav(os.path.join(OUT, "hook_audio.wav"), hook)
+    fx = np.zeros(N)
+    at(fx, thump(), 1.0, 1.0)                                    # corner kick
+    at(fx, thump(110, 60, 0.05, 0.9, (500, 1600), 0.1), 2.1, 0.7)  # header
+    at(fx, clang(), 2.8, 0.75)                                   # post
+    at(fx, thump(150, 70, 0.04, 1.2, (900, 3000), 0.4), 3.3, 0.8)   # keeper's punch
+    at(fx, thump(90, 45, 0.06, 0.2, (300, 900), 0.0), 3.9, 0.35)  # bounce
+    at(fx, thump(100, 50, 0.05, 0.5, (400, 1200), 0.1), 4.25, 0.65)  # shin
+    at(fx, thump(120, 60, 0.04, 0.6, (500, 1500), 0.05), 4.7, 0.55)  # arm
+    at(fx, thump(90, 45, 0.06, 0.2, (300, 900), 0.0), 5.15, 0.3)  # bounce
+    at(fx, thump(150, 50, 0.08, 1.0, (600, 2600), 0.5), 5.6, 1.2)  # volley
+    at(fx, net(), 5.95, 0.9)                                      # net
+    at(fx, whoosh(0.5, True), 7.35, 0.8); at(fx, slowmo_thud(), 9.8, 0.9); at(fx, whoosh(0.5, False), 10.45, 0.7)
+    fx_st = reverb(fx, 0.9, 0.18, 2)
+    tense = np.zeros(N); at(tense, heartbeat(5.0), 16.6, 0.5); at(tense, ding(), 16.8, 0.8)
+    main = master(crowd_st * 1.0 + fx_st * 1.1 + tense[:, None])
+    write_wav(os.path.join(OUT, "main_audio.wav"), main)
+
+    # ---------------------------------------------------------------- hook (1.6s, slow-motion arm moment, contact ~0.8s)
+    H = 1.6; HN = int(H * SR)
+    hc = reverb(lp(voices(160, H, "ah", sustain=0.6) + voices(80, H, "oh", sustain=0.6), 600), 1.9, 0.6, 3) * 0.7
+    hf = np.zeros(HN); at(hf, slowmo_thud(), 0.8, 1.0)
+    hook = master(hc + reverb(hf, 0.9, 0.2, 4) * 1.2, 0.85)
+    write_wav(os.path.join(OUT, "hook_audio.wav"), hook)
+
+def build_freekick():
+    # main cut (21.6s): live 0-5.2 (kick 2.0, ball past #9 2.9, goal 3.2), replay 5.2-8.2 (story 2.55-3.3 at 0.25x:
+    # duck 6.6, net 7.8), live2 8.2-14.0 (protests), freeze 14.0-21.6 (decision cards at 15.5)
+    D = 21.6; N = int(D * SR)
+    print("crowd layers...", flush=True)
+    chatter = voices(110, D, "ah", syll=(3, 6)) + voices(90, D, "eh", syll=(3, 6), f0=(160, 300)) + voices(70, D, "oh", syll=(2, 5))
+    hush = voices(120, D, "oh", sustain=0.85, glide=(1.5, 3.1, 1.3))                       # "ooooh" as it's struck and rises
+    roar = voices(220, D, "ah", sustain=0.95, f0=(170, 380), onset=(3.18, 0.06)) + voices(120, D, "ay", sustain=0.9, f0=(200, 420), onset=(3.2, 0.08))
+    groan = voices(90, D, "oo", sustain=0.9, glide=(3.25, 4.2, 0.7), onset=(3.22, 0.06), f0=(110, 220))   # the teal end
+    boo = voices(140, D, "oo", sustain=0.85, f0=(90, 170), onset=(4.0, 0.3))
+    ch_v, ch_c = chant(D, 8.6)
+    pre_v, pre_c = chant(D, -2.0, people=60)
+    whis = fan_whistles(D, 4.0, 13.8, 18)
+    crowd = (chatter * curve([(0, 0.9), (1.4, 0.75), (2.0, 0.6), (3.2, 0.7), (5.2, 0.4), (14, 0.5)], N)
+             + pre_v * 0.9 * curve([(0, 1), (0.9, 1), (1.4, 0)], N) + pre_c * 0.8 * curve([(0, 1), (1.0, 1), (1.3, 0)], N)
+             + hush * curve([(1.4, 0), (2.0, 0.6), (3.0, 1.1), (3.2, 0.3), (3.4, 0)], N)
+             + roar * 2.6 * curve([(3.15, 0), (3.35, 1.6), (4.6, 1.3), (6, 0.9), (8.2, 0.5), (14, 0.35)], N)
+             + groan * 0.9 * curve([(3.2, 0), (3.35, 1.0), (4.2, 0.4), (4.6, 0)], N)
+             + boo * 0.75 * curve([(3.9, 0), (4.8, 1.0), (13, 0.8), (14, 0.6)], N)
+             + ch_v * 0.6 * curve([(8.4, 0), (9.0, 1.0), (14, 0.8)], N) + ch_c * 0.7 * curve([(8.4, 0), (9.0, 1.0), (14, 0.7)], N)
+             + whis * 0.5)
+    dist = lp(crowd, 7000) + 0.12 * lp(rng.standard_normal(N), 400) * curve([(0, 1), (3.2, 1.2), (14, 0.6)], N)
+    print("reverb...", flush=True)
+    crowd_st = reverb(dist, 1.9, 0.6, 1)
+    duck = curve([(5.1, 1), (5.3, 0.35), (8.1, 0.35), (8.3, 1), (13.9, 1), (14.3, 0.28)], N)
+    muffled = np.stack([lp(crowd_st[:, c], 650) for c in range(2)], 1)
+    mfx = curve([(5.15, 0), (5.3, 1), (8.1, 1), (8.25, 0), (13.9, 0), (14.3, 1)], N)[:, None]
+    crowd_st = (crowd_st * (1 - mfx) + muffled * mfx * 1.6) * duck[:, None]
+    fx = np.zeros(N)
+    at(fx, whistle(0.4), 1.25, 0.55)                                   # ref's whistle to take it
+    at(fx, thump(110, 50, 0.04, 0.3, (300, 900), 0.0), 1.72, 0.25)     # #7's dummy run, a scuff of grass
+    at(fx, thump(150, 50, 0.08, 1.0, (600, 2600), 0.5), 2.0, 1.2)      # the strike
+    at(fx, net(), 3.2, 1.0)                                            # top corner
+    at(fx, whoosh(0.5, True), 4.95, 0.8)
+    at(fx, whoosh(1.4, True), 5.95, 0.55)                              # slow-motion ball over #9's head
+    at(fx, slowmo_thud() * 0.6, 7.8, 0.8)                              # slow-motion net
+    at(fx, whoosh(0.5, False), 8.05, 0.7)
+    fx_st = reverb(fx, 0.9, 0.18, 2)
+    tense = np.zeros(N); at(tense, heartbeat(7.6), 14.0, 0.5); at(tense, ding(), 15.5, 0.8)
+    write_wav(os.path.join(OUT, "fk_main.wav"), master(crowd_st * 1.0 + fx_st * 1.1 + tense[:, None]))
+    # hook (1.6s): replay frames from main 6.3s: the duck (0.3s in) and the ball hitting the net (1.5s in)
+    H = 1.6; HN = int(H * SR)
+    hc = reverb(lp(voices(160, H, "ah", sustain=0.6) + voices(80, H, "oh", sustain=0.6), 600), 1.9, 0.6, 3) * 0.7
+    hf = np.zeros(HN); at(hf, whoosh(1.0, True), 0.0, 0.6); at(hf, slowmo_thud() * 0.7, 1.5, 1.0)
+    write_wav(os.path.join(OUT, "fk_hook.wav"), master(hc + reverb(hf, 0.9, 0.2, 4) * 1.2, 0.85))
+
+{"corner": build_corner, "freekick": build_freekick}[EP]()
 print("wrote", OUT)
