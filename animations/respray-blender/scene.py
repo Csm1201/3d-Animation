@@ -26,7 +26,7 @@ FPS, DUR = 30, 16.7
 base.FPS = FPS
 # timeline (seconds). The hook is the shooting, slowed down; then a rewind; then the story in order.
 T = dict(hookEnd=2.0, rewindEnd=2.5, arrive=2.5, spray=4.8, cops=6.8, npc=8.6, fire=10.6, after=12.2, title=15.8)
-HOOK_S = (10.93, 11.5)            # the stretch of story time the hook shows in slow motion
+HOOK_S = (11.1, 11.6)             # the stretch of story time the hook shows in slow motion
 LINES = dict(again=2.55, gun=7.4, spraygun=8.6, radio=12.5, there=13.6)
 TALK_NPC = [(3.45, 4.7), (8.73, 10.53), (13.83, 15.75)]
 TALK_COP = [(7.56, 8.55)]
