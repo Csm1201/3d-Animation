@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Road Rage — a 3D short</title>
+<style>
+  :root { --u: 10px; }
+  html, body { margin: 0; height: 100%; background: #0b0d10; overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; }
+  #stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    overflow: hidden; background: #000; }
+  #stage canvas { display: block; width: 100%; height: 100%; }
+  #overlay { position: absolute; inset: 0; pointer-events: none; }
+  #vignette { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.38) 100%); }
+
+  .bubble { position: absolute; left: 0; top: 0; white-space: nowrap;
+    transform-origin: 50% 100%;
+    font-family: "Comic Neue", "Comic Sans MS", "Chalkboard SE", "Marker Felt", cursive;
+    font-weight: 800; font-size: calc(var(--u) * 2.2); line-height: 1.1;
+    color: #111; background: #fff; border: calc(var(--u) * .28) solid #111;
+    border-radius: calc(var(--u) * 2); padding: calc(var(--u) * .8) calc(var(--u) * 1.4);
+    box-shadow: calc(var(--u) * .35) calc(var(--u) * .35) 0 rgba(0,0,0,.35); }
+  .bubble::after { content: ""; position: absolute; left: 22%; bottom: calc(var(--u) * -1.6);
+    border-left: calc(var(--u) * .9) solid transparent; border-right: calc(var(--u) * .9) solid transparent;
+    border-top: calc(var(--u) * 1.6) solid #111; }
+  .bubble.small { font-size: calc(var(--u) * 1.6); }
+  .bubble.lady { background: #ffe1f0; font-size: calc(var(--u) * 2.4); }
+  .bubble.shout { font-size: calc(var(--u) * 2.6); background: #fff6d6; }
+  .honk { position: absolute; left: 0; top: 0; transform-origin: 50% 50%;
+    font-family: Impact, "Arial Black", "Haettenschweiler", sans-serif; letter-spacing: .04em;
+    font-size: calc(var(--u) * 3.2); color: #e3001b; padding: calc(var(--u) * 2.6) calc(var(--u) * 3.4);
+    background: #ffd400; -webkit-text-stroke: calc(var(--u) * .12) #300;
+    clip-path: polygon(50% 0%, 61% 18%, 82% 6%, 78% 30%, 100% 34%, 84% 52%, 100% 70%, 76% 72%, 80% 96%, 60% 82%, 48% 100%, 38% 82%, 16% 96%, 20% 72%, 0% 66%, 16% 50%, 2% 30%, 24% 28%, 18% 4%, 40% 18%); }
+
+  .card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; pointer-events: none; text-align: center; opacity: 0; }
+  #title h1 { margin: 0; font-family: Impact, "Arial Black", sans-serif; font-size: calc(var(--u) * 9);
+    letter-spacing: .06em; color: #ffd400; -webkit-text-stroke: calc(var(--u) * .25) #111;
+    text-shadow: calc(var(--u) * .6) calc(var(--u) * .6) 0 #e3001b; }
+  #title p { margin: calc(var(--u) * 1) 0 0; font-size: calc(var(--u) * 2.2); font-style: italic;
+    text-shadow: 0 2px 6px #000; }
+  #endcard { background: #000; }
+  #endcard h2 { margin: 0; font-family: Impact, "Arial Black", sans-serif; font-size: calc(var(--u) * 6);
+    letter-spacing: .08em; color: #ffd400; }
+  #endcard p { margin: calc(var(--u) * 1.4) 0 0; font-size: calc(var(--u) * 2); color: #ddd; font-style: italic; }
+
+  #start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.55); cursor: pointer; z-index: 5; flex-direction: column; gap: 14px; }
+  #start .btn { font-size: 28px; font-weight: 700; background: #ffd400; color: #111; border-radius: 999px;
+    padding: 16px 34px; box-shadow: 0 6px 0 #b39300; }
+  #start small { opacity: .8; }
+
+  #controls { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: center;
+    padding: 10px 14px; background: linear-gradient(transparent, rgba(0,0,0,.7)); z-index: 4;
+    opacity: 0; transition: opacity .25s; }
+  #stage:hover #controls, #controls.show { opacity: 1; }
+  #controls button { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 6px;
+    padding: 6px 10px; font-size: 15px; cursor: pointer; min-width: 38px; }
+  #controls button:hover { background: rgba(255,255,255,.3); }
+  #scrub { flex: 1; accent-color: #ffd400; }
+  #time { font-variant-numeric: tabular-nums; font-size: 13px; min-width: 86px; text-align: right; }
+
+  body.capture #controls, body.capture #start { display: none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="vignette"></div>
+  <div id="overlay"></div>
+  <div id="title" class="card"><h1>ROAD RAGE</h1><p>a cautionary tale</p></div>
+  <div id="endcard" class="card"><h2>THE END</h2><p>Moral: some fights you just don't honk at.</p></div>
+  <div id="start"><div class="btn">▶ Play</div><small>sound on 🔊</small></div>
+  <div id="controls">
+    <button id="play" title="Play / pause (space)">⏸</button>
+    <button id="restart" title="Restart (R)">⟲</button>
+    <input id="scrub" type="range" min="0" max="35" step="0.01" value="0" />
+    <span id="time">0.0 / 35.0</span>
+    <button id="mute" title="Mute (M)">🔊</button>
+  </div>
+</div>
+<script type="module" src="./scene.js"></script>
+</body>
+</html>
