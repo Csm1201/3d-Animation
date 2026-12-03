@@ -46,7 +46,7 @@ const D2 = 23.85; // him again
 const T_BREA = 24.0; // him: "Breathe. Just... breathe." (3.24)
 const D3 = 27.3; // insert: the boss clips on a neon fanny pack
 const D4 = 28.1; // him: the twitch (freeze)
-const T_PACK = 28.5; // him: "...A FANNY PACK?! Over the ROBE?!" (2.85)
+const T_PACK = 28.5; // him: "...A FANNY PACK?! Over the ROBE?!" (2.93)
 const E0 = 31.4; // he caves: the sprint
 const T_SIT = 32.1; // him: "Oh honey, NO. Sit DOWN." (2.85)
 const T_SPIN = 34.6; // the boss spins once on the crate (the hook opens mid-spin)
@@ -663,7 +663,7 @@ export const GayCampTrap: React.FC = () => {
       {A('gaycamp/wind.wav', T_WEED - 0.2, 0.45, {dur: 2.0})}
       {A('gaycamp4/trap.mp3', T_TRAP, 1.5)}
       {A('gaycamp4/breathe.mp3', T_BREA, 1.5)}
-      {A('gaycamp4/pack.mp3', T_PACK, 1.4)}
+      {A('gaycamp4/pack.mp3', T_PACK, 1.6)}
       {A('gaycamp2/knock.wav', D3 + 0.1, 0.55)}
       {A('gaycamp/run.wav', E0, 0.5, {dur: 0.8})}
       {A('gaycamp4/sitdown.mp3', T_SIT, 1.4)}
@@ -679,7 +679,7 @@ export const GayCampTrap: React.FC = () => {
       {A('gaycamp/kiss.wav', T_BYE - 0.05, 0.5)}
       {A('gaycamp4/bye.mp3', T_BYE, 1.3)}
       {/* whooshes on the cuts */}
-      {[A0, B0, C0, D0, D2, D4, E0, G0, H0].map((c) => A('ep4/whoosh.wav', c - 0.08, 0.3))}
+      {[A0, B0, C0, D0, D2, D4, G0, H0].map((c) => A('ep4/whoosh.wav', c - 0.08, 0.3))}
       {A('gaycamp/scratch.wav', D4 + 0.05, 0.45)}
     </AbsoluteFill>
   );
