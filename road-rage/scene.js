@@ -3,7 +3,12 @@
 // rendered frame-by-frame (see render-video.mjs).
 import * as THREE from './vendor/three.module.js';
 
-export const DURATION = 35;
+const STORY = 38; // story-time length; all choreography below is in story time
+// [story, film] knots: slows the stopped-car honk, the reveal, the frozen pause and the slow turn
+const WARP = [[0, 0], [11.7, 11.7], [12.0, 13.0], [20.1, 21.1], [22.3, 24.2], [24.7, 27.4], [27.3, 30.7], [STORY, 39.8]];
+export const DURATION = WARP[WARP.length - 1][1];
+const toStory = (f) => { for (let i = 1; i < WARP.length; i++) if (f <= WARP[i][1]) { const [s0, f0] = WARP[i - 1], [s1, f1] = WARP[i]; return s0 + (s1 - s0) * (f - f0) / (f1 - f0); } return STORY; };
+const toFilm = (s) => { for (let i = 1; i < WARP.length; i++) if (s <= WARP[i][0]) { const [s0, f0] = WARP[i - 1], [s1, f1] = WARP[i]; return f0 + (f1 - f0) * (s - s0) / (s1 - s0); } return DURATION; };
 const params = new URLSearchParams(location.search);
 const CAPTURE = params.has('capture');
 if (CAPTURE) document.body.classList.add('capture');
@@ -315,29 +320,31 @@ function makeCar(o) {
 }
 
 const stickerTex = textTexture([{ text: 'I ♥ LEG DAY', font: 'bold 92px Arial', color: '#d6005f' }], { w: 600, h: 200, bg: '#fff', border: '#d6005f' });
-const frontCar = makeCar({ len: 4.0, color: 0xff7eb6, hoodColor: 0x8e959b, doorColor: 0x47b3a3, glass: 0x10141a, glassOpacity: 0.86, plate: 'BIG GAL', saggyBumper: true, missingHub: true, sticker: stickerTex });
+const frontCar = makeCar({ len: 4.0, color: 0xff7eb6, hoodColor: 0x8e959b, doorColor: 0x47b3a3, glass: 0x10141a, glassOpacity: 0.86, plate: '8RK 2T1', saggyBumper: true, missingHub: true, sticker: stickerTex });
 const playerCar = makeCar({ len: 4.4, color: 0x2f6fde, glass: 0x9ec9e8, glassOpacity: 0.32, plate: 'HONK 4U' });
 scene.add(frontCar, playerCar);
 
 // ───────────────────────────── car motion ─────────────────────────────
-const vFrontKeys = [[0, 13], [3.0, 13], [3.5, 3.5], [4.6, 11], [6.4, 11], [6.9, 5], [7.8, 10], [10.2, 10], [11.0, 0]];
-const gapKeys = [[0, 13], [3.0, 13], [3.9, 6.6], [5.2, 9.5], [6.5, 9.5], [7.3, 6.2], [8.6, 9], [10.0, 9], [11.7, 6.8]];
+const vFrontKeys = [[0, 18.5], [2.2, 17], [3.0, 13], [3.5, 3.5], [4.6, 11], [6.4, 11], [6.9, 5], [7.8, 10], [10.2, 10], [11.0, 0]];
+const gapKeys = [[0, -2.5], [3.0, 12], [3.9, 6.6], [5.2, 9.5], [6.5, 9.5], [7.3, 6.2], [8.6, 9], [10.0, 9], [11.7, 6.8]];
 const DT = 1 / 240;
-const NS = Math.ceil((DURATION + 1) / DT);
+const NS = Math.ceil((STORY + 1) / DT);
 const fxTab = new Float64Array(NS + 1);
 {
   let x = -30;
   for (let i = 0; i <= NS; i++) { fxTab[i] = x; x += keys(vFrontKeys, i * DT) * DT; }
 }
 function frontX(t) {
-  const f = clamp(t, 0, DURATION) / DT, i = Math.floor(f);
+  const f = clamp(t, 0, STORY) / DT, i = Math.floor(f);
   return lerp(fxTab[i], fxTab[Math.min(i + 1, NS)], f - i);
 }
 const REV = [31.6, 33.6];
 function playerX(t) { return frontX(t) - keys(gapKeys, t, true) - 3.2 * sseg(t, REV[0], REV[1]); }
 function frontZoff(t) {
-  const amp = keys([[0, 0.45], [6.8, 0.55], [8.0, 1.35], [9.5, 0.6], [10.6, 0]], t, true);
-  return amp * Math.sin(1.7 * t);
+  // cold open: overtakes in the oncoming lane, then cuts in front of Dale
+  const lane = -3.6 * (1 - sseg(t, 0.9, 2.3));
+  const amp = keys([[0, 0], [2.0, 0], [2.8, 0.45], [6.8, 0.55], [8.0, 1.35], [9.5, 0.6], [10.6, 0]], t, true);
+  return lane + amp * Math.sin(1.7 * t);
 }
 function playerZoff(t) { return keys([[0, 0.12], [10.5, 0]], t) * Math.sin(0.8 * t + 1); }
 function carPose(xf, zf, t) {
@@ -458,7 +465,7 @@ function makePerson(o) {
 }
 
 const guy = makePerson({ skin: 0xf0c29a, top: 0x58b4e8, bottom: 0x2f3f66, shoe: 0xeeeeee, hair: 0x4a2f1b, sleeves: true, sweat: true });
-const lady = makePerson({ skin: 0xc98b62, top: 0xe0157a, bottom: 0x18181c, shoe: 0xc8102e, hair: 0xf3d36b, muscle: 1, heels: true, scale: 1.38, lashes: true, lips: 0xd01040, hairStyle: 'big', nails: true });
+const lady = makePerson({ skin: 0xc98b62, top: 0xe0157a, bottom: 0x2b2b3a, shoe: 0xc8102e, hair: 0xf3d36b, muscle: 1, heels: true, scale: 1.38, lashes: true, lips: 0xd01040, hairStyle: 'big', nails: true });
 scene.add(guy.root, lady.root);
 
 // ───────────── poses (plain objects that can be blended) ─────────────
@@ -514,7 +521,7 @@ const SEAT = { lx: -0.2, lz: -0.42, y: 0.62 };
 const OUT = { lx: -0.15, lz: -1.55 };
 const STOP_SPOT = () => [FX - 2.75, LZ - 1.95];
 const BACK_SPOT = () => [PX - 0.2, LZ - 2.3];
-const HONKS = [[3.65, 0.22, 'HONK!'], [3.95, 0.22, 'HONK!'], [7.15, 0.3, 'HONK!'], [7.5, 0.3, 'HONK!'], [8.05, 1.25, 'HOOOOONK!!'], [11.85, 0.55, 'HONK!!']];
+const HONKS = [[3.7, 0.25, 'honk.', 's'], [7.15, 0.22, 'HONK HONK!', 'm'], [7.45, 0.22, null], [11.72, 0.26, 'HOOOOOONK!!!', 'l']];
 const honkAt = (t) => { for (const [s, d] of HONKS) if (t >= s && t <= s + d) return 1; return 0; };
 
 function guyState(t) {
@@ -578,17 +585,26 @@ function guyState(t) {
       pose = blend(P.stand(), pose, pi); pose.brow = 1;
       pose.spineX = 0.15 * pi; pose.mouth = pi * (0.5 + 0.4 * Math.abs(Math.sin(t * 11)));
       pose.headY = 0.25 * sseg(t, 18.4, 18.9);
+      // door creaks -> he cracks his knuckles and puffs his chest
+      const kc = sseg(t, 18.45, 18.75);
+      if (kc > 0) {
+        pose = blend(pose, { ...pose, aLX: -1.25, aRX: -1.25, aLZ: -0.45, aRZ: 0.45, eLX: -1.35, eRX: -1.35, spineX: -0.14, headX: -0.05, mouth: 0 }, kc);
+        pose.aLX += 0.06 * Math.sin(t * 30) * kc; pose.brow = 1;
+      }
     } else if (t < T.turn[0]) {
-      // looking up at her, slowly wilting
+      // looking up at her, slowly wilting (still puffed up when she starts to emerge)
       const l = sseg(t, 20.1, 21.9);
+      const puff = 1 - sseg(t, 19.4, 20.8);
+      pose.aLX = -1.25 * puff; pose.aRX = -1.25 * puff; pose.aLZ = -0.45 * puff + 0.05; pose.aRZ = 0.45 * puff - 0.05;
+      pose.eLX = -1.35 * puff; pose.eRX = -1.35 * puff;
       const shrink = sseg(t, 22.3, 23.5);
       pose.headX = -0.65 * l - 0.15 * sseg(t, 21.8, 22.2) + 0.1 * shrink;
       pose.headY = 0.25 * (1 - sseg(t, 19.6, 20.4));
-      pose.spineX = -0.12 * l + 0.05 * shrink;
+      pose.spineX = -0.12 * l + 0.05 * shrink - 0.14 * puff;
       pose.brow = lerp(1, -1, sseg(t, 20.6, 21.6));
       pose.mouth = 0.5 * sseg(t, 20.8, 21.4) * (1 - sseg(t, 23.6, 24.0));
       pose.eyeS = 0.35 * sseg(t, 21.6, 22.0);
-      pose.aLZ = 0.05; pose.aRZ = -0.05; pose.aLX = 0.05 * shrink; pose.aRX = 0.05 * shrink;
+      pose.aLX += 0.05 * shrink; pose.aRX += 0.05 * shrink;
       pose.spineZ = 0;
       // gulp
       if (t > 23.95 && t < 24.35) pose.headX += 0.12 * Math.sin(seg(t, 23.95, 24.35) * PI);
@@ -679,8 +695,7 @@ function ladyState(t) {
     const hipsPose = { ...pose, aLZ: 0.58, aRZ: -0.58, eLZ: -1.5, eRZ: 1.5, aLX: 0.25, aRX: 0.25, eLX: 0, eRX: 0 };
     pose = blend(pose, hipsPose, hp);
     pose.headZ = 0.12 * hp;
-    if (t > 22.55 && t < 24.2) pose.mouth = 0.35 * Math.abs(Math.sin((t - 22.55) * 10)) * (t < 24 ? 1 : 0);
-    // bye-bye wave at the end
+        // bye-bye wave at the end
     const wv = sseg(t, 31.4, 31.8);
     if (wv > 0) {
       pose.aRZ = lerp(pose.aRZ, -2.4, wv); pose.aRX = lerp(pose.aRX, 0, wv);
@@ -706,18 +721,18 @@ function addBubble(t0, t1, text, cls, anchor, dx = 0, dy = 0) {
   const el = document.createElement('div');
   el.className = cls; el.textContent = text; el.style.display = 'none';
   overlay.appendChild(el);
-  bubbles.push({ t0, t1, el, anchor, dx, dy, rot: cls === 'honk' ? (Math.sin(t0 * 13) * 12) : 0 });
+  bubbles.push({ t0, t1, el, anchor, dx, dy, rot: cls.startsWith('honk') ? (Math.sin(t0 * 13) * 12) : 0 });
 }
 const v3 = new THREE.Vector3();
 const headTop = (r, up) => () => r.head.getWorldPosition(v3).add(new THREE.Vector3(0, up, 0));
 const carFront = (car, up = 1.4) => () => car.localToWorld(v3.set(1.6, up, 0));
-for (const [s, d, txt] of HONKS) addBubble(s - 0.03, s + d + 0.35, txt, 'honk', carFront(playerCar), 0, 0);
+for (const [s, d, txt, sz] of HONKS) if (txt) addBubble(s - 0.03, s + d + (sz === 'm' ? 0.65 : 0.3), txt, 'honk ' + sz, carFront(playerCar, sz === 's' ? 0.85 : 1.4), sz === 's' ? -120 : 0, 0);
 addBubble(14.6, 16.8, 'HEY!! WHO TAUGHT YOU TO DRIVE?!', 'bubble shout', headTop(guy, 0.55));
 addBubble(17.05, 18.5, 'GET OUT OF THE CAR!', 'bubble shout', headTop(guy, 0.55));
-addBubble(22.55, 24.3, 'You got a problem, sweetie?', 'bubble lady', headTop(lady, 0.75));
-addBubble(23.95, 25.0, '. . .', 'bubble small', headTop(guy, 0.5));
+addBubble(23.1, 24.75, '. . .', 'bubble small', headTop(guy, 0.5));
 addBubble(26.2, 27.5, 'nope.', 'bubble small', headTop(guy, 0.5));
 addBubble(31.6, 33.5, 'Drive safe, honey! 💋', 'bubble lady', headTop(lady, 0.75));
+addBubble(34.0, 34.9, 'meep.', 'bubble small', carFront(playerCar, 1.2));
 
 function updateBubbles(t) {
   const w = stageW, h = stageH;
@@ -728,15 +743,15 @@ function updateBubbles(t) {
     if (p.z > 1) { b.el.style.display = 'none'; continue; }
     const age = t - b.t0, left = b.t1 - t;
     const pop = Math.min(1, age / 0.12) * Math.min(1, left / 0.12);
-    const scale = (0.6 + 0.4 * pop) * (b.el.className === 'honk' ? 1 + 0.08 * Math.sin(age * 40) : 1);
+    const scale = (0.6 + 0.4 * pop) * (b.el.className.startsWith('honk') ? 1 + 0.08 * Math.sin(age * 40) : 1);
     let sx = (p.x * 0.5 + 0.5) * w + b.dx, sy = (-p.y * 0.5 + 0.5) * h + b.dy;
     b.el.style.display = 'block';
     const bw = b.el.offsetWidth, bh = b.el.offsetHeight;
     // keep bubbles on screen
-    const isHonk = b.el.className === 'honk';
+    const isHonk = b.el.className.startsWith('honk');
     sx = isHonk ? clamp(sx, bw / 2 + 8, w - bw / 2 - 8) : clamp(sx, bw * 0.25 + 8, w - bw * 0.75 - 8);
     sy = clamp(sy, bh + 8, h - 8);
-    if (b.el.className === 'honk') {
+    if (isHonk) {
       b.el.style.transform = `translate(${sx - bw / 2}px, ${sy - bh / 2}px) rotate(${b.rot}deg) scale(${scale})`;
     } else {
       b.el.style.transform = `translate(${sx - bw * 0.25}px, ${sy - bh}px) scale(${scale})`;
@@ -764,8 +779,8 @@ function cameraAt(t, S) {
     pos = V(mid - 16 + 6 * u, 7 - 2.5 * u, LZ - 16 + 4 * u); look = V(mid + 3, 0.8, LZ); fov = 42;
   } else if (t < 6.6) {
     // driver's-eye view over the hood
-    const [hx, hz] = toWorld(pp, -0.1, -0.12);
-    pos = V(hx, 1.5, hz); look = V(fp.x, 1.55, fp.z); fov = 48;
+    const [hx, hz] = toWorld(pp, 0.7, -0.15); // just past the windshield, above the hood
+    pos = V(hx, 1.4, hz); look = V(fp.x, 1.2, fp.z); fov = 48;
   } else if (t < 10.0) {
     const u = seg(t, 6.6, 10);
     pos = V(mid - 1 + 2 * u, 1.3, LZ - 9.5 + 1.0 * u); look = V(mid + 0.5, 1.0, LZ); fov = 42;
@@ -776,25 +791,25 @@ function cameraAt(t, S) {
     pos = V(gx + 1.0, 1.7, LZ - 7.2); look = V(gx + 1.6, 1.05, LZ - 0.6); fov = 40;
   } else if (t < 19.0) {
     const u = seg(t, 15.8, 19);
-    pos = V(FX + 2.2, 1.45, LZ - 4.6 + 0.4 * u); look = V(gp.x, 1.45, gp.z); fov = 36 - 4 * u;
+    pos = V(FX + 2.2, 1.45, LZ - 4.6 + 0.4 * u); look = V((gp.x + FX - 0.2) / 2, 1.45, gp.z); fov = 36 - 4 * u;
   } else if (t < 20.1) {
     const u = seg(t, 19, 20.1);
-    const fx = FX - 0.2, fz = LZ - 1.5;
-    pos = V(fx - 1.6 + 0.2 * u, 0.22, fz - 1.3); look = V(fx, 0.2, fz + 0.1); fov = 34;
+    const fx = FX - 0.13, fz = LZ - 1.63; // where the stiletto lands
+    pos = V(fx - 1.5 + 0.2 * u, 0.3, fz - 1.7); look = V(fx, 0.18, fz); fov = 34;
   } else if (t < 22.3) {
     const u = seg(t, 20.1, 22.3);
-    pos = V(gp.x - 1.25 + 0.15 * u, 0.42, gp.z - 1.4); look = V(lp.x, lerp(1.6, 2.6, sseg(t, 20.3, 21.8)), lp.z + 0.2); fov = 52;
+    pos = V(gp.x - 1.6 + 0.15 * u, 1.85, gp.z - 1.3); look = V(lp.x, lerp(1.5, 2.5, sseg(t, 20.3, 21.8)), lp.z + 0.2); fov = 50;
   } else if (t < 24.65) {
     const u = seg(t, 22.3, 24.65);
     const m = (gp.x + lp.x) / 2;
-    pos = V(m - 0.2, 1.55, LZ - 7.2 + 1.2 * u); look = V(m, 1.45, LZ - 1.9); fov = 38;
+    pos = V(m + 0.3, 1.55, LZ - 7.2 + 1.8 * u); look = V(m, 1.45, LZ - 1.9); fov = 38;
   } else if (t < 27.3) {
     const u = seg(t, 24.7, 27.3);
-    pos = V(gp.x - 2.1 + 0.3 * u, 1.75, gp.z - 0.9 - 0.2 * u); look = V(gp.x + 0.2, 1.55, gp.z); fov = 36;
+    pos = V(gp.x - 2.8 + 0.3 * u, 1.7, gp.z - 1.7); look = V(gp.x + 0.4, 1.9, gp.z); fov = 44;
   } else {
-    const u = seg(t, 27.3, DURATION);
+    const u = seg(t, 27.3, STORY);
     const m = (FX + PX) / 2 - 1.2;
-    pos = V(m - 1.0 - 2.0 * u, 2.2 + 1.0 * u, LZ - 9.5 - 2.5 * u); look = V(m - 0.5 * u, 1.0, LZ - 0.8); fov = 40;
+    pos = V(m - 1.0 - 2.0 * u, 2.2 + 0.5 * u, LZ - 9.5 - 2.0 * u); look = V(m - 0.5 * u, 1.4, LZ - 0.8); fov = 40;
   }
   const [sx, sy] = shake(t);
   pos.x += sx; pos.y += sy;
@@ -835,13 +850,14 @@ const titleEl = document.getElementById('title'), endEl = document.getElementByI
 const scrub = document.getElementById('scrub'), timeEl = document.getElementById('time');
 let stageW = 1280, stageH = 720;
 
-export function renderAt(t) {
-  t = clamp(t, 0, DURATION);
+export function renderAt(film) {
+  film = clamp(film, 0, DURATION);
+  const t = toStory(film);
   const fp = fullFrontPose(t), pp = fullPlayerPose(t);
   const blink = Math.floor(t * 3) % 2 === 0;
   updateCar(frontCar, fp, t, {
     brake: fp.a < -3 || (t > 10.2 && t < 19.0),
-    blinkL: t > 4.5 && t < 18.4 && blink,
+    blinkL: t > 0.6 && blink,
     roll: frontRoll(t),
     door: lerp(0, 1.15, sseg(t, ...T.fDoorOpen)),
   });
@@ -875,8 +891,8 @@ export function renderAt(t) {
   renderer.render(scene, camera);
   updateBubbles(t);
   titleEl.style.opacity = 1 - sseg(t, 2.2, 2.9);
-  endEl.style.opacity = sseg(t, 33.6, 34.3);
-  if (!CAPTURE) { scrub.value = t; timeEl.textContent = `${t.toFixed(1)} / ${DURATION.toFixed(1)}`; }
+  endEl.style.opacity = t > 34.95 ? 1 : 0; // hard cut after the meep
+  if (!CAPTURE) { scrub.value = film; timeEl.textContent = `${film.toFixed(1)} / ${DURATION.toFixed(1)}`; }
 }
 
 // ───────────── audio (WebAudio synth; same code drives live + offline render) ─────────────
@@ -893,10 +909,11 @@ function buildEvents() {
   ev.push({ t: 22.35, type: 'heel', v: 1 }, { t: 22.35, type: 'thud', v: 1 });
   ev.push({ t: 22.6, type: 'flex' });
   ev.push({ t: 24.0, type: 'gulp' });
-  ev.push({ t: 24.9, type: 'crickets', d: 2.3 });
+  ev.push({ t: 24.9, type: 'crickets', d: 2.3 }, { t: 24.75, type: 'ticks', d: 2.55 });
+  ev.push({ t: 18.6, type: 'crack' });
   ev.push({ t: 29.0, type: 'doorOpen' }, { t: 30.72, type: 'slam', v: 0.6 });
   ev.push({ t: 31.0, type: 'lock' });
-  ev.push({ t: 31.7, type: 'trombone' });
+  ev.push({ t: 34.05, type: 'meep' });
   // footsteps from the guy's walk phase
   let last = null;
   for (let t = 13.8; t < 29.4; t += 1 / 120) {
@@ -906,6 +923,7 @@ function buildEvents() {
     if (last != null && k !== last) ev.push({ t, type: 'step', v: t < 20 ? 0.55 : 0.4 });
     last = k;
   }
+  for (const e of ev) { if (e.d) e.d = toFilm(e.t + e.d) - toFilm(e.t); e.t = toFilm(e.t); }
   return ev.sort((a, b) => a.t - b.t);
 }
 
@@ -1031,6 +1049,24 @@ function makeSynth(ctx, out) {
         }
       }
     },
+    ticks(t, { d }) {
+      // the pink car's blinker, still going
+      for (let c = t; c < t + d; c += 0.333) {
+        const n = noise(), f = bp(c % 0.666 < 0.333 ? 2200 : 1700, 8), g = gain(0); n.connect(f); f.connect(g); g.connect(out);
+        n.start(c); n.stop(c + 0.04); env(g, c, 0.001, 0.005, 0.025, 0.5);
+      }
+    },
+    crack(t) {
+      for (let i = 0; i < 4; i++) {
+        const s = t + i * 0.07 + (i % 2) * 0.02, n = noise(), f = bp(2400 + i * 300, 5), g = gain(0);
+        n.connect(f); f.connect(g); g.connect(out); n.start(s); n.stop(s + 0.04); env(g, s, 0.001, 0.003, 0.02, 0.9);
+      }
+    },
+    meep(t) {
+      const o = osc('square', 1250), f = lp(3000), g = gain(0); o.connect(f); f.connect(g); g.connect(out);
+      o.frequency.setValueAtTime(1250, t); o.frequency.linearRampToValueAtTime(1150, t + 0.12);
+      o.start(t); o.stop(t + 0.2); env(g, t, 0.01, 0.08, 0.05, 0.05);
+    },
     lock(t) {
       for (const dt of [0, 0.18]) {
         const o = osc('square', 1760), g = gain(0); o.connect(g); g.connect(out); o.start(t + dt); o.stop(t + dt + 0.12);
@@ -1059,11 +1095,11 @@ function makeSynth(ctx, out) {
     o1.start(start); o2.start(start); n.start(start); o1.stop(end); o2.stop(end); n.stop(end);
     for (let tt = from; tt <= DURATION; tt += 0.05) {
       const at = base + (tt - from);
-      const v = Math.abs(fullPlayerPose(tt).v);
+      const v = Math.abs(fullPlayerPose(toStory(tt)).v);
       const fr = 38 + v * 5.2;
       o1.frequency.setValueAtTime(fr, at); o2.frequency.setValueAtTime(fr / 2, at);
-      g.gain.setValueAtTime(tt > 34.3 ? 0 : 0.05 + v * 0.004, at);
-      ng.gain.setValueAtTime(tt > 34.3 ? 0 : v * 0.012, at);
+      g.gain.setValueAtTime(tt > DURATION - 0.6 ? 0 : 0.05 + v * 0.004, at);
+      ng.gain.setValueAtTime(tt > DURATION - 0.6 ? 0 : v * 0.012, at);
     }
   }
 
@@ -1082,7 +1118,7 @@ const events = () => (EVENTS ||= buildEvents());
 function masterChain(ctx, dest) {
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -14; comp.ratio.value = 4;
-  const g = ctx.createGain(); g.gain.value = 0.9;
+  const g = ctx.createGain(); g.gain.value = 0.75;
   g.connect(comp); comp.connect(dest);
   return g;
 }

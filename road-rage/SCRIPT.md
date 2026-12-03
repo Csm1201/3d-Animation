@@ -1,0 +1,74 @@
+# ROAD RAGE
+*A 3D animated short. Running time 39.8 s. No voice acting: dialogue is in comic speech bubbles, and the sound is SFX and stings. Final shooting script (revision 2, after story and staging review).*
+
+## Characters
+- **DALE** (30s): average height, sky-blue tee, jeans, sneakers. A man whose whole personality is his horn. Drives a clean blue sedan, plate **HONK 4U**.
+- **BRENDA**: about 2.5 m tall in red stilettos. Built like a vending machine that does deadlifts. Magenta tank top, blonde bouffant, hoop earrings, red lipstick. Drives a pink beater with a teal replacement door, a primer-grey hood and plate **8RK 2T1**. The fair clues: the car sags toward the driver's side, and there's an **I ♥ LEG DAY** bumper sticker.
+
+---
+
+## COLD OPEN
+
+**1. EXT. COUNTRY ROAD, DAY. WIDE CRANE (0:00–0:03)**
+Rolling hills and a lazy two-lane road. Dale's blue sedan cruises along.
+TITLE: **ROAD RAGE**
+The pink beater overtakes on the double yellow and **cuts in** right in front of him. Its left blinker comes on and **never turns off**.
+
+## ACT ONE: THE DRIVE (THE HONKS BUILD IN THREE STEPS)
+
+**2. DRIVER POV OVER THE HOOD (0:03–0:06.6)**
+The pink car fills the windshield. LEG DAY sticker. **Brake check #1.** Tyre screech.
+Honk 1 is small and polite: a little *honk.*
+
+**3. LOW SIDE TRACKING (0:06.6–0:10)**
+The pink car drifts over the centre line and **brake-checks again.** Dale shakes his head.
+Honk 2 is medium: **HONK HONK!**
+
+**4. AHEAD OF THE CARS, LOOKING BACK (0:10–0:13)**
+The pink car **slams to a dead stop.** Dale screeches in with about two metres to spare. Silence.
+Honk 3 fills the frame: **HOOOOOONK!!!**
+
+## ACT TWO: THE CONFRONTATION
+
+**5. SIDE TRACKING DALE (0:13–0:16.8)**
+Door flung open, swivel out, and a **SLAM**. He storms forward, arms windmilling.
+> **DALE:** HEY!! WHO TAUGHT YOU TO DRIVE?!
+
+**6. FROM THE PINK CAR'S FRONT CORNER (0:16.8–0:20)**
+He points and shakes his fist.
+> **DALE:** GET OUT OF THE CAR!
+
+The teal door **creaks** open. Dale doesn't back down: he **cracks his knuckles and puffs his chest.** *(This is his high point; the reversal starts here.)*
+
+## ACT THREE: THE REVEAL
+
+**7. GROUND LEVEL, CLOSE (0:20–0:21.1)**
+A leg the size of a mailbox swings out. A **red stiletto** stomps the asphalt. CLICK, THUD, and the camera shakes.
+
+**8. OVER DALE'S SHOULDER, AT HIS EYE LINE (0:21.1–0:24.2, slowed)**
+Brenda unfolds out of the tiny car. And keeps unfolding. Dale's puffed chest deflates as his head tilts up, and up, and his angry brows melt into worry.
+The pink car's suspension **springs up** as she leaves it. *Boing.*
+Tension drone, then **DUN… DUN… DUNNNN.**
+
+**9. TWO-SHOT PROFILE (0:24.2–0:27.4, slowed)**
+One heel-click step forward. She towers over him, turns to camera and hits a **silent double-bicep flex.** The biceps pump. She says nothing; she doesn't need to.
+> **DALE:** . . .
+
+Sweat drop. Gulp.
+
+## ACT FOUR: THE RETREAT
+
+**10. CLOSE ON DALE, BRENDA BEHIND (0:27.4–0:30.7, slowed)**
+Hands on her hips. Dale **turns around. Very. Slowly.** His eyes are wide and his feet do tiny shuffle steps.
+SFX: crickets, and under them the pink car's blinker going *tick… tick… tick…*
+> **DALE** *(tiny)*: nope.
+
+**11. WIDE (0:30.7–0:39.8)**
+Dale scurries back with stiff arms, sits, swivels in and shuts the door *gently*. *Beep-beep*: doors locked.
+His car **reverses** away. Brenda gives a sweet finger-wave. It's the only line she says in the whole film:
+> **BRENDA:** Drive safe, honey! 💋
+
+Beat. Then, from inside his car, the softest horn tap in history:
+> *meep.*
+
+**HARD CUT TO BLACK: THE END.**
