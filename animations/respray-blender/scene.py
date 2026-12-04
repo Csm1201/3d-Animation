@@ -27,8 +27,8 @@ base.FPS = FPS
 # timeline (seconds). The hook is the shooting, slowed down; then a rewind; then the story in order.
 T = dict(hookEnd=2.0, rewindEnd=2.5, arrive=2.5, spray=4.8, cops=6.8, npc=8.6, fire=10.6, after=12.2, title=15.8)
 HOOK_S = (11.1, 11.6)             # the stretch of story time the hook shows in slow motion
-LINES = dict(again=2.55, gun=7.4, spraygun=8.6, radio=12.5, there=13.6)
-TALK_NPC = [(3.45, 4.7), (8.73, 10.53), (13.83, 15.75)]
+LINES = dict(wanker=2.45, gun=7.4, spraygun=8.6, radio=12.5, there=13.6)
+TALK_NPC = [(3.25, 4.7), (8.73, 10.53), (13.83, 15.75)]
 TALK_COP = [(7.56, 8.55)]
 HIT = 10.9                        # the first shot lands
 LAND = 11.6                       # he hits the shelf
@@ -196,26 +196,39 @@ def build_people():
                             ('cup_straw', cyl_mesh('cup_straw', .005, .005, .14, 8), mat('straw', hexc(0x3fe6d2), .3), (.012, 0, .13))):
         o = new_obj(nm, me_, m); o.parent = cup; o.location = loc
     S['cup'] = cup
-    # paint that ends up on him: blobs on his shirt, face, hair and one lens (hidden until he is hit)
+    # bullet holes in him, each with a blood stain that runs down his shirt (hidden until he is hit)
+    blood = mat('blood', hexc(0xb00612), rough=.16, coat=.8)
+    hole = mat('hole', (.012, .004, .004), rough=.9)
     S['splats'] = []
-    spots = [('torso', (.05, -.115, .36), .1), ('torso', (-.09, -.11, .22), .085), ('torso', (.1, -.105, .12), .07), ('torso', (-.03, -.12, .46), .06),
-             ('torso', (-.14, -.09, .4), .06), ('head', (.037, -.112, .018), .04), ('head', (-.06, -.03, .115), .05), ('head', (.03, -.1, -.05), .035),
-             ('torso', (.15, -.06, .28), .07), ('torso', (.0, -.118, .3), .05), ('hips', (.06, -.11, -.02), .07), ('hips', (-.08, -.1, -.08), .06)]
+    spots = [('torso', (.05, -.115, .36), .05), ('torso', (-.09, -.11, .22), .045), ('torso', (.1, -.105, .12), .04), ('torso', (-.03, -.12, .46), .04),
+             ('torso', (-.14, -.09, .4), .035), ('torso', (.15, -.06, .28), .04), ('torso', (.0, -.118, .3), .035),
+             ('hips', (.06, -.11, -.02), .04), ('hips', (-.08, -.1, -.08), .035)]
     for k, (part, loc, r) in enumerate(spots):
-        o = new_obj(f'splat{k}', sphere_mesh(f'splat{k}', r, 14, 10), paint(k)); o.parent = npc[part]; o.location = loc
-        S['splats'].append((o, (1, .14, 1 + .25 * hsh(k, 3))))
-    # paint flying off the shelf
+        o = new_obj(f'splat{k}', sphere_mesh(f'splat{k}', r, 14, 10), blood); o.parent = npc[part]; o.location = (loc[0], loc[1], loc[2] - r * .5)
+        S['splats'].append((o, (1, .1, 1.7 + .6 * hsh(k, 3))))
+        h = new_obj(f'hole{k}', sphere_mesh(f'hole{k}', .017, 12, 8), hole); h.parent = npc[part]; h.location = (loc[0], loc[1] - .004, loc[2])
+        S['splats'].append((h, (1, .35, 1)))
+    for k, (loc, r) in enumerate([((-.06, -.105, .09), .022), ((.06, -.1, -.06), .018), ((.0, -.02, .125), .03)]):   # spatter on his face and hair
+        o = new_obj(f'fsplat{k}', sphere_mesh(f'fsplat{k}', r, 12, 8), blood); o.parent = npc['head']; o.location = loc
+        S['splats'].append((o, (1, .12, 1.3)))
+    # blood spraying out of him as the shots land
     S['blobs'] = []
     for k in range(80):
-        r = .03 + .055 * hsh(k, 11)
-        o = new_obj(f'blob{k}', sphere_mesh(f'blob{k}', r, 12, 8), paint(k))
-        S['blobs'].append(dict(obj=o, r=r, p0=Vector((-3.5 + 3.1 * hsh(k, 12), .6 + 1.7 * hsh(k, 13), -3.2)),
-                               v=Vector((-1.2 + 3.2 * hsh(k, 14), 1.0 + 3.2 * hsh(k, 15), 1.2 + 3.6 * hsh(k, 16))), t0=HIT + .02 + .55 * hsh(k, 17)))
+        r = .012 + .026 * hsh(k, 11)
+        o = new_obj(f'blob{k}', sphere_mesh(f'blob{k}', r, 10, 6), blood)
+        t0 = HIT + .02 + .6 * hsh(k, 17); kk = min((t0 - HIT) / (LAND - HIT), 1)
+        S['blobs'].append(dict(obj=o, r=r, p0=Vector((lerp(NPC_X, -1.5, kk) - .15 + .3 * hsh(k, 12), .85 + .6 * hsh(k, 13) + .45 * math.sin(math.pi * kk), lerp(NPC_Z, -2.7, kk ** .85))),
+                               v=Vector((-1.6 + 3.2 * hsh(k, 14), .6 + 3.0 * hsh(k, 15), -2.6 + 3.4 * hsh(k, 16))), t0=t0))
+    # the wall behind him: blood spatter and the shots that missed
     S['wallsplats'] = []
     for k in range(9):
-        r = .22 + .25 * hsh(k, 21)
-        o = new_obj(f'wsplat{k}', sphere_mesh(f'wsplat{k}', r, 16, 10), paint(k + 1)); o.location = B(-3.6 + 3.3 * hsh(k, 22), .5 + 2.3 * hsh(k, 23), -3.6)
+        r = .1 + .16 * hsh(k, 21)
+        o = new_obj(f'wsplat{k}', sphere_mesh(f'wsplat{k}', r, 16, 10), blood); o.location = B(-2.5 + 2.0 * hsh(k, 22), .5 + 1.9 * hsh(k, 23), -3.6)
         S['wallsplats'].append((o, HIT + .1 + .5 * hsh(k, 24)))
+    for k in range(14):
+        o = new_obj(f'whole{k}', sphere_mesh(f'whole{k}', .035 + .015 * hsh(k, 31), 12, 8), hole); o.location = B(-3.3 + 3.4 * hsh(k, 32), .4 + 2.7 * hsh(k, 33), -3.6)
+        S['wallsplats'].append((o, HIT + .05 + .7 * hsh(k, 34)))
+    S['pool'] = new_obj('pool', cyl_mesh('pool', .5, .5, .006, 28), blood)
 
 
 def build_camera():
@@ -354,7 +367,7 @@ def update(frame):
         pose = pose_of('flail', s * 20); pose.update(c['cup']); pose.update(shR=2.4, shzR=.6, elR=.5)
         root = person_root(x, y, z, rot=(lerp(0, -.75, ease(k)), lerp(.12, .3, k), 0)); head = (-.3, 0, 0); mouth = 4
         gun_dir = Vector((.3, 1, .2))
-    else:                                                   # sitting against the shelf, covered in paint
+    else:                                                   # sitting against the shelf, full of holes
         a = s - T['after']
         sip = ease(prog(a, .3, .6)) * (1 - ease(prog(a, 1.15, 1.4)))
         droop = 1 - ease(prog(s, LAND + .5, T['after'] + .3))
@@ -382,7 +395,7 @@ def update(frame):
         b_ = Vector((CAR_X - .9, .75, lerp(1.5, -2.6, prog(s, 5.15, 6.55))))
         d = Vector(B(*(b_ - a_))); L = d.length
         mist.matrix_world = Matrix.Translation(Vector(B(*a_)) + d / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal(Vector((1, 1, L, 1)))
-    # --- paint: on him, off the shelf, up the wall
+    # --- blood and bullet holes: on him, in the air, up the wall
     for i, (o, sc) in enumerate(S['splats']):
         k = prog(s, HIT + .04 * i, HIT + .04 * i + .08)
         o.scale = tuple(v * k for v in sc)
@@ -395,16 +408,16 @@ def update(frame):
         if p.y <= bl['r'] * .2:                              # it has landed: a puddle where it came down
             tl = (bl['v'].y + math.sqrt(bl['v'].y ** 2 + 2 * g * bl['p0'].y)) / g
             p = bl['p0'] + bl['v'] * tl; p.y = .012
-            o.scale = (3.2, 3.2, .1); o.rotation_euler = (0, 0, 0)
+            o.scale = (3.4, 3.4, .12); o.rotation_euler = (0, 0, 0)
         else:
             vel = bl['v'] + Vector((0, -g * dt, 0))
             o.rotation_euler = Vector(B(*vel)).to_track_quat('Z', 'Y').to_euler(); o.scale = (.8, .8, 1 + .35 * vel.length)
-        o.location = B(p.x, p.y, min(p.z, 4.6))
+        o.location = B(p.x, p.y, max(min(p.z, 4.6), -3.15))
     for o, t0 in S['wallsplats']:
         k = prog(s, t0, t0 + .12)
         o.scale = (k, .12 * k, k * 1.15)
-    for cn in S['cans']:
-        pass
+    pk = ease(prog(s, LAND + .1, LAND + 3.0))                 # the pool spreading under him
+    S['pool'].location = B(-1.45, .008, -2.45); S['pool'].scale = (1.5 * pk, 1.05 * pk, 1)
     # --- the officers
     fire_shot = s >= T['fire'] or t < T['rewindEnd']
     for i, cop in enumerate(S['cops']):

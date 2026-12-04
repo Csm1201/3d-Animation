@@ -2,7 +2,7 @@
 the garage (car rolling in, spray gun, sirens, the shooting, paint everywhere).
 
 Usage: python3 build_audio.py <voice_dir> <out.wav>
-voice_dir holds again/gun/spraygun/radio/there .mp3 and music_funk.mp3. Timings match T and LINES in scene.py.
+voice_dir holds wanker/gun/spraygun/radio/there .mp3 and music_funk.mp3. Timings match T and LINES in scene.py.
 """
 import importlib.util
 import os
@@ -27,7 +27,7 @@ rng = np.random.default_rng(66)
 
 T = dict(hookEnd=2.0, rewindEnd=2.5, arrive=2.5, spray=4.8, cops=6.8, npc=8.6, fire=10.6, after=12.2, title=15.8)
 # (file, cue, seconds to skip at the start of the file, radio effect)
-LINES = [('again', 2.55, 0, False), ('gun', 7.4, 0, False), ('spraygun', 8.6, 0, False), ('radio', 12.5, 1.3, True), ('there', 13.6, 0, False)]
+LINES = [('wanker', 2.45, 0, False), ('gun', 7.4, 0, False), ('spraygun', 8.6, 0, False), ('radio', 12.5, 1.3, True), ('there', 13.6, 0, False)]
 
 
 def env(sig, a=.05, r=.1):
@@ -96,18 +96,14 @@ def main():
         add(step(), 6.85 + k * .08, .4)
     for t0 in (7.22, 7.3):
         add(blip(2100, .03, 160) + noise(.03, 2000, 6000)[: int(.03 * SR)] * .5, t0, .35)
-    # the shooting: two guns, paint cans going, him hitting the shelf
+    # the shooting: two guns, the hits, him hitting the shelf
     k = 0; t0 = 10.75
     while t0 < 11.85:
         add(shot(), t0 + (.05 if k % 2 else 0), .95); t0 += .13 / 2 * (2 if k % 2 else 1.6); k += 1
     for t0 in (10.93, 11.05, 11.2, 11.38, 11.5, 11.7):
         add(ep1.splat(), t0, .4)
-    for t0 in (11.0, 11.25, 11.45):
-        add(blip(900 + 600 * rng.random(), .09, 30) + noise(.09, 1500, 5000)[: int(.09 * SR)] * .6, t0, .3)       # cans
     add(ep1.thud(60, .35), 11.6, 1.0)
-    for t0 in (11.75, 11.9, 12.02):                                    # cans rolling off the shelf
-        add(blip(700 + 300 * rng.random(), .12, 20), t0, .2)
-    # after: the car leaves with a toot of thanks, paint drips, a sip
+    # after: the car leaves with a toot of thanks, drips, a sip
     add(ep1.engine(1.1, 80, 240) * np.linspace(1, .2, int(1.1 * SR)), 12.05, .32)
     for t0 in (12.2, 12.36):
         add(env(np.sin(2 * np.pi * 440 * tt(.1)) + np.sin(2 * np.pi * 554 * tt(.1)), .01, .02), t0, .13)
