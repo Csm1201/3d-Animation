@@ -60,7 +60,7 @@ Dale **just stands there, frozen, looking up** at her. No flinch, no shaking; hi
 **10. CLOSE ON DALE, BRENDA BEHIND (0:27.4–0:30.7, slowed)**
 Brenda hasn't moved. Dale, still staring, **turns around. Very. Slowly.** His feet do tiny shuffle steps.
 SFX: crickets, and under them the pink car's blinker going *tick… tick… tick…*
-> **DALE** *(tiny)*: nope.
+> **DALE** *(suddenly calm and reasonable)*: Yeah… fair enough. Have a nice day.
 
 **11. WIDE (0:30.7–0:39.8)**
 Dale scurries back with stiff arms, sits, swivels in and shuts the door *gently*. *Beep-beep*: doors locked.

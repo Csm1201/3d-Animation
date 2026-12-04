@@ -702,7 +702,7 @@ const VOICE = [
   { name: 'dale-car', t: 7.9, d: 2.3, who: 'dale' },
   { name: 'dale-hey', t: 14.6, d: 2.05, who: 'dale' },
   { name: 'dale-out', t: 17.05, d: 1.35, who: 'dale' },
-  { name: 'dale-nope', t: 26.2, d: 0.72, who: 'dale', gain: 1.2 }, // slowed section: 0.94 s of audio ≈ 0.72 s story time
+  { name: 'dale-fair', t: 26.2, d: 2.8, who: 'dale', gain: 1.0 }, // spans the slow-mo boundary: 2.85 s of audio ≈ 2.8 s story time
   { name: 'brenda-bye', t: 31.6, d: 1.5, who: 'brenda', gain: 1.0 },
 ];
 const talking = (who, t) => VOICE.some((v) => v.who === who && t >= v.t && t <= v.t + v.d);
@@ -913,7 +913,7 @@ addBubble(7.85, 9.8, 'What the fuck is this bitch doing?!', 'bubble shout', head
 addBubble(14.6, 16.8, 'HEY!! WHO TAUGHT YOU TO DRIVE?!', 'bubble shout', headTop(guy, 0.55));
 addBubble(17.05, 18.5, 'GET OUT OF THE CAR!', 'bubble shout', headTop(guy, 0.55));
 addBubble(23.1, 24.75, '. . .', 'bubble small', headTop(guy, 0.5));
-addBubble(26.2, 27.5, 'nope.', 'bubble small', headTop(guy, 0.5));
+addBubble(26.2, 29.0, 'Yeah, fair enough. Have a nice day.', 'bubble small', headTop(guy, 0.5));
 addBubble(31.6, 33.5, 'Drive safe, honey! 💋', 'bubble lady', headTop(lady, 0.75));
 addBubble(34.0, 34.9, 'meep.', 'bubble small', carFront(playerCar, 1.2));
 
