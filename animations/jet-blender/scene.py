@@ -197,7 +197,7 @@ def build_people():
         b = new_obj(f'beret_{nm}', sphere_mesh(f'beret_{nm}', .135, 20, 12), beret_m, smooth=True)
         S['beret'].append(b)
     S['beret'][0].parent = npc['head']; S['beret'][0].location = (.025, .005, .12); S['beret'][0].rotation_euler = (0, .25, 0)
-    soot = mat('soot', (.05, .045, .04), rough=.95)
+    soot = mat('soot', (.13, .115, .1), rough=.95)
     S['soot'] = []
     for k, (part, loc, r) in enumerate([('head', (-.055, -.106, .075), .02), ('head', (.06, -.098, -.03), .022), ('head', (-.045, -.1, -.065), .018), ('head', (.02, -.112, .09), .016),
                                          ('head', (.0, -.118, -.02), .012), ('torso', (.07, -.116, .38), .035), ('torso', (-.08, -.112, .24), .03), ('torso', (.03, -.116, .14), .028),
@@ -460,8 +460,8 @@ def set_camera(t, s):
         return aim((lerp(4.6, 4.2, k), 2.3, -4.4), (JET_X - .1, 2.6, JET_Z + 1.2), 46)
     if t < T['takeoff']:                                     # him and the radio; the jet lights up behind him
         k = prog(t, T['npc'], T['takeoff'])
-        return aim((-1.5, 1.5, lerp(4.0, 3.8, k)), (-.9, 1.45, NPC_Z), 38)
+        return aim((-1.5, 1.5, lerp(4.2, 4.0, k)), (-1.12, 1.42, NPC_Z), 38)
     if t < T['after']:                                       # the take-off, at full speed
         return aim((-2.1, .8, 5.6), (-.75, 2.55, 0), 60)
     k = prog(t, T['after'], T['title'])                      # what is left of the gate
-    aim((AFTER_X + lerp(.55, .45, k), .85, AFTER_Z + lerp(3.0, 2.75, k)), (AFTER_X, .72, AFTER_Z), 40)
+    aim((AFTER_X + lerp(.55, .45, k), .85, AFTER_Z + lerp(3.45, 3.2, k)), (AFTER_X + .05, .58, AFTER_Z), 40)

@@ -83,7 +83,7 @@ def main():
     lvl = np.ones(len(m)); lvl[at(T['hookEnd']):at(T['rewindEnd'])] = .15; lvl[at(T['rewindEnd']):] = .7; lvl[at(T['after']):] = .42
     add(m * lowpass(lvl, 8), 0, 2.2)
     # hook: the jet going over him, slowed down
-    add(lowpass(roar(2.0, 1.5, 30, 700), 900), 0, .8)
+    add(lowpass(roar(2.0, .4, 30, 700), 900), 0, 2.0)
     add(lowpass(ep1.bonk(), 1500), .1, .9)                                   # the wing meets his head
     add(ep1.tape_rewind(), T['hookEnd'], .5)
     # arrive: wind over the apron, the canopy flapping on its way down
@@ -102,7 +102,7 @@ def main():
     t = tt(3.6); f = 250 * (7 ** (t / 3.6)); ph = 2 * np.pi * np.cumsum(f) / SR
     add(env(np.sin(ph) * .5 + noise(3.6, 800, 5000)[: len(t)] * .5 * (t / 3.6), .6, .1) * (.3 + .7 * t / 3.6), 6.9, .08)
     # the take-off: it goes over his head, then everything that was standing goes with it
-    add(roar(2.3, PASS - ROLL + .05), ROLL, 1.0)
+    add(roar(2.3, PASS - ROLL + .05), ROLL, 3.2)
     add(ep1.whoosh(.5), PASS - .2, .7)
     add(ep1.bonk(), PASS, 1.3)                                                 # the wing meets his head
     t = tt(.9); f = 500 + 1300 * np.sin(np.pi * t / .9) ** 1.5; ph = 2 * np.pi * np.cumsum(f) / SR
