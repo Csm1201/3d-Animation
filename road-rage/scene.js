@@ -13,12 +13,18 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const STORY = 38; // story-time length; all choreography below is in story time
 // [story, film] knots: slows the stopped-car honk, the reveal, the frozen pause and the slow turn
 // [story, film] keyframes. The film opens cold on the first brake check (story START), no title card.
+// Hook: a flash-forward teaser plays first (film 0..TEASE): tight on Dale as Brenda's shadow rises over
+// him while she unfolds out of her car (story TS0..TS1). She is never in frame. Then hard cut to the story.
+const TEASE = 2.8, TS0 = 20.25, TS1 = 21.85;
 const START = 3.0;
 const WARP = [[0, 0], [11.7, 11.7], [12.0, 13.0], [20.1, 21.1], [22.3, 24.2], [24.7, 27.4], [27.3, 30.7], [STORY, 39.8]]
-  .filter(([st]) => st > START).map(([st, f]) => [st, f - START]);
-WARP.unshift([START, 0]);
+  .filter(([st]) => st > START).map(([st, f]) => [st, f - START + TEASE]);
+WARP.unshift([START, TEASE]);
+// no end card: cut out a beat after the final meep (story END), keeping the last segment's speed
+const END = 35.0;
+{ const [s0, f0] = WARP[WARP.length - 2], [s1, f1] = WARP[WARP.length - 1]; WARP[WARP.length - 1] = [END, f0 + (f1 - f0) * (END - s0) / (s1 - s0)]; }
 export const DURATION = WARP[WARP.length - 1][1];
-const toStory = (f) => { for (let i = 1; i < WARP.length; i++) if (f <= WARP[i][1]) { const [s0, f0] = WARP[i - 1], [s1, f1] = WARP[i]; return s0 + (s1 - s0) * (f - f0) / (f1 - f0); } return STORY; };
+const toStory = (f) => { if (f < TEASE) return TS0 + (TS1 - TS0) * f / TEASE; for (let i = 1; i < WARP.length; i++) if (f <= WARP[i][1]) { const [s0, f0] = WARP[i - 1], [s1, f1] = WARP[i]; return s0 + (s1 - s0) * (f - f0) / (f1 - f0); } return END; };
 const toFilm = (s) => { for (let i = 1; i < WARP.length; i++) if (s <= WARP[i][0]) { const [s0, f0] = WARP[i - 1], [s1, f1] = WARP[i]; return f0 + (f1 - f0) * (s - s0) / (s1 - s0); } return DURATION; };
 const params = new URLSearchParams(location.search);
 const CAPTURE = params.has('capture');
@@ -960,6 +966,12 @@ function shake(t) {
   for (const [t0, a] of SHAKES) if (t >= t0) s += a * Math.exp(-(t - t0) * 7);
   return [s * Math.sin(t * 61), s * Math.sin(t * 47 + 1)];
 }
+const SUN_TEASE = new THREE.Vector3(1, 0.13, 0.04).normalize(); // very low, straight through her onto him
+function teaserCam(film, S) {
+  // in front of Dale, between him and her, looking back at his face; slow push in
+  const u = smooth(seg(film, 0, TEASE)), g = S.gp;
+  return { pos: new THREE.Vector3(g.x + 1.95 - 0.4 * u, 1.0, g.z - 0.35 + 0.1 * u), look: new THREE.Vector3(g.x, 1.5 + 0.05 * u, g.z), fov: 38 };
+}
 function cameraAt(t, S) {
   const { fp, pp, gp, lp } = S;
   const mid = (fp.x + pp.x) / 2;
@@ -1051,7 +1063,6 @@ function frontRoll(t) {
 function fullFrontPose(t) { const p = frontPose(t); p.bodyY = frontBodyY(t); return p; }
 function fullPlayerPose(t) { const p = playerPose(t); p.bodyY = 0; if (t > T.pDoorOpen[0] && t < T.standUp[1]) p.bodyY = -0.02 * Math.sin(seg(t, 12.5, 13.45) * PI); return p; }
 
-const endEl = document.getElementById('endcard');
 const scrub = document.getElementById('scrub'), timeEl = document.getElementById('time');
 let stageW = 1280, stageH = 720;
 
@@ -1084,19 +1095,20 @@ export function renderAt(film) {
   placeRoot(lady, l.x, l.y, l.z, l.yaw); applyPose(lady, l.pose); ladyExtras(t);
 
   const S = { fp, pp, gp: guy.root.position, lp: lady.root.position };
-  const cam = cameraAt(t, S);
+  const tease = film < TEASE;
+  const cam = tease ? teaserCam(film, S) : cameraAt(t, S);
   camera.position.copy(cam.pos); camera.lookAt(cam.look);
   if (camera.fov !== cam.fov) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
-  // sun & shadows follow the action
+  // sun & shadows follow the action (in the teaser the sun sits low behind Brenda so her shadow falls on Dale)
+  const sd = tease ? SUN_TEASE : SUN_DIR;
   sun.target.position.set(cam.look.x, 0, LZ);
-  sun.position.set(cam.look.x + SUN_DIR.x * 60, SUN_DIR.y * 60, LZ + SUN_DIR.z * 60);
+  sun.position.set(cam.look.x + sd.x * 60, sd.y * 60, LZ + sd.z * 60);
   scene.userData.dome.position.copy(camera.position);
 
   scene.updateMatrixWorld();
   grade.uniforms.time.value = Math.floor(film * 30) / 30;
   composer.render();
   updateBubbles(t);
-  endEl.style.opacity = t > 34.95 ? 1 : 0; // hard cut after the meep
   if (!CAPTURE) { scrub.value = film; timeEl.textContent = `${film.toFixed(1)} / ${DURATION.toFixed(1)}`; }
 }
 
@@ -1129,6 +1141,7 @@ function buildEvents() {
     last = k;
   }
   for (const e of ev) { if (e.d) e.d = toFilm(e.t + e.d) - toFilm(e.t); e.t = toFilm(e.t); }
+  ev.push({ t: 0.0, type: 'drone', d: TEASE - 0.1 }, { t: 0.05, type: 'thud', v: 0.6 }, { t: 1.4, type: 'thud', v: 0.45 });
   return ev.sort((a, b) => a.t - b.t);
 }
 

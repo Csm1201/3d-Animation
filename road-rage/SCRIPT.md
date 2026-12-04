@@ -1,11 +1,17 @@
 # ROAD RAGE
-*A 3D animated short. Running time 36.8 s. Spoken dialogue (voice files in `audio/`), SFX and stings; no on-screen text except THE END; no title card, it opens cold on the first brake check. Look: golden hour, a low warm sun, long shadows and haze. Shooting script, revision 5. Film timecodes below are from the original 39.8 s cut; subtract 3 s.*
+*A 3D animated short. Running time 36.8 s. Spoken dialogue (voice files in `audio/`), SFX and stings; no on-screen text except THE END; no title card. It opens on a 2.8 s flash-forward hook, then cuts to the first brake check, and ends on her wave with no end card. Look: golden hour, a low warm sun, long shadows and haze. Shooting script, revision 5. Film timecodes below are from the original 39.8 s cut; subtract 3 s.*
 
 ## Characters
 - **DALE** (30s): average height, sky-blue tee, jeans, sneakers. A man whose whole personality is his horn. Drives a clean blue sedan, plate **HONK 4U**.
 - **BRENDA**: about 2.5 m tall in red stilettos. Built like a vending machine that does deadlifts. Magenta tank top, blonde bouffant, hoop earrings, red lipstick. Drives a pink beater with a teal replacement door, a primer-grey hood, plate **8RK 2T1**, and a little **rainbow pride flag** clipped to the rear window that flaps when she drives. The fair clues: the car sags toward the driver's side, and there's an **I ♥ LEG DAY** bumper sticker.
 
 ---
+
+## HOOK
+
+**0. FLASH-FORWARD. LOW ANGLE ON DALE (0:00–0:02.8)**
+Close on Dale, lit by the low sun, staring up at something off-screen. A huge shadow climbs up his body and swallows his face. We never see who's casting it. Low drone, two heavy thuds.
+**HARD CUT** to:
 
 ## ACT ONE: THE DRIVE (THE HONKS BUILD IN THREE STEPS)
 
@@ -63,4 +69,4 @@ His car **reverses** away. Brenda gives a sweet finger-wave. It's the only line 
 Beat. Then, from inside his car, the softest horn tap in history:
 > *meep.*
 
-**HARD CUT TO BLACK: THE END.**
+**CUT** on her wave. No end card.
