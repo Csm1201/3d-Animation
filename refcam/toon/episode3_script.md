@@ -84,7 +84,7 @@
 - #4 mimes a "ball" swipe with his hand, palms open, all innocence.
 - #8 points at the goal, then at #9 on the floor.
 - The ref's open palms come up in the bottom corners: "back off".
-- In the background, #9 is still down, and the physio is running on.
+- In the background, #9 is still down, clutching his ankle. The camera cuts to him under "Does that make it fair?".
 
 **SOUND:**
 - the teal end chanting "OFF! OFF!"
@@ -142,7 +142,7 @@ The restart is a direct free kick to teal where the trailing leg made contact, 2
     - His trailing leg hooks #9's standing ankle.
     - #9 does a full cartwheel fall and lands on his side.
   - **The blocked live view:** #4's body passes between the ref and the ball at the moment of contact.
-  - **Others:** a lime-green goalkeeper kit; the keeper smothering the loose ball; a physio running on in the background.
+  - **Others:** a lime-green goalkeeper kit; the keeper smothering the loose ball; a spray of turf where the slide bites.
 - **Shot timeline:** live 1.6–9.8, replay 6.8–9.8 (inside the 0.25× section), live 9.8–15.6, freeze 15.6–23.2. The opening hook reuses the replay frames, as in episodes 1 and 2.
 - **The tackle must be clearly outside the box** (about 2 m from the line, with the line visible in the replay), so the debate stays on "ball or man" and not "penalty or not".
 - **No score anywhere**, as in episodes 1 and 2.
