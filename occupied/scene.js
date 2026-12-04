@@ -683,13 +683,98 @@ const gaz = makePerson({ skin: 0xf2a98a, top: 0xf4f4ef, bottom: 0xb3a27a, shoe: 
 const granny = makePerson({ skin: 0xf0cfb8, top: 0xb9a3d6, bottom: 0xd9a3ad, skirt: 0xd9a3ad, shinColor: 0xc9a27e, shoe: 0x151515, hair: 0xf2f0ec, hairStyle: 'perm', glasses: true, pearls: true, handbag: true, hanky: true, sleeves: true, lips: 0xb5656a, scale: 0.75 });
 scene.add(gaz.root, granny.root);
 
+// ───────────── festival-goers: chatting groups, people with drinks, walkers; the ones nearest the booth react to the haze
+const crowd = (() => {
+  const R = rng(77);
+  const pick = (a) => a[Math.floor(R() * a.length)];
+  const tops = [0xe63946, 0x2a9d8f, 0xf4a261, 0x264653, 0xffffff, 0x111111, 0x8ecae6, 0xffb703, 0x9b5de5, 0x06d6a0, 0xef476f, 0x3a86ff];
+  const bottoms = [0x2f3f66, 0x1f1f1f, 0x6b5b3e, 0x3d5a80, 0xc9b38a, 0x4a4a4a];
+  const skins = [0xf0c29a, 0xe0ac84, 0xc98b62, 0x8d5a3b, 0xf6d3b5, 0x6b4029];
+  const hairs = [0x2a1a10, 0x4a2f1b, 0xf3d36b, 0x111111, 0x9a5a2a, 0xd9d4cc];
+  const people = [];
+  const add = (x, z, yaw, kind, extra = {}) => {
+    const r = makePerson({ skin: pick(skins), top: pick(tops), bottom: pick(bottoms), shoe: pick([0xeeeeee, 0x222222, 0x7a4a2a]), hair: pick(hairs),
+      sleeves: R() < 0.5, bareShins: R() < 0.35, hairStyle: R() < 0.25 ? 'big' : undefined, skirt: R() < 0.15 ? pick(tops) : undefined, scale: 0.92 + R() * 0.14 });
+    const cup = R() < 0.45;
+    if (cup) mesh(r.elbow.R, new THREE.CylinderGeometry(0.04, 0.032, 0.13, 12), std(pick([0xd62f2f, 0xf2c230, 0xffffff, 0x2f6fd6]), 0.5), [0, -0.31, 0.04]);
+    scene.add(r.root);
+    people.push({ r, x, z, yaw, kind, cup, ph: R() * 10, talk: R(), ...extra });
+  };
+  const groups = [[-5.2, -4.6, 3], [4.6, -6.2, 4], [-9.2, -1.2, 3], [9.8, 2.8, 3], [12.5, -3.2, 2], [-2.6, -10.5, 4], [6.2, -12, 3],
+    [-12, -7.5, 3], [15.5, 6.5, 3], [2.4, -8.0, 2], [18.5, -0.5, 3], [-7.5, -15, 3], [11, -16, 4], [-16, -2.5, 2], [21, 9, 3]];
+  for (const [cx, cz, n] of groups) for (let i = 0; i < n; i++) {
+    const a = (i / n) * 2 * PI + R(), rr = 0.55 + R() * 0.25;
+    const x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
+    add(x, z, Math.atan2(cx - x, cz - z), 'stand');
+  }
+  // walkers crossing far behind
+  for (let i = 0; i < 5; i++) add(0, -14 - i * 1.7, 0, 'walk', { lane: -14 - i * 1.7, speed: (R() < 0.5 ? 1 : -1) * (0.9 + R() * 0.4), off: R() * 40 });
+  return people;
+})();
+function updateCrowd(t) {
+  for (const p of crowd) {
+    let x = p.x, z = p.z, yaw = p.yaw, pose;
+    if (p.kind === 'walk') {
+      x = ((p.off + p.speed * t + 30) % 60 + 60) % 60 - 30; z = p.lane; yaw = p.speed > 0 ? PI / 2 : -PI / 2;
+      pose = P.walk((t + p.ph) * 6.5, 0.45, 0.6);
+    } else {
+      pose = P.stand();
+      pose.spineZ = 0.03 * Math.sin(t * 1.3 + p.ph); pose.headY = 0.25 * Math.sin(t * 0.7 + p.ph * 2);
+      if (p.talk > 0.6) { const g = Math.max(0, Math.sin(t * 1.1 + p.ph)); pose.aLX = -0.7 * g; pose.eLX = -0.9 * g; pose.mouth = 0.3 * g * Math.abs(Math.sin(t * 13)); }
+      if (p.cup) { pose.aRX = -0.45; pose.eRX = -1.35 + 0.25 * Math.max(0, Math.sin(t * 0.9 + p.ph)); pose.aRZ = -0.05; }
+      // the haze reaches the nearest groups: hand over the face, turn away, back off
+      const d = Math.hypot(p.x, p.z);
+      if (d < 11) {
+        const r0 = 22.7 + d * 0.13, u = sseg(t, r0, r0 + 0.6);
+        if (u > 0) {
+          pose.aLX = lerp(pose.aLX, -2.1, u); pose.eLX = lerp(pose.eLX, -2.3, u); pose.aLZ = lerp(pose.aLZ, -0.2, u); pose.headX = 0.15 * u; pose.brow = -u;
+          const away = Math.atan2(p.x, p.z);
+          yaw = lerp(p.yaw, away + (Math.abs(away - p.yaw) > PI ? 2 * PI * Math.sign(p.yaw - away) : 0), sseg(t, r0 + 0.2, r0 + 1.0));
+          const back = 1.4 * sseg(t, r0 + 0.5, r0 + 3.5);
+          x += Math.sin(away) * back; z += Math.cos(away) * back;
+          const stepping = t > r0 + 0.5 && t < r0 + 3.5;
+          if (stepping) { const w = P.walk((t - r0) * 7, 0.35, 0.3); for (const k of ['lLX', 'lRX', 'kL', 'kR', 'hipDrop']) pose[k] = w[k]; }
+        }
+      }
+    }
+    placeRoot(p.r, x, 0, z, yaw); applyPose(p.r, pose);
+  }
+}
+
+// festival dressing: food stalls with striped awnings, a small stage, festoon lights
+{
+  const R = rng(91);
+  const awningTex = (c1, c2) => { const c = document.createElement('canvas'); c.width = 128; c.height = 8; const g = c.getContext('2d'); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? c1 : c2; g.fillRect(i * 16, 0, 16, 8); } const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx; };
+  const stall = (x, z, ry, c1, c2) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+    mesh(g, boxG(3, 1.1, 1.4), std(0xf1e7d0, 0.8), [0, 0.55, 0]);
+    mesh(g, boxG(3, 0.08, 1.5), std(0x6b4a2e, 0.7), [0, 1.12, 0.05]);
+    for (const sx of [-1.45, 1.45]) for (const sz of [-0.65, 0.65]) mesh(g, new THREE.CylinderGeometry(0.04, 0.04, 2.4, 6), std(0xdddddd, 0.4, 0.6), [sx, 1.2, sz]);
+    mesh(g, boxG(3.2, 0.06, 1.9), new THREE.MeshStandardMaterial({ map: awningTex(c1, c2), roughness: 0.8 }), [0, 2.42, 0.2], [0.18, 0, 0]);
+    mesh(g, boxG(3, 1.0, 0.05), std(0x3b3b3b, 0.7), [0, 1.85, -0.65]);
+  };
+  stall(-8.5, -9.5, 0.4, '#e63946', '#fff'); stall(9.5, -10.5, -0.35, '#2a9d8f', '#fff'); stall(16, -6, -0.9, '#ffb703', '#fff');
+  // stage with truss + speakers, far back
+  const st = new THREE.Group(); st.position.set(-2, 0, -26); scene.add(st);
+  mesh(st, boxG(10, 1.2, 5), std(0x2b2b2b, 0.8), [0, 0.6, 0]);
+  for (const x of [-4.8, 4.8]) { mesh(st, boxG(0.3, 6, 0.3), std(0x9a9a9a, 0.4, 0.8), [x, 3.6, 2]); mesh(st, boxG(1, 1.6, 0.9), std(0x111111, 0.6), [x * 0.85, 2.0, 1.8]); }
+  mesh(st, boxG(9.9, 0.3, 0.3), std(0x9a9a9a, 0.4, 0.8), [0, 6.6, 2]);
+  mesh(st, boxG(9.6, 4.6, 0.1), std(0x1a2a6c, 0.7), [0, 3.6, -2.3]);
+  // festoon lights (warm bulbs) on a long sagging line behind everything
+  const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff2c4, emissive: 0xffc46a, emissiveIntensity: 2.2 });
+  for (const [ax, az, bx, bz] of [[-14, -13, 14, -14], [-20, -4, -9, -12]]) {
+    for (let i = 0; i <= 26; i++) { const u = i / 26, sag = 0.9 * 4 * u * (1 - u); mesh(scene, sphG(0.06, 8, 6), bulbMat, [lerp(ax, bx, u), 4.2 - sag, lerp(az, bz, u)]).castShadow = false; }
+    for (const [px, pz] of [[ax, az], [bx, bz]]) mesh(scene, new THREE.CylinderGeometry(0.06, 0.08, 4.3, 8), std(0x8a6a48, 0.9), [px, 2.15, pz]);
+  }
+}
+
 // ───────────── timeline (story seconds) ─────────────
 const KNOCK = [0, 1.1], CLEAR = [0.55, 1.9];
 const VOICE = [
   { name: 'gaz-mate', t: 6.1, d: 1.36, who: 'gaz' },
   { name: 'gaz-piss', t: 9.1, d: 2.3, who: 'gaz' },
   { name: 'gaz-birth', t: 12.75, d: 2.51, who: 'gaz' },
-  { name: 'granny-yours', t: 19.6, d: 1.46, who: 'granny' },
+  { name: 'granny-yours', t: 19.6, d: 1.7, who: 'granny' },
   { name: 'gaz-hold', t: 26.6, d: 4.47, who: 'gaz' },
 ];
 const talking = (who, t) => VOICE.some((v) => v.who === who && t >= v.t && t <= v.t + v.d);
@@ -931,6 +1016,7 @@ export function renderAt(film) {
   updateHaze(t, 30.4);
   updateBunting(t, 0.45 * sseg(t, 24.0, 25.0));
 
+  updateCrowd(t);
   const g = gazState(t);
   gaz.root.visible = g.visible;
   placeRoot(gaz, g.x, 0, g.z, g.yaw); applyPose(gaz, g.pose);
@@ -1126,7 +1212,7 @@ function makeSynth(ctx, out, voiceBufs = {}) {
   function ambience(from, base) {
     // distant crowd murmur + a wheezy fairground organ that goes out of tune at the end
     const end = base + (DURATION - from);
-    const n = noise(), nf = bp(450, 0.6), ng = gain(0.035); n.connect(nf); nf.connect(ng); ng.connect(out); n.start(base); n.stop(end);
+    const n = noise(), nf = bp(450, 0.6), ng = gain(0.07); n.connect(nf); nf.connect(ng); ng.connect(out); n.start(base); n.stop(end);
     const tune = [[392, 494, 587], [349, 440, 523], [330, 392, 494], [349, 440, 587]];
     for (let k = 0; ; k++) {
       const st = k * 1.6; if (st >= DURATION) break;
