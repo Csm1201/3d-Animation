@@ -6,9 +6,9 @@
  * No religion; rifles slung or held low, never aimed at him (none at all in the square); he's never hurt; he wins.
  */
 import React from 'react';
-import {to3} from '../../character3d/common';
+import {canvasTex, once} from '../../character3d/common';
 import {AbsoluteFill, Audio, Freeze, Sequence, getInputProps, staticFile, useCurrentFrame} from 'remotion';
-import {IcosahedronGeometry, MeshBasicMaterial} from 'three';
+import {IcosahedronGeometry, MeshBasicMaterial, MeshStandardMaterial} from 'three';
 import {BodySpec, idleSpec} from '../../core/sportPoses';
 import {Cam} from '../../character3d/stage';
 import {Style} from '../../character3d/Worker3D';
@@ -44,9 +44,9 @@ const T_TRAP = 19.9; // him: "No. It's a trap. Don't do it." (3.0)
 const D1 = 23.0; // insert: the boss scratches his beard
 const D2 = 23.85; // him again
 const T_BREA = 24.0; // him: "Breathe. Just... breathe." (3.24)
-const D3 = 27.3; // insert: the boss clips on a neon fanny pack
+const D3 = 27.3; // insert: the boss holds up a 'No.1 FEMINIST' sign and does the 'clock it' point
 const D4 = 28.1; // him: the twitch (freeze)
-const T_PACK = 28.5; // him: "...A FANNY PACK?! Over the ROBE?!" (2.93)
+const T_PACK = 28.3; // him: "...Number one FEMINIST?! YAAS, QUEEN!" (3.58)
 const E0 = 31.4; // he caves: the sprint
 const T_SIT = 32.1; // him: "Oh honey, NO. Sit DOWN." (2.85)
 const T_SPIN = 34.6; // the boss spins once on the crate (the hook opens mid-spin)
@@ -66,7 +66,7 @@ const HOOK_T = T_NOW - 0.45; // the hook plays the makeover from here: mid-motio
 // ---------------------------------------------------------------- cast
 /** Him: back in his own look: pink shades, pink boa, the cream robe with the pink trim. */
 const ME: Style = {...HIM(true), kit: {...HIM(true).kit!, shirt: '#f3ede2', trim: '#ff4fa8'}, hat: {kind: 'turban', color: '#1a1a1c', band: '#ff4fa8'}};
-/** The trap outfit: purple floral robe, orange sleeves and trim, white socks with sandals, a neon fanny pack (from Day 8), the frizzy beard he trimmed himself. */
+/** The trap outfit: purple floral robe, orange sleeves and trim, white socks with sandals the frizzy beard he trimmed himself. */
 const TRAP: Style = BOSS('frizz', {
   kit: {shirt: '#7b2fa0', shorts: '#7b2fa0', socks: '#ffffff', trim: '#ff7a1a', longSleeves: true, trousers: false, robe: true, pattern: 'floral'},
   hat: {kind: 'turban', color: '#9ee34a', band: '#ff7a1a'},
@@ -97,15 +97,41 @@ const SprayBottle: React.FC = () => (
     <mesh geometry={boxG(0.035, 0.03, 0.025)} material={flat('#ffffff', 0.4)} position={[0.01, 0.07, 0]} />
   </group>
 );
-/** The final straw: a neon fanny pack, worn over the robe. */
-const FannyPack: React.FC = () => (
-  <group>
-    <mesh geometry={boxG(0.13, 0.13, 0.3)} material={flat('#d8ff1f', 0.45)} castShadow />
-    <mesh geometry={boxG(0.135, 0.025, 0.31)} material={flat('#ff2fa0', 0.5)} position={[0, 0.02, 0]} />
-    <mesh geometry={boxG(0.02, 0.05, 0.07)} material={flat('#1b1b1b', 0.4)} position={[0.07, -0.01, 0]} />
-    <mesh geometry={boxG(0.03, 0.05, 0.46)} material={flat('#1b1b1b', 0.6)} position={[-0.13, 0, 0]} />
-  </group>
-);
+/** The final straw: a hand-made "No.1 FEMINIST" sign, held up high. Faces +x (the actor's front). */
+const signMat = () =>
+  new MeshStandardMaterial({
+    roughness: 0.7,
+    map: once('feministSign', () =>
+      canvasTex(640, 440, (g) => {
+        g.fillStyle = '#fff7fb';
+        g.fillRect(0, 0, 640, 440);
+        g.strokeStyle = '#ff2fa0';
+        g.lineWidth = 26;
+        g.strokeRect(13, 13, 614, 414);
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillStyle = '#ff2fa0';
+        g.font = '900 150px "Arial Black", Arial, sans-serif';
+        g.fillText('No.1', 320, 150);
+        g.fillStyle = '#7b2fa0';
+        g.font = '900 104px "Arial Black", Arial, sans-serif';
+        g.fillText('FEMINIST', 320, 310);
+      }),
+    ),
+  });
+let SIGN_MAT: MeshStandardMaterial | null = null;
+const Sign: React.FC = () => {
+  SIGN_MAT = SIGN_MAT ?? signMat();
+  return (
+    <group>
+      <mesh geometry={boxG(0.025, 0.42, 0.025)} material={flat('#c89a5a', 0.8)} position={[0, -0.12, 0]} />
+      <mesh geometry={boxG(0.02, 0.4, 0.58)} material={flat('#fff7fb', 0.7)} position={[0, 0.2, 0]} castShadow />
+      <mesh geometry={planeG} material={SIGN_MAT} position={[0.012, 0.2, 0]} rotation={[0, Math.PI / 2, 0]} scale={[0.56, 0.385, 1]} />
+    </group>
+  );
+};
+/** The "clock it" point: one long finger out of the fist. */
+const Finger: React.FC = () => <mesh geometry={boxG(0.15, 0.035, 0.035)} material={flat('#c98a5e', 0.6)} position={[0.08, 0, 0]} />;
 const Mirror: React.FC = () => (
   <group rotation={[0, 0, 0.2]}>
     <mesh geometry={boxG(0.025, 0.12, 0.025)} material={flat('#d4a63a', 0.4, 0.5)} position={[0, 0.02, 0]} />
@@ -170,8 +196,6 @@ const Mist: React.FC<{t: number}> = ({t}) => {
 
 const groundOcc = keep('groundOcc', () => new MeshBasicMaterial({colorWrite: false}));
 // ---------------------------------------------------------------- the square: boss on a crate, four barrels around him
-const PACK_FWD = 0.2;
-const PACK_UP = 0.1;
 const BOSS_AT = {x: 0, z: 0};
 const BARRELS = [
   {x: -1.35, z: -0.35, man: 0},
@@ -276,7 +300,8 @@ const Square: React.FC<{t: number; frame: number; cam: Cam; showHim: boolean; ch
   const groomed = t > T_GONE;
   const grooming = t > T_SIT - 0.1 && t < T_NOW + 0.3;
   const buckling = t > D3 && t < D4 + 0.2;
-  const packOn = t > D3 + 0.1 && !fixed;
+  const signOn = t > D3 + 0.1 && !fixed;
+  const raise = smooth(clamp01((t - D3) / 0.3));
   const scratching = t > D1 && t < D2;
   const peekK = Math.sin(Math.PI * clamp01((t - T_PEEK) / 0.9));
   // him: sprinting from the palm, grooming, spraying, gone
@@ -331,17 +356,19 @@ const Square: React.FC<{t: number; frame: number; cam: Cam; showHim: boolean; ch
           x={0}
           z={0}
           y={0.02}
-          yaw={bossMirror ? yawTo(0.35, 1) : yawTo(0, 1)}
+          yaw={bossMirror ? yawTo(0.35, 1) : signOn && t < T_SIT ? yawTo(0.75, 1) : yawTo(0, 1)}
           spec={
             buckling
-              ? {...SITTING, lean: 4, headTilt: -14, nearArm: [30, 82], farArm: [30, 82]}
+              ? {...SITTING, lean: 2, headTilt: -6, nearArm: [lerp(60, 125, raise), lerp(120, 25, raise)], farArm: [lerp(60, 85, raise) + 6 * Math.sin(t * 14), lerp(120, 8, raise)]}
               : scratching
                 ? {...SITTING, lean: 2, headTilt: -8, nearArm: [115 + 10 * Math.sin(t * 22), 150], farArm: [60, 120]}
                 : bossMirror
                   ? {...SITTING, lean: 2, headTilt: lookMirror ? 10 : -2, nearArm: [75, 25], farArm: [40, 60]}
                   : t > T_NOW - 0.2 && t < T_CLEAR
                     ? {...SITTING, lean: -6, nearArm: [40, 50], farArm: [40, 50]}
-                    : {...SITTING, lean: 0, nearArm: [60, 120], farArm: [60, 120]}
+                    : signOn
+                      ? {...SITTING, lean: 0, nearArm: [125, 25], farArm: [85 + 6 * Math.sin(t * 14), 8]}
+                      : {...SITTING, lean: 0, nearArm: [60, 120], farArm: [60, 120]}
           }
           frame={frame}
           look={
@@ -355,7 +382,8 @@ const Square: React.FC<{t: number; frame: number; cam: Cam; showHim: boolean; ch
           {(pose) => (
             <>
               {bossMirror ? <group position={faceAt(pose, -0.4, 2.1, 1.9)} rotation={[0, -0.9, 0]}><Mirror /></group> : null}
-              {packOn ? <group position={to3(pose.pelvis, 0).add(v3(PACK_FWD, PACK_UP, 0))} scale={1 + 0.25 * Math.max(0, 1 - (t - D3 - 0.1) / 0.25)}><FannyPack /></group> : null}
+              {signOn ? <group position={handLocal(pose, false)} scale={1.25 + 0.3 * Math.max(0, 1 - (t - D3 - 0.1) / 0.25)}><Sign /></group> : null}
+              {signOn && t < T_NOW - 0.2 ? <group position={handLocal(pose, true)}><Finger /></group> : null}
             </>
           )}
         </Actor>
@@ -405,7 +433,7 @@ const ShotResist: React.FC = () => {
     return <Square t={t} frame={frame} showHim={false} cam={{position: v3(0.6, 1.35, 3.6), target: v3(0, 1.0, 0), fov: 48}} />;
   }
   if (t >= D3 && t < D4) {
-    return <Square t={t} frame={frame} showHim={false} cam={{position: v3(1.2, 1.3, 3.2), target: v3(0.05, 0.9, 0), fov: 48}} />;
+    return <Square t={t} frame={frame} showHim={false} cam={{position: v3(0.9, 1.7, 3.9), target: v3(0.0, 1.38, 0), fov: 50}} />;
   }
   const beat = t < D1 ? 0 : t < D3 ? 1 : 2;
   const bino = beat === 0 ? t < T_TRAP + 0.5 : beat === 1 ? false : t < D4 + 0.25;
@@ -424,8 +452,8 @@ const ShotResist: React.FC = () => {
       ? {...STARE, brows: 0.9, browLift: 0.9, mouth: 'flat' as const, pupils: 0.8, ...mouth(t, talking(t, T_TRAP, 2.9), 11)}
       : beat === 1
         ? {...STARE, eyesClosed: Math.sin(t * 1.3) > -0.2, brows: 0.6, browLift: 0.6, mouth: 'flat' as const, ...mouth(t, talking(t, T_BREA, 3.2), 8)}
-        : {...JOY, mouthOpen: talking(t, T_PACK, 2.7) ? 0.4 + 0.35 * Math.abs(Math.sin(t * 13)) : 0.5};
-  const cam: Cam = {position: v3(HIDE.x + 3.3, 1.5, HIDE.z + 0.35), target: v3(HIDE.x, 1.05, HIDE.z), fov: 50};
+        : {...JOY, mouthOpen: talking(t, T_PACK, 3.5) ? 0.4 + 0.35 * Math.abs(Math.sin(t * 13)) : 0.5};
+  const cam: Cam = {position: v3(HIDE.x + 3.4, 1.7, HIDE.z + 0.35), target: v3(HIDE.x, 1.4, HIDE.z), fov: 50};
   return (
     <Square t={t} frame={frame} showHim={false} cam={cam}>
       <Palm x={HIDE.x + 0.45} z={HIDE.z - 0.45} s={0.75} t={t} i={2} />
@@ -677,7 +705,7 @@ export const GayCampTrap: React.FC = () => {
       {A('gaycamp/wind.wav', T_WEED - 0.2, 0.45, {dur: 2.0})}
       {A('gaycamp4/trap.mp3', T_TRAP, 1.5)}
       {A('gaycamp4/breathe.mp3', T_BREA, 1.5)}
-      {A('gaycamp4/pack.mp3', T_PACK, 1.6)}
+      {A('gaycamp4/yaas.mp3', T_PACK, 1.6)}
       {A('gaycamp2/knock.wav', D3 + 0.1, 0.55)}
       {A('gaycamp/run.wav', E0, 0.5, {dur: 0.8})}
       {A('gaycamp4/sitdown.mp3', T_SIT, 1.4)}

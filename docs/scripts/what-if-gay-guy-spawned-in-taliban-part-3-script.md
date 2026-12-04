@@ -20,7 +20,7 @@ About 45 s, vertical, in the same look as Parts 1 and 2 (`renders/camp-part-2.mp
   - a purple floral robe with orange trim (no vest: it read as clutter in the stills);
   - a lime-green turban with an orange band;
   - white socks with sandals;
-  - on Day 8, a neon-yellow fanny pack with a pink stripe, worn over the robe (the final straw);
+  - on Day 8, a hand-made "No.1 FEMINIST" sign he holds up high while doing the "clock it" point (the final straw);
   - a lopsided beard he trimmed himself.
 
   He's dead serious about it.
@@ -34,7 +34,7 @@ About 45 s, vertical, in the same look as Parts 1 and 2 (`renders/camp-part-2.mp
 | 8.5-12.5 | **The reveal.** The boss walks into frame, hands on hips, in the purple floral robe and lime turban, with socks and sandals and the lopsided beard. Freeze-frame with a flash. The fighters stare. | Day 7. **The plan.** | A sad trombone sting. Fighter: "Boss... you look terrible." Boss (proud): "Good." |
 | 12.5-12.9 | Black. | Day 8 | |
 | 12.9-19.0 | **The trap.** The village square, wide. The boss sits alone on a crate in the sun, arms folded. Four barrels stand around him. One lid lifts an inch and two eyes peek out, then it shuts. A tumbleweed rolls past. | Day 8. **The trap.** | Tense pulse, crickets. A barrel lid clunks. |
-| 19.0-28.5 | **He resists**, quick beats. Behind a palm, in pink shades, he peers through binoculars. (1) He spots the outfit and grips the palm: "No. It's a trap. Don't do it." (2) The boss scratches his beard, which makes it worse. He bites the boa: "Breathe. Just breathe." (3) Insert: the boss clips a neon fanny pack on over the robe (a buckle click). Snap zoom on his face, which twitches. Freeze-frame. "...A FANNY PACK?! Over the ROBE?!" | Day 8. **The trap.** (counter "TIMES HE RESISTED": 1 → 2 → 3) | Sneaky pizzicato, getting faster. His lines get more strained each time. |
+| 19.0-28.5 | **He resists**, quick beats. Behind a palm, in pink shades, he peers through binoculars. (1) He spots the outfit and grips the palm: "No. It's a trap. Don't do it." (2) The boss scratches his beard, which makes it worse. He bites the boa: "Breathe. Just breathe." (3) Insert: the boss holds up a "No.1 FEMINIST" sign and points at him, "clock it" style (a pop). Snap zoom on his face, which twitches. Freeze-frame. "...Number one FEMINIST?! YAAS, QUEEN!" | Day 8. **The trap.** (counter "TIMES HE RESISTED": 1 → 2 → 3) | Sneaky pizzicato, getting faster. His lines get more strained each time. |
 | 28.5-34.0 | **He caves; the hook paid off.** He sprints across the square and the boss doesn't even see him coming. Comb and brush blur; the boss spins on the crate once. The beard is suddenly perfect and the outfit swaps to a smart, glam look. The four barrel lids blast up and the fighters lunge: "NOW!" | Day 8. **The trap.** (counter flips to red "CAVED") | Him: "Oh honey, NO. Sit DOWN." A disco stab on each brush stroke. Fighters: "NOW!" Lids pop. |
 | 34.0-39.5 | **The escape.** Mid-lunge, he spins and spritzes the spray bottle: a pink mist fills the square. Whoosh. It clears and the fighters are frozen, staring at each other. Every one of them now has a perfectly groomed, shining beard. The boss holds a hand mirror, stunned. He's gone. | Day 8. **The trap.** | Spray hiss, a sparkle twinkle, silence. Fighter (touching his beard, quietly): "...Soft." |
 | 39.5-45.0 | **ENDING.** The boss looks at the mirror, then the empty square, then the mirror again. Cut wide: down the dusty road a lone barrel rolls away downhill, a pink boa trailing out of the top. | **Part 4?** | Boss (low): "...Find him." A beat; he glances at the mirror. "...Tomorrow." From inside the rolling barrel, him: "Mwah! Same time next week, boys!" A sparkle sting and a bass hit. |
@@ -52,7 +52,7 @@ In the hook it shows "CAVED".
 
 All are generic vidIQ stock voices, not imitations of anyone. They're the same voices as Part 2:
 - **Him:** Liam.
-  - Camp: "Oh honey, NO. Sit DOWN.", "...A FANNY PACK?! Over the ROBE?!" and "Mwah! Same time next week, boys!"
+  - Camp: "Oh honey, NO. Sit DOWN.", "...Number one FEMINIST?! YAAS, QUEEN!" and "Mwah! Same time next week, boys!"
   - Strained, holding it in: "No. It's a trap. Don't do it." and "Breathe. Just breathe."
 - **Boss:** Haytham, reading Arabic-script spellings so he keeps the accent, with subtitles.
   - Lines: "He cannot resist... bad style.", "So. We give him bad style.", "Good.", "...Find him." and "...Tomorrow."
@@ -89,3 +89,4 @@ All are generic vidIQ stock voices, not imitations of anyone. They're the same v
 - The total runtime is 47 s.
 - Draft 3 (user notes): a "PART 3" badge in the top-right corner throughout, and his final straw is now the boss's neon fanny pack instead of the socks and sandals.
 - Draft 3 (user notes): the title "What if a real gay guy spawned in the Taliban?" shows across the top for the first 3 s only (fades out from 2.6 s); the PART 3 badge stays the whole video.
+- Draft 4 (user notes): the final straw is now the boss holding up a "No.1 FEMINIST" sign with a "clock it" point, and he answers "...Number one FEMINIST?! YAAS, QUEEN!". Every camera is pulled back so the characters are fully in frame (head to toe in the wide and medium shots, nothing under the text overlays).
