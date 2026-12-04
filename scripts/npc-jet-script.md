@@ -4,7 +4,7 @@
 **Logline:** The NPC guards the gate of a military base. The player parachutes in over his head, lands in the cockpit of the only jet and steals it. It is clearly not the first time.
 **Characters:** the NPC as a base guard (camouflage, red beret, sunglasses, radio, iced coffee) · the player (pink hoodie, hood up, a dark void where the face should be; never a face, never a word) under a pink-and-white parachute · a voice on the radio
 **Comedy style:** Weary and deadpan. Everyone knows the military base: you drop in, you take the jet. He is the one man paid to stop it, and he stopped trying long ago. He never lets go of his coffee.
-**Cartoon rule:** Slapstick only. The jet's wing smacks the back of his head and puts him flat on his face; he gets a lump and stars round his head, nothing worse. The blast takes his beret, his hut, his barrier and the lid of his coffee, and leaves him covered in soot.
+**Cartoon rule:** Slapstick only. The jet's wing smacks the back of his head and sends him cartwheeling through the air; he comes down sitting, with a lump and stars round his head, nothing worse. The blast takes his beret, his hut, his barrier and the lid of his coffee, and leaves him covered in soot.
 **Hook (frame 1):** Cold open on the best moment, in slow motion: a fighter jet is taking off right beside him, a pink parachute still streaming from the cockpit, and its wing is about to catch the back of his head. He is facing us with his coffee and has not turned round. The hook ends on the smack. Then rewind.
 
 | Time | Shot | Action | Dialogue / On screen | Sound |
@@ -14,11 +14,11 @@
 | 2.5–5.4 | The gate, from the road | He stands at the barrier with his coffee; the jet is parked behind him. A pink parachute is coming down out of the sky. He looks round at it, then back at us. | NPC: **"Oh, here comes this prick."** (after a sigh) | Wind, the canopy flapping, a sip |
 | 5.4–7.6 | The cockpit | The player drops into the seat, the canopy collapses behind. Four wanted stars pop up over the jet. The alarm starts. | — | A thump, four star pops, a klaxon |
 | 7.6–10.6 | Close on him | He brings the radio up without turning round. Behind him the afterburners light. | NPC: **"He's taking the jet. Yeah. Again."** | Klaxon, engines spooling up |
-| 10.6–12.3 | Low in front of him (the hook shot, full speed) | The jet rolls past and lifts; the wing smacks the back of his head and he goes flat on his face. The blast takes his beret, the barrier, the lid of his coffee, and tips his hut over. | — | Jet roar, a whoosh, a bonk, a thud, the hut going over |
-| 12.3–16.2 | Close on him, what is left of the gate behind | Sitting on the apron, sooty, no beret, a lump on his head and stars circling it. He takes a sip from an empty cup and looks down at it. The radio crackles; he lifts it. | Radio: **"Gate, did you stop him?"** · NPC: **"What the fuck do you think?"** | Wind, bits landing, an empty straw, radio static |
+| 10.6–12.3 | Low in front of him (the hook shot, full speed) | The jet rolls past and lifts; the wing smacks the back of his head and launches him: he tumbles up out of the top of the frame, coffee in hand. The blast takes his beret, the barrier, the lid of his coffee, and tips his hut over. | — | Jet roar, a whoosh, a bonk, a rising whistle, the hut going over |
+| 12.3–16.2 | Close on him, what is left of the gate behind | He drops back into frame and lands sitting, a long way up the road from his gate: sooty, no beret, a lump on his head and stars circling it. He takes a sip from an empty cup and looks down at it. The radio crackles; he lifts it. | Radio: **"Gate, did you stop him?"** · NPC: **"What the fuck do you think?"** | Wind, bits landing, an empty straw, radio static |
 | 16.2–17.1 | **Title card** | Title slams in, five stars pop, episode sticker. | **"LIFE AS A GTA 6 NPC"** · **"EP. 7: THE JET"** | Whoosh, sting |
 
-**Beat:** hook (a jet's wing about to smack his head) → rewind → a parachute: "Oh, here comes this prick." → into the cockpit, four stars → "He's taking the jet. Yeah. Again." → the wing smacks him flat, the blast flattens his gate → "Gate, did you stop him?" / "What the fuck do you think?" → title.
+**Beat:** hook (a jet's wing about to smack his head) → rewind → a parachute: "Oh, here comes this prick." → into the cockpit, four stars → "He's taking the jet. Yeah. Again." → the wing sends him flying, the blast flattens his gate → "Gate, did you stop him?" / "What the fuck do you think?" → title.
 
 **Why it should work:**
 - Frame 1 reads with the sound off: a jet's wing heading for the back of a man's head, and he is drinking coffee.

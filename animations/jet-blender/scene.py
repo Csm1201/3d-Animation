@@ -1,7 +1,7 @@
 """Life as a GTA 6 NPC, Ep. 7: "The Jet". Blender/Cycles scene.
 
 The NPC guards the gate of a military base. The player parachutes in, lands in the cockpit of the only jet, picks up four
-stars and takes off: the wing smacks the back of his head and puts him on his face, and the blast flattens his hut,
+stars and takes off: the wing smacks the back of his head and sends him cartwheeling up the road, and the blast flattens his hut,
 takes his beret and covers him in soot.
 Reuses Ep. 1's materials and character rig from animations/fantastic-blender/scene.py (imported as `base`).
 Story coordinates: x right, y up, z towards the camera; B() converts to Blender.
@@ -31,6 +31,8 @@ TALK_NPC = [(3.4, 5.4), (7.6, 8.7), (9.1, 9.5), (9.8, 10.5), (14.45, 16.15)]
 TOUCH = 6.0                       # the player drops into the cockpit
 ROLL = 10.45                      # the jet starts its take-off run
 PASS = ROLL + .955                # its wing catches the back of his head
+LANDT = PASS + 1.05                # he comes down again, a long way up the road
+AFTER_X, AFTER_Z = -1.0, 8.5
 SEAT_Y = -.84                     # root height of someone sitting on the ground
 NPC_X, NPC_Z = -1.25, 1.5
 JET_X, JET_Z = 1.0, -10.0
@@ -388,26 +390,28 @@ def update(frame):
         talk = ease(prog(s, 7.45, 7.7)) * (1 - ease(prog(s, 10.5, 10.75)))
         head = (.05, -.1 * talk, 0)
     elif s < T['after']:
-        fall = prog(s, PASS, PASS + .34) ** 1.6                  # the wing catches the back of his head: flat on his face
-        head = (.7 * prog(s, PASS, PASS + .06) * (1 - fall), 0, 0); mouth = 4 if fall > 0 else mouth
+        head = (.7 * prog(s, PASS, PASS + .06), 0, 0)
     else:
         a = s - T['after']
-        sip = ease(prog(a, .35, .6)) * (1 - ease(prog(a, 1.1, 1.35)))
+        sip = ease(prog(a, .55, .8)) * (1 - ease(prog(a, 1.2, 1.4)))
         talk = ease(prog(a, 1.85, 2.15))
         look = ease(prog(a, 1.3, 1.6)) * (1 - ease(prog(a, 1.9, 2.1)))
-        head = (.3 * look, .35 * look, 0); sit = True                         # he looks down at the cup: no lid, no coffee
+        head = (.3 * look, .35 * look, 0); sit = True; r = -.12                         # he looks down at the cup: no lid, no coffee
     pose = dict(blend(c['cup'], c['sip'], sip)); pose.update(blend(c['radioR'], c['talkR'], talk))
-    if fall > 0:
-        pose.update(shR=2.6 * fall, shzR=.5 * fall, elR=.3, shL=lerp(pose['shL'], 2.5, fall), elL=lerp(pose['elL'], .3, fall), kneeL=.5 * math.sin(math.pi * fall), kneeR=.2 * fall)
-        root = person_root(NPC_X, .13 * fall, NPC_Z + .1 * fall, rot=(1.5 * fall, r * (1 - fall), 0))
+    fall = prog(s, PASS, LANDT)                             # the wing catches the back of his head and sends him flying
+    if 0 < fall < 1:
+        fp = pose_of('flail', s * 22); fp.update(blend(c['cup'], c['sip'], 0)); pose = fp; mouth = 4; head = (-.2, 0, 0)
+        y = 4.6 * 4 * fall * (1 - fall) + lerp(.3, SEAT_Y, fall)
+        root = person_root(lerp(NPC_X, AFTER_X, fall), y, lerp(NPC_Z, AFTER_Z, fall), rot=(4 * math.pi * fall ** .9, .12, .5 * math.sin(fall * 7)))
     elif sit:
+        sq = math.sin(math.pi * prog(s, LANDT, LANDT + .25)) * .06
         pose.update(hipL=1.52, hipR=1.5, kneeL=.12, kneeR=.3, hipzL=-.14, hipzR=.16)
-        root = person_root(NPC_X, SEAT_Y, NPC_Z + .9, r)
+        root = person_root(AFTER_X, SEAT_Y - sq, AFTER_Z, r)
     else:
         root = person_root(NPC_X, 0, NPC_Z, r)
     P, M = apply_person(npc, root, pose, head, .6 if sip > .5 else mouth)
     hl = to_story(M @ (P['handL'] + Vector((0, 0, .05)))); hr = to_story(M @ (P['handR'] + Vector((0, 0, .04))))
-    cup.matrix_world = Matrix.Translation(B(*hl)) @ Matrix.Rotation(r, 4, 'Z') @ Matrix.Rotation(-.5 * sip - 1.5 * fall, 4, 'X')
+    cup.matrix_world = Matrix.Translation(B(*hl)) @ Matrix.Rotation(r, 4, 'Z') @ Matrix.Rotation(-.5 * sip, 4, 'X')
     lidoff = s >= PASS + .05
     S['cup_lid'].hide_render = lidoff; S['cup_straw'].hide_render = lidoff; S['cup_coffee'].hide_render = lidoff
     S['radio'].matrix_world = Matrix.Translation(B(hr.x, hr.y + .05, hr.z)) @ Matrix.Rotation(r + .3, 4, 'Z') @ Matrix.Rotation(-.35 * talk, 4, 'X')
@@ -460,4 +464,4 @@ def set_camera(t, s):
     if t < T['after']:                                       # the take-off, at full speed
         return aim((-2.1, .8, 5.3), (-.75, 1.85, 0), 54)
     k = prog(t, T['after'], T['title'])                      # what is left of the gate
-    aim((lerp(-.8, -.9, k), .8, lerp(5.0, 4.75, k)), (-1.3, .72, NPC_Z + .9), 40)
+    aim((AFTER_X + lerp(.55, .45, k), .85, AFTER_Z + lerp(3.0, 2.75, k)), (AFTER_X, .72, AFTER_Z), 40)

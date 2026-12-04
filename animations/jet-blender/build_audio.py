@@ -105,7 +105,9 @@ def main():
     add(roar(2.3, PASS - ROLL + .05), ROLL, 1.0)
     add(ep1.whoosh(.5), PASS - .2, .7)
     add(ep1.bonk(), PASS, 1.3)                                                 # the wing meets his head
-    add(ep1.thud(70, .25), PASS + .34, .8)                                     # and his face meets the apron
+    t = tt(.9); f = 500 + 1300 * np.sin(np.pi * t / .9) ** 1.5; ph = 2 * np.pi * np.cumsum(f) / SR
+    add(env(np.sin(ph), .03, .1), PASS + .06, .16)                             # up he goes
+    add(ep1.thud(70, .3), PASS + 1.05, 1.0)                                    # and down again, sitting
     add(ep1.thud(55, .4), PASS + .45, .8)                                      # the hut
     for k in range(5):
         add(blip(500 + 500 * rng.random(), .1, 25) + noise(.1, 1000, 4000)[: int(.1 * SR)] * .5, PASS + .15 + k * .13, .22)   # the barrier
