@@ -553,7 +553,6 @@ function makePerson(o) {
     // traps, pecs, delts — she is built
     mesh(spine, sphG(0.13), skin, [0, tH + 0.05, -0.02], [0, 0, 0], [1.9, 0.75, 1]);
     for (const s of [-1, 1]) mesh(spine, sphG(0.12), top, [s * 0.13, tH - 0.13, 0.14], [0, 0, 0], [1.2, 0.85, 0.6]);
-    mesh(spine, boxG(0.2, 0.22, 0.05), std(0x111111, 0.6), [0, 0.12, 0.13]); // belt-ish waist band
   }
   // neck + head
   const neck = mesh(spine, new THREE.CylinderGeometry(0.055 + 0.04 * M, 0.06 + 0.05 * M, 0.12, 10), skin, [0, tH + 0.06, 0]);
