@@ -1,76 +1,74 @@
-# Correct Calls — Episode 3: "The Throw-In"
+# Correct Calls — Episode 3: "Last Man"
 
 **Format:** same as episodes 1 and 2. Toon style, the referee's first-person view, vertical 9:16, about 23 seconds.
 **Counter (top-left, the whole time):** `CORRECT CALLS: 0`
-**Teams:** the same two. This time it's **purple's** mistake: purple is defending its own goal, and teal is pressing.
+**Teams:** the same two. This time **teal attacks** and **purple defends**.
 **Purple goalkeeper:** lime-green kit, #1.
-**The call:** purple #3 takes a throw-in near his own corner flag and throws it back to his keeper. The keeper swings at it, **misses completely**, and the ball rolls into his own net. Nobody else touches it. Own goal?
+**The call:** teal #9 is clean through on goal. Purple #4, the last defender, chases him down and slides in from behind and to the side, just outside the box. #9 is wiped out. From the ref's view, **you can't tell whether #4 got the ball.**
 
 ---
 
 ## 0.0–1.6s · HOOK (slow motion)
 
-**PICTURE:** slow motion, low by the goal line. The keeper's boot swings and misses the bouncing ball by a whisker, and it trickles over the line.
+**PICTURE:** slow motion from low and side-on. #4 is airborne, mid-slide, with both legs out, and #9 is just starting to go over the top. The ball and the boots are in the same blur.
 
 **ON SCREEN** (big, centred, upper third):
-> **OWN GOAL... OR NOT?** *(white)*
+> **BALL... OR MAN?** *(white)*
 > **You're the ref.** *(pink)*
 
-**SOUND:** a muffled crowd, a slow-motion whoosh of the boot, and a soft bounce.
+**SOUND:** a muffled crowd, the scrape of studs on grass, and a slow-motion *thud*.
 
 *Hard cut to the start.*
 
 ---
 
-## 1.6–3.6s · SET-UP (live)
+## 1.6–3.6s · THE BREAK (live)
 
-**PICTURE:** the ref's view from about 15 m away, level with the edge of the purple penalty area.
-- The ball has just gone out for a throw-in, about 10 m from purple's corner flag.
-- Purple #3 picks it up and wipes it on his shirt.
-- Teal #9 and #11 are pressing high, so there's no easy throw down the line.
-- The purple keeper jogs out to the edge of his six-yard box, claps, and shouts "Give it here!"
-- The ref's toy hands come into shot: one points "purple throw".
+**PICTURE:** the ref is sprinting, about 20 m behind play, so the camera bounces and his toy hands pump in the bottom corners.
+- **1.6s:** teal #8 slides a through ball between the purple centre-backs.
+- **2.0s:** teal #9 is onto it, clean through, with only the purple keeper to beat.
+- **2.4s:** purple #4 turns and chases from the side, just a step behind and closing.
 
-**SUBTITLE:** "Last minute. Purple throw-in."
+**SUBTITLE:** "Last minute. He's through!"
 
 **SOUND:**
-- a crowd murmur
-- teal fans whistling to hurry them up
-- the keeper shouting "Here!"
+- the crowd rising to a roar of anticipation
+- the ref's heavy breathing and footsteps
+- a whistle-like "ooooh" building from the teal end
 
 ---
 
-## 3.6–6.8s · THE THROW (live)
+## 3.6–6.8s · THE TACKLE (live)
 
 **PICTURE:**
-1. **3.6s:** #3 throws it back towards his keeper. It's a lazy, looping throw.
-2. **4.0s:** the ball bounces once on a bobbly patch, just in front of the keeper, and kicks up.
-3. **4.2s:** the keeper swings his boot to clear it and **misses it completely**. His leg goes over the top of the ball, and he spins and falls on his backside.
-4. **4.6s:** the ball rolls slowly past him, and the whole stadium watches it trickle over the line.
-5. **5.0s:** the net barely moves.
-6. **5.0–6.8s:**
-   - Teal #9 and #11 celebrate in disbelief.
-   - #3 has both hands on his head.
-   - The keeper sits in the six-yard box, staring at the net.
+1. **3.6s:** #9 takes a big touch towards goal, about 2 m outside the penalty area. The keeper is coming out.
+2. **3.8s:** #4 goes to ground in a long **slide from behind and to the side**, with both legs out.
+3. **3.9s:** the moment of contact is hidden from the ref: #4's body passes between the ref and the ball. All you see is a spray of grass and #9's legs flying.
+4. **4.0s:** #9 **cartwheels** over #4 and lands hard. The ball squirts away to the keeper, who falls on it.
+5. **4.3–6.8s:**
+   - #4 is instantly on his feet with his arms out: "Ball! I got the ball!"
+   - #9 is rolling on the ground, holding his ankle.
+   - Teal players come sprinting in from everywhere.
 
 **SOUND:**
-- a slow "ohhhh" from the whole crowd as it rolls
-- a soft *tap* as it crosses the line
-- the teal end erupts, laughing and cheering
+- the studs scraping the turf
+- a heavy *thud* of bodies
+- the crowd gasps, then the teal end **explodes** with "OFF! OFF! OFF!"
+- the ref's whistle: one hard, long blast
 
 ---
 
 ## 6.8–9.8s · REPLAY (`REPLAY` tag top-right, slow motion, colour slightly drained)
 
-**PICTURE:** a low camera on the goal line, side-on to the keeper's swing:
-- the bounce kicking up
-- the keeper's boot passing **just over** the ball: a clear gap of daylight, **no touch**
-- the ball rolling on, untouched, over the line
+**PICTURE:** a low camera, side-on to the tackle, at ground level:
+- #4's leading boot reaches the ball **first**, and there's a clear touch: the ball changes direction.
+- Then his trailing leg comes through at full speed, **studs up**, and scissors #9's standing ankle.
+- #9 is taken off his feet completely.
 
-**SUBTITLE** (from 7.4s): "Did the keeper touch it?"
-**SUBTITLE** (8.6s): "...He didn't."
+**SUBTITLE** (from 7.4s): "Did he get the ball?"
+**SUBTITLE** (8.6s): "...He did. Then he got the man."
 
-**SOUND:** a muffled crowd, a slow whoosh of the boot, and a slow-motion bounce.
+**SOUND:** a muffled crowd, a slow whoosh in, a soft slow-motion touch on the ball, then a heavy thud.
 
 ---
 
@@ -78,32 +76,33 @@
 
 | Time | Who | Line (subtitle, speaker chip in their colour) |
 |---|---|---|
-| 9.8–11.6 | Teal #9 | "It's in, ref! Own goal! Give it!" |
-| 11.8–13.4 | Purple #3 | "You can't score from a throw-in, ref!" |
-| 13.6–15.6 | Subtitle | "Straight from a throw. Nobody touched it." |
+| 9.8–11.6 | Purple #4 | "I won the ball, ref! Clean as you like!" |
+| 11.8–13.4 | Teal #8 | "He was through on goal! He's the last man!" |
+| 13.6–15.6 | Subtitle | "He got the ball first. Does that make it fair?" |
 
 **PICTURE:**
-- #9 is grinning and pointing at the net.
-- #3 is pleading, with his palms up.
-- The ref's open palms come up in the bottom corners: "calm down".
-- In the background, the keeper is still sitting in his six-yard box, his head in his hands.
+- #4 mimes a "ball" swipe with his hand, palms open, all innocence.
+- #8 points at the goal, then at #9 on the floor.
+- The ref's open palms come up in the bottom corners: "back off".
+- In the background, #9 is still down, and the physio is running on.
 
 **SOUND:**
-- the teal end chanting
-- purple fans groaning and booing their own player
-- a single fan laughing loudly
+- the teal end chanting "OFF! OFF!"
+- whistles from the purple end
+- the ref breathing hard
 
 ---
 
 ## 15.6–23.2s · DECISION (freeze, dimmed background)
 
-**SUBTITLE:** "Own goal... or not?"
+**SUBTITLE:** "Ball... or man?"
 
 **CHOICE CARDS:** "Your decision"
-- **A — Own goal.** "It went in. Goal to teal."
-- **B — Corner kick.** "No goal from a throw-in. Corner to teal."
+- **A — Play on.** "He got the ball. Fair tackle."
+- **B — Free kick + yellow.** "A foul, but just a booking."
+- **C — Free kick + red.** "He took the man. Sent off."
 
-**END TEXT** (17.2s): "Comment A or B"
+**END TEXT** (17.2s): "Comment A, B or C"
 
 **SOUND:** the crowd fades to near silence, a heartbeat, and a "ding" as the cards appear.
 
@@ -111,34 +110,39 @@
 
 ## Answer key (for the next episode's reveal or a pinned comment)
 
-**B — Corner kick to teal.** Under Law 15 (the throw-in), a goal cannot be scored directly from a throw-in.
-- If the ball goes **directly into the thrower's own goal**, the restart is a **corner kick** to the opponents.
-- If it goes directly into the opponents' goal, it's a goal kick.
+**C — Direct free kick and a red card.** There are two separate reasons, and either one is enough.
 
-The keeper's boot never touched the ball, so it went in directly from the throw: no goal, corner to teal.
+1. **"He got the ball" doesn't make it fair.** Under Law 12, a tackle is a foul if it's careless, reckless or uses excessive force. It doesn't matter whether the ball was touched first.
+   - #4's trailing leg comes through studs up, with excessive force, and endangers #9's safety.
+   - That's **serious foul play**: a red card.
+2. **Denying an obvious goal-scoring opportunity (DOGSO).** #9 was through on goal with only the keeper to beat, and #4 was the last defender. The foul was outside the penalty area, so it's a sending-off for DOGSO too.
 
-**If the keeper had touched it**, even slightly, it would be an own goal. That's why the replay matters.
+The restart is a direct free kick to teal where the trailing leg made contact, 2 m outside the box.
 
 **Why it works as an episode:**
-- Almost everyone assumes "it's in the net, so it's an own goal".
-- The keeper's air-kick is funny and very shareable.
-- The "did he touch it?" replay makes people argue about the frames.
+- "He got the ball!" is one of the most argued-about phrases in football, and most fans think it ends the argument.
+- The live shot hides the contact, so everyone has to guess.
+- The replay feeds both camps: the A voters see the touch, and the C voters see the leg.
+- Three options split the comments more than two.
 
 ---
 
 ## Build notes (for when we make it)
 
 - **Reuse from episodes 1 and 2:**
-  - the stadium and crowd (the teal end celebrates)
-  - the lighting, overlay styles and finish script
+  - the stadium and crowd (the teal end reacts and chants this time)
+  - the lighting, overlay styles and finish script (with three choice cards, as in the old penalty layout)
   - the audio generator
-  - the replay camera, hard cuts with no smear, and the open-palm "calm down" hands
+  - the low replay camera, hard cuts with no smear, and the open-palm "back off" hands
 - **New pieces:**
-  - the throw-in pose: ball held over the head with both hands, feet planted on the line
-  - a looping thrown-ball path with one awkward bounce
-  - the keeper's air-kick: his boot passes about 5 cm over the ball, then he spins and sits down
-  - a lime-green goalkeeper kit
-  - a low, goal-line replay camera
-  - the ref's pointing hand for "purple throw" (kept to the side of frame so it doesn't cover the ball)
+  - **The ref's sprinting view:** a stronger head bob, the hands pumping, and the camera trailing play.
+  - **The through ball and the chase:** #9 running with the ball, and #4 closing from his left side.
+  - **The slide tackle:**
+    - #4 slides with both legs out; his lead foot touches the ball and deflects it.
+    - His trailing leg hooks #9's standing ankle.
+    - #9 does a full cartwheel fall and lands on his side.
+  - **The blocked live view:** #4's body passes between the ref and the ball at the moment of contact.
+  - **Others:** a lime-green goalkeeper kit; the keeper smothering the loose ball; a physio running on in the background.
 - **Shot timeline:** live 1.6–9.8, replay 6.8–9.8 (inside the 0.25× section), live 9.8–15.6, freeze 15.6–23.2. The opening hook reuses the replay frames, as in episodes 1 and 2.
+- **The tackle must be clearly outside the box** (about 2 m from the line, with the line visible in the replay), so the debate stays on "ball or man" and not "penalty or not".
 - **No score anywhere**, as in episodes 1 and 2.
