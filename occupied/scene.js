@@ -468,6 +468,9 @@ function makePerson(o) {
     if (o.hanky && side === 'R') r.hanky = mesh(elbow, new THREE.PlaneGeometry(0.09, 0.09), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, side: THREE.DoubleSide }), [0, -foreL - 0.07, 0.04], [0.3, 0.6, 0.4]);
     if (o.nails) mesh(elbow, boxG(0.06, 0.02, 0.05), std(0xd6005f, 0.2), [0, -foreL - 0.07, 0.01]);
     r.arm[side] = arm; r.elbow[side] = elbow;
+    r.hand = r.hand || {}; r.fore = r.fore || {};
+    const hp = new THREE.Group(); hp.position.set(0, -foreL - 0.03, 0.01); elbow.add(hp); r.hand[side] = hp;
+    const fp = new THREE.Group(); fp.position.set(0, -foreL * 0.45, 0.04); elbow.add(fp); r.fore[side] = fp;
   }
   // legs
   r.leg = {}; r.knee = {}; r.foot = {};
@@ -682,6 +685,44 @@ function updateHaze(t, stopAt) {
 const gaz = makePerson({ skin: 0xf2a98a, top: 0xf4f4ef, bottom: 0xb3a27a, shoe: 0xf2f2f2, hair: 0x3a2a1c, bareShins: true, socks: true, shades: true, chain: true, tears: true, lips: 0x9a4a42 });
 const granny = makePerson({ skin: 0xf0cfb8, top: 0xb9a3d6, bottom: 0xd9a3ad, skirt: 0xd9a3ad, shinColor: 0xc9a27e, shoe: 0x151515, hair: 0xf2f0ec, hairStyle: 'perm', glasses: true, pearls: true, handbag: true, hanky: true, sleeves: true, lips: 0xb5656a, scale: 0.75 });
 scene.add(gaz.root, granny.root);
+
+// granny's walking stick: dark wood with a crook handle and a rubber foot. Placed in world space
+// each frame: hooked over her left forearm in the booth, then planted from her right hand.
+const stick = (() => {
+  const g = new THREE.Group(), wood = std(0x4a2c18, 0.45, 0.05);
+  const shaft = mesh(g, new THREE.CylinderGeometry(0.011, 0.012, 1, 10), wood, [0, 0.5, 0]);
+  const handle = new THREE.Group(); g.add(handle);
+  mesh(handle, new THREE.TorusGeometry(0.045, 0.012, 8, 18, PI), wood, [0.045, 0, 0]);
+  mesh(handle, sphG(0.013), std(0xb08a3a, 0.3, 0.8), [0, 0, 0]); // brass collar
+  const foot = mesh(g, new THREE.CylinderGeometry(0.016, 0.018, 0.035, 10), std(0x111111, 0.8), [0, 0.0175, 0]);
+  scene.add(g);
+  return { g, shaft, handle, foot };
+})();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
+function placeStick(top, tip, yaw) {
+  const d = _b.copy(top).sub(tip), len = d.length();
+  stick.g.position.copy(tip);
+  stick.g.quaternion.setFromUnitVectors(_up, d.normalize());
+  stick.g.rotateY(yaw);
+  stick.shaft.scale.y = len; stick.shaft.position.y = len / 2;
+  stick.handle.position.y = len;
+}
+function updateStick(t, n) {
+  granny.root.updateMatrixWorld(true);
+  const yaw = granny.root.rotation.y;
+  if (t < 19.45) {
+    // hooked over the left forearm, hanging straight down with a little sway
+    granny.fore.L.getWorldPosition(_a);
+    const sway = 0.03 * Math.sin(t * 2.3);
+    placeStick(_a, _b.set(_a.x + sway, _a.y - 0.72, _a.z + 0.02), yaw + PI / 2);
+  } else {
+    granny.hand.R.getWorldPosition(_a);
+    const ph = n.phase == null ? 0 : n.phase;
+    const fwd = 0.1 + 0.07 * Math.sin(ph * 0.5), side = 0.05;
+    const tip = new THREE.Vector3(_a.x + Math.sin(yaw) * fwd + Math.cos(yaw) * -side, n.y, _a.z + Math.cos(yaw) * fwd - Math.sin(yaw) * -side);
+    placeStick(_a.clone(), tip, yaw);
+  }
+}
 
 // ───────────── festival-goers: chatting groups, people with drinks, walkers; the ones nearest the booth react to the haze
 const crowd = (() => {
@@ -913,7 +954,7 @@ function grannyState(t) {
       const w = P.walk(phase, 0.2, 0.2);
       for (const k of ['lLX', 'lRX', 'kL', 'kR', 'hipDrop']) pose[k] = w[k];
     }
-    pose.aRX = -0.15; pose.eRX = -0.4; pose.aRZ = -0.08;
+    pose.aRX = -0.32; pose.eRX = -0.3; pose.aRZ = -0.12; // hand on the stick
     pose.headX = -0.42 * (1 - sseg(t, 21.3, 21.8)); // looking up at him, then where she's going
     // the thigh pat (left hand reaches out to him as she passes)
     const pat = Math.sin(seg(t, 20.95, 21.45) * PI);
@@ -1035,6 +1076,8 @@ export function renderAt(film) {
   const n = grannyState(t);
   placeRoot(granny, n.x, n.y, n.z, n.yaw); applyPose(granny, n.pose);
   granny.root.position.y = n.y;
+  granny.hanky.visible = t < 19.45; // tucked away once the stick is in that hand
+  updateStick(t, n);
 
   const cam = cameraAt(t);
   camera.position.copy(cam.pos); camera.lookAt(cam.look);
