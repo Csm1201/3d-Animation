@@ -2,7 +2,7 @@
 the base (parachute, alarm, engines spooling up, the take-off, the wing off the back of his head, what is left afterwards).
 
 Usage: python3 build_audio.py <voice_dir> <out.wav>
-voice_dir holds prick/again/radio/think .mp3 and music_jet.mp3. Timings match T and LINES in scene.py.
+voice_dir holds break/again/radio/think .mp3 and music_jet.mp3. Timings match T and LINES in scene.py.
 """
 import importlib.util
 import os
@@ -28,7 +28,7 @@ rng = np.random.default_rng(77)
 T = dict(hookEnd=2.0, rewindEnd=2.5, arrive=2.5, land=5.4, npc=7.6, takeoff=10.6, after=12.3, title=16.2)
 TOUCH, ROLL, PASS = 6.0, 10.45, 11.405
 # (file, cue, seconds to skip at the start of the file, radio effect)
-LINES = [('prick', 2.4, 0, False), ('again', 7.5, 0, False), ('radio', 12.4, 0, True), ('think', 14.35, 0, False)]
+LINES = [('break', 2.5, .5, False), ('again', 7.5, 0, False), ('radio', 12.4, 0, True), ('think', 14.35, 0, False)]
 
 
 def env(sig, a=.05, r=.1):

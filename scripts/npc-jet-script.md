@@ -9,16 +9,16 @@
 
 | Time | Shot | Action | Dialogue / On screen | Sound |
 |---|---|---|---|---|
-| 0.0–2.0 | **Hook**: low in front of him, slow motion | Already happening from frame 1: the jet rolls past him, afterburners lit, the parachute trailing; the wing sweeps in at head height and hits him. | Text (top): **"GTA 6 base guards on a normal Tuesday:"** | Fighter-pilot rock, a slowed jet roar, a bonk |
+| 0.0–2.0 | **Hook**: low in front of him, slow motion | Already happening from frame 1: the jet rolls past him, afterburners lit, the parachute trailing; the wing sweeps in at head height and hits him. | Text (top): **"GTA 6 military base on a normal Tuesday:"** | Fighter-pilot rock, a slowed jet roar, a bonk |
 | 2.0–2.5 | Rewind | The shot scrubs backwards at speed. | Sticker: **"10 SECONDS EARLIER"** | Tape rewind |
-| 2.5–5.4 | The gate, from the road | He stands at the barrier with his coffee; the jet is parked behind him. A pink parachute is coming down out of the sky. He looks round at it, then back at us. | NPC: **"Oh, here comes this prick."** (after a sigh) | Wind, the canopy flapping, a sip |
+| 2.5–5.4 | The gate, from the road | He stands at the barrier with his coffee; the jet is parked behind him. A pink parachute is coming down out of the sky. He looks round at it, then back at us. | NPC: **"Oh, give me a fucking break."** (after a sigh) | Wind, the canopy flapping, a sip |
 | 5.4–7.6 | The cockpit | The player drops into the seat, the canopy collapses behind. Four wanted stars pop up over the jet. The alarm starts. | — | A thump, four star pops, a klaxon |
 | 7.6–10.6 | Close on him | He brings the radio up without turning round. Behind him the afterburners light. | NPC: **"He's taking the jet. Yeah. Again."** | Klaxon, engines spooling up |
 | 10.6–12.3 | Low in front of him (the hook shot, full speed) | The jet rolls past and lifts; the wing smacks the back of his head and launches him: he tumbles up out of the top of the frame, coffee in hand. The blast takes his beret, the barrier, the lid of his coffee, and tips his hut over. | — | Jet roar, a whoosh, a bonk, a rising whistle, the hut going over |
 | 12.3–16.2 | Close on him, what is left of the gate behind | He drops back into frame and lands sitting, a long way up the road from his gate: sooty, no beret, a lump on his head and stars circling it. He takes a sip from an empty cup and looks down at it. The radio crackles; he lifts it. | Radio: **"Gate, did you stop him?"** · NPC: **"What the fuck do you think?"** | Wind, bits landing, an empty straw, radio static |
 | 16.2–17.1 | **Title card** | Title slams in, five stars pop, episode sticker. | **"LIFE AS A GTA 6 NPC"** · **"EP. 7: THE JET"** | Whoosh, sting |
 
-**Beat:** hook (a jet's wing about to smack his head) → rewind → a parachute: "Oh, here comes this prick." → into the cockpit, four stars → "He's taking the jet. Yeah. Again." → the wing sends him flying, the blast flattens his gate → "Gate, did you stop him?" / "What the fuck do you think?" → title.
+**Beat:** hook (a jet's wing about to smack his head) → rewind → a parachute: "Oh, give me a fucking break." → into the cockpit, four stars → "He's taking the jet. Yeah. Again." → the wing sends him flying, the blast flattens his gate → "Gate, did you stop him?" / "What the fuck do you think?" → title.
 
 **Why it should work:**
 - Frame 1 reads with the sound off: a jet's wing heading for the back of a man's head, and he is drinking coffee.
@@ -37,7 +37,7 @@
 **Voices:** NPC (George, as Eps. 1–6), the radio (Adam, with a radio effect). The player says nothing.
 
 **Lines:**
-1. NPC: "Oh, here comes this prick." (a sigh first; fed up, flat)
+1. NPC: "Oh, give me a fucking break." (a sigh first; fed up, flat)
 2. NPC: "He's taking the jet. Yeah. Again." (bored, into the radio)
 3. Radio: "Gate, did you stop him?" (urgent)
 4. NPC: "What the fuck do you think?" (deadpan)

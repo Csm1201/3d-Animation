@@ -26,8 +26,8 @@ base.FPS = FPS
 # timeline (seconds). The hook is the take-off over his head, slowed down; then a rewind; then the story in order.
 T = dict(hookEnd=2.0, rewindEnd=2.5, arrive=2.5, land=5.4, npc=7.6, takeoff=10.6, after=12.3, title=16.2)
 HOOK_S = (11.2, 11.45)           # the stretch of story time the hook shows in slow motion
-LINES = dict(prick=2.4, again=7.5, radio=12.4, think=14.35)
-TALK_NPC = [(3.4, 5.4), (7.6, 8.7), (9.1, 9.5), (9.8, 10.5), (14.45, 16.15)]
+LINES = dict(brk=2.5, again=7.5, radio=12.4, think=14.35)
+TALK_NPC = [(3.1, 5.4), (7.6, 8.7), (9.1, 9.5), (9.8, 10.5), (14.45, 16.15)]
 TOUCH = 6.0                       # the player drops into the cockpit
 ROLL = 10.45                      # the jet starts its take-off run
 PASS = ROLL + .955                # its wing catches the back of his head
@@ -382,7 +382,7 @@ def update(frame):
     sip = 0; fall = 0; talk = 0; r = .12; head = (0, 0, 0); sit = False
     if s < T['land']:                                       # coffee; he looks round at the sky, then back at us
         sip = ease(prog(s, 5.5, 5.7))
-        lookb = ease(prog(s, 2.55, 2.9)) * (1 - ease(prog(s, 3.15, 3.5)))
+        lookb = ease(prog(s, 2.5, 2.75)) * (1 - ease(prog(s, 2.9, 3.15)))
         r = lerp(.12, 2.3, lookb); head = (-.45 * lookb, .5 * lookb, 0)
     elif s < T['npc']:
         sip = 1 - ease(prog(s, 6.2, 6.5)); r = .12

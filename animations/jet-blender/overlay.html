@@ -50,7 +50,7 @@ function page(a, b, text) {
   let acc = 0; return [a, b, ws.map(w => { const r = [w, a + (b - a - .15) * acc / total]; acc += w.length + 1; return r; })];
 }
 const SUBS = [
-  page(3.4, 5.45, "OH, HERE COMES THIS PRICK."),
+  page(3.1, 5.45, "OH, GIVE ME A FUCKING BREAK."),
   page(7.6, 8.9, "HE'S TAKING THE JET."),
   page(9.1, 9.7, "YEAH."),
   page(9.8, 10.58, "AGAIN."),
@@ -102,7 +102,7 @@ function overlays(t) {
     octx.save();
     const pulse = 1 + .025 * Math.max(0, Math.sin(t * 9));
     octx.translate(W / 2, 230); octx.scale(pulse, pulse);
-    bold('GTA 6 BASE GUARDS', 0, 0, 112, '#fff');
+    bold('GTA 6 MILITARY BASE', 0, 0, 112, '#fff');
     sticker('ON A NORMAL TUESDAY:', 0, 132, 86, '#ff2f90', '#fff', -.04);
     octx.restore();
   }
