@@ -117,8 +117,8 @@ PATHS = {
             (TLAND, (35.4, 86.75)), (SEND, (35.42, 86.8))],
     "P4":  [(0, (31.6, 67.4)), (TR, (33.0, 75.8)), (1.85, (33.85, 82.3)), (TS0, (34.05, 83.4)),
             (TC, tuple(CONTACT_P - SLIDE_DIR * 0.16)), (2.55, tuple(CONTACT_P + SLIDE_DIR * 0.55)), (2.9, tuple(CONTACT_P + SLIDE_DIR * 0.6)),
-            (3.3, (36.1, 87.3)), (4.6, (35.3, 84.6)), (6.0, (34.65, 82.95)), (SEND, (34.65, 82.9))],
-    "T8":  [(0, (28.0, 60.2)), (0.4, (28.5, 61.5)), (2.3, (30.8, 70.5)), (4.0, (33.4, 77.3)), (5.6, (35.95, 82.95)), (SEND, (35.95, 82.95))],
+            (3.3, (36.1, 87.3)), (4.6, (35.0, 84.6)), (6.0, (34.35, 82.95)), (SEND, (34.35, 82.9))],
+    "T8":  [(0, (28.0, 60.2)), (0.4, (28.5, 61.5)), (2.3, (31.5, 70.5)), (4.0, (37.6, 77.8)), (5.0, (37.9, 81.0)), (5.9, (36.3, 82.95)), (SEND, (36.3, 82.95))],
     "T10": [(0, (24.5, 64.0)), (2.3, (30.0, 75.8)), (4.2, (33.7, 85.9)), (5.0, (34.2, 86.9)), (SEND, (34.1, 87.1))],
     "T7":  [(0, (44.0, 66.0)), (2.3, (41.2, 77.2)), (4.5, (37.5, 85.6)), (5.4, (36.9, 86.7)), (SEND, (36.9, 86.8))],
     "P5":  [(0, (31.0, 73.5)), (2.3, (32.4, 82.0)), (4.0, (32.6, 87.6)), (6.0, (32.2, 88.6)), (SEND, (32.1, 88.7))],
@@ -231,7 +231,7 @@ for n, R in TOON.items():
         want = math.atan2(-v.x, v.y) if (spd > 0.9 and not face_ball) else heading_to(p, tgt)
         if n == "P4" and 1.9 < t < 3.0: want = hd(SLIDE_DIR)                         # slides straight along his line
         if n == "T9" and 1.9 < t < TLAND: want = hd(Vector((0.05, 1)))               # running at goal, tumbling forwards
-        if n == "T9" and t >= TLAND: want = hd(Vector((0.05, -1)))                   # lying on his back, head towards the goal
+        if n == "T9" and t >= TLAND: want = hd(Vector((1, 0.15)))                    # lying on his back across the ref's view
         heading = want if heading is None else heading + angdiff(want, heading) * (0.3 if spd > 0.9 else 0.18)
         if (n == "T9" and abs(t - TLAND) < 0.5 / FPS) or (n == "P4" and 1.9 < t < 3.0) or (n == "T9" and 1.9 < t < TLAND):
             heading = want                                                          # choreographed: no lag
@@ -365,7 +365,7 @@ LOOKS = [(0.0, lambda: bp3() + Vector((0, 3.0, 0.6)), 0),             # the thro
          (8.9, t9_down, 1),                                             # CUT: #9 still down
          (10.5, lambda: (headw("P4") + headw("T8")) / 2 - Vector((0, 0, 0.25)), 1)]
 def lens_at(t):
-    if 8.9 <= t < 10.5: return 42.0
+    if 8.9 <= t < 10.5: return 50.0
     if t < 4.3: return 17 + 17 * ss((t - 1.0) / 0.7) * (1 - ss((t - 3.6) / 0.6))
     return 17.0
 yaw_s = pit_s = None; dist = 0.0; prevp = None; prev_k = -1
@@ -395,7 +395,7 @@ for i, f in enumerate(frames):
 # replay camera: low, side-on, at ground level, from the side #4 slides in from
 rep_d = bpy.data.cameras.new("repcam"); rep_d.sensor_width = 36; rep_d.sensor_fit = "VERTICAL"; rep_d.lens = 30; rep_d.clip_start = 0.05
 cam_rep = link(bpy.data.objects.new("repcam", rep_d)); cam_rep.rotation_mode = "XYZ"
-REP_FROM, REP_AT = Vector((29.4, 88.4, 0.42)), Vector((35.5, 86.7, 0.45))
+REP_FROM, REP_AT = Vector((28.0, 89.4, 0.5)), Vector((35.4, 86.6, 0.72))
 dd = REP_AT - REP_FROM
 cam_rep.location = REP_FROM
 cam_rep.rotation_euler = (math.pi / 2 + math.atan2(dd.z, dd.to_2d().length), 0, math.atan2(-dd.x, dd.y))
@@ -474,7 +474,7 @@ for k, name, ts, rate in out_frames():
     prev_name = name
     fs = ts * FPS + 1; scn.frame_set(int(fs), subframe=fs - int(fs))
     if name == "replay":
-        scn.camera = cam_rep; rep_d.lens = 30 + 6 * ss((ts - 2.05) / 0.4)
+        scn.camera = cam_rep; rep_d.lens = 40 + 8 * ss((ts - 2.05) / 0.4)
     else:
         scn.camera = cam; cam_d.lens = lens_at(ts)
     r.motion_blur_shutter = 0.22 * max(rate, 0.1)
