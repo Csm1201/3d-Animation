@@ -395,7 +395,8 @@ LOOKS = [(0.0, lambda: Vector((31.4, 84.5, 0.5)), 0),               # taker, bal
          (10.5, lambda: (headw("GK") + headw("P9")) / 2 - Vector((0, 0, 0.25)), 1)]
 def lens_at(t):
     if 4.4 <= t < 5.2 or 9.1 <= t < 10.5: return 150.0
-    return 17 + 33 * ss((t - 2.35) / 0.55) * (1 - ss((t - 4.0) / 0.4)) if t < 4.4 else 17.0
+    if t < 2.35: return 20.0                               # opening: a touch tighter on taker, wall and goal
+    return 20 + 30 * ss((t - 2.35) / 0.55) * (1 - ss((t - 4.0) / 0.4)) if t < 4.4 else 17.0
 yaw_s = pit_s = None; dist = 0.0; prevp = None; prev_k = -1
 for i, f in enumerate(frames):
     t = T(f); scn.frame_set(f)
