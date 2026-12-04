@@ -1,5 +1,5 @@
 """Builds the soundtrack for Ep. 7 "The Jet": an 80s fighter-pilot rock theme made for this episode, four voice lines and
-the base (parachute, alarm, engines spooling up, the take-off over his head, what is left afterwards).
+the base (parachute, alarm, engines spooling up, the take-off, the wing off the back of his head, what is left afterwards).
 
 Usage: python3 build_audio.py <voice_dir> <out.wav>
 voice_dir holds prick/again/radio/think .mp3 and music_jet.mp3. Timings match T and LINES in scene.py.
@@ -26,7 +26,7 @@ at, add, tt, lowpass, highpass = ep1.at, ep1.add, ep1.tt, ep1.lowpass, ep1.highp
 rng = np.random.default_rng(77)
 
 T = dict(hookEnd=2.0, rewindEnd=2.5, arrive=2.5, land=5.4, npc=7.6, takeoff=10.6, after=12.3, title=16.2)
-TOUCH, ROLL, PASS = 6.0, 10.45, 11.39
+TOUCH, ROLL, PASS = 6.0, 10.45, 11.405
 # (file, cue, seconds to skip at the start of the file, radio effect)
 LINES = [('prick', 2.4, 0, False), ('again', 7.5, 0, False), ('radio', 12.4, 0, True), ('think', 14.35, 0, False)]
 
@@ -84,6 +84,7 @@ def main():
     add(m * lowpass(lvl, 8), 0, 2.2)
     # hook: the jet going over him, slowed down
     add(lowpass(roar(2.0, 1.5, 30, 700), 900), 0, .8)
+    add(lowpass(ep1.bonk(), 1500), 1.62, .9)                                   # the wing meets his head
     add(ep1.tape_rewind(), T['hookEnd'], .5)
     # arrive: wind over the apron, the canopy flapping on its way down
     add(env(noise(3.0, 200, 1200), .4, .5), T['arrive'], .05)
@@ -103,6 +104,8 @@ def main():
     # the take-off: it goes over his head, then everything that was standing goes with it
     add(roar(2.3, PASS - ROLL + .05), ROLL, 1.0)
     add(ep1.whoosh(.5), PASS - .2, .7)
+    add(ep1.bonk(), PASS, 1.3)                                                 # the wing meets his head
+    add(ep1.thud(70, .25), PASS + .34, .8)                                     # and his face meets the apron
     add(ep1.thud(55, .4), PASS + .45, .8)                                      # the hut
     for k in range(5):
         add(blip(500 + 500 * rng.random(), .1, 25) + noise(.1, 1000, 4000)[: int(.1 * SR)] * .5, PASS + .15 + k * .13, .22)   # the barrier

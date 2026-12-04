@@ -1,7 +1,8 @@
 """Life as a GTA 6 NPC, Ep. 7: "The Jet". Blender/Cycles scene.
 
 The NPC guards the gate of a military base. The player parachutes in, lands in the cockpit of the only jet, picks up four
-stars and takes off straight over his head: the blast flattens his hut, takes his beret and covers him in soot.
+stars and takes off: the wing smacks the back of his head and puts him on his face, and the blast flattens his hut,
+takes his beret and covers him in soot.
 Reuses Ep. 1's materials and character rig from animations/fantastic-blender/scene.py (imported as `base`).
 Story coordinates: x right, y up, z towards the camera; B() converts to Blender.
 """
@@ -24,12 +25,13 @@ FPS, DUR = 30, 17.1
 base.FPS = FPS
 # timeline (seconds). The hook is the take-off over his head, slowed down; then a rewind; then the story in order.
 T = dict(hookEnd=2.0, rewindEnd=2.5, arrive=2.5, land=5.4, npc=7.6, takeoff=10.6, after=12.3, title=16.2)
-HOOK_S = (11.15, 11.38)           # the stretch of story time the hook shows in slow motion
+HOOK_S = (11.2, 11.45)           # the stretch of story time the hook shows in slow motion
 LINES = dict(prick=2.4, again=7.5, radio=12.4, think=14.35)
 TALK_NPC = [(3.4, 5.4), (7.6, 8.7), (9.1, 9.5), (9.8, 10.5), (14.45, 16.15)]
 TOUCH = 6.0                       # the player drops into the cockpit
 ROLL = 10.45                      # the jet starts its take-off run
-PASS = 11.39                      # it goes over his head
+PASS = ROLL + .955                # its wing catches the back of his head
+SEAT_Y = -.84                     # root height of someone sitting on the ground
 NPC_X, NPC_Z = -1.25, 1.5
 JET_X, JET_Z = 1.0, -10.0
 SEAT = Vector((0, .62, 1.55))     # the pilot's feet-root, relative to the jet
@@ -200,6 +202,17 @@ def build_people():
                                          ('torso', (-.12, -.1, .42), .025), ('torso', (.13, -.08, .22), .025), ('torso', (-.02, -.12, .32), .02)]):
         o = new_obj(f'soot{k}', sphere_mesh(f'soot{k}', r, 12, 8), soot); o.parent = npc[part]; o.location = loc
         S['soot'].append((o, (1.2 + .6 * hsh(k, 2), .07, 1 + .6 * hsh(k, 3))))
+    bump = new_obj('bump', sphere_mesh('bump', .05, 14, 10), mat('bump', hexc(0xe2574c), rough=.5), smooth=True); bump.parent = npc['head']; bump.location = (.02, .03, .13)
+    S['bump'] = bump
+    S['dizzy'] = []
+    for k in range(3):
+        bm = bmesh.new(); pts = []
+        for i in range(10):
+            a = math.pi / 2 + i * math.pi / 5; rr = .016 if i % 2 else .04
+            pts.append(bm.verts.new((math.cos(a) * rr, 0, math.sin(a) * rr)))
+        f = bm.faces.new(pts); bmesh.ops.solidify(bm, geom=[f], thickness=.012)
+        me = bpy.data.meshes.new('dizzy'); bm.to_mesh(me); bm.free()
+        S['dizzy'].append(new_obj(f'dizzy{k}', me, mat('dizzy', hexc(0xffe14d), .3, emit=hexc(0xffd23f), emit_strength=3.0)))
     pl = make_person('player', dict(skin=0x8d5a3b, pants=0x18181c, shirt=0xff2f90, longSleeves=True, hair=0x111111, shoes=0xf2f2f2))
     hood_m = bpy.data.materials['player_shirt']
     hood = new_obj('player_hood', sphere_mesh('player_hood', .15, 24, 16), hood_m, smooth=True); hood.parent = pl['head']; hood.location = (0, .02, .02); hood.scale = (.95, 1.05, 1.12)
@@ -300,9 +313,9 @@ def jet_state(s):
     if dt <= 0:
         return Vector((JET_X, 0, JET_Z)), 0.0
     z = JET_Z + .5 * 26 * dt * dt
-    x = lerp(JET_X, -.5, clamp((z - JET_Z) / (NPC_Z - JET_Z), 0, 1.6))
-    y = 2.4 * max(0, (dt - .45) / .48) ** 1.6
-    return Vector((x, y, z)), .2 * ease(prog(dt, .4, .85))
+    x = lerp(JET_X, NPC_X + 1.9, clamp((z - JET_Z) / (NPC_Z - JET_Z), 0, 1))    # his head is under the left wing
+    y = 2.4 * max(0, (dt - .794) / .48) ** 1.6
+    return Vector((x, y, z)), .2 * ease(prog(dt, .75, 1.25))
 
 
 def update(frame):
@@ -364,7 +377,7 @@ def update(frame):
         apply_person(pl, person_root(seat_w.x, seat_w.y + drop, seat_w.z, rot=(-pitch, 0, 0)), pose, (.1, 0, 0), 1)
     # --- the NPC
     mouth = mouth_of(t, TALK_NPC)
-    sip = 0; lean = 0; slide = 0; talk = 0; r = .12; head = (0, 0, 0)
+    sip = 0; fall = 0; talk = 0; r = .12; head = (0, 0, 0); sit = False
     if s < T['land']:                                       # coffee; he looks round at the sky, then back at us
         sip = ease(prog(s, 5.5, 5.7))
         lookb = ease(prog(s, 2.55, 2.9)) * (1 - ease(prog(s, 3.15, 3.5)))
@@ -375,22 +388,26 @@ def update(frame):
         talk = ease(prog(s, 7.45, 7.7)) * (1 - ease(prog(s, 10.5, 10.75)))
         head = (.05, -.1 * talk, 0)
     elif s < T['after']:
-        talk = 0
-        lean = blast; slide = ease(prog(s, PASS, PASS + .7)) * .35
-        head = (-.25 * lean, 0, 0); mouth = 4 if lean > .3 else mouth
+        fall = prog(s, PASS, PASS + .34) ** 1.6                  # the wing catches the back of his head: flat on his face
+        head = (.7 * prog(s, PASS, PASS + .06) * (1 - fall), 0, 0); mouth = 4 if fall > 0 else mouth
     else:
         a = s - T['after']
         sip = ease(prog(a, .35, .6)) * (1 - ease(prog(a, 1.1, 1.35)))
         talk = ease(prog(a, 1.85, 2.15))
         look = ease(prog(a, 1.3, 1.6)) * (1 - ease(prog(a, 1.9, 2.1)))
-        head = (.3 * look, .35 * look, 0); slide = .35                       # he looks down at the cup: no lid, no coffee
+        head = (.3 * look, .35 * look, 0); sit = True                         # he looks down at the cup: no lid, no coffee
     pose = dict(blend(c['cup'], c['sip'], sip)); pose.update(blend(c['radioR'], c['talkR'], talk))
-    if lean > 0:
-        pose.update(hipL=-.5 * lean, hipR=.1 * lean, kneeR=.35 * lean, shR=c['radioR']['shR'] - .9 * lean, shzR=c['radioR']['shzR'] + .5 * lean)
-    root = person_root(NPC_X, 0, NPC_Z - slide, rot=(.42 * lean, r, 0))
+    if fall > 0:
+        pose.update(shR=2.6 * fall, shzR=.5 * fall, elR=.3, shL=lerp(pose['shL'], 2.5, fall), elL=lerp(pose['elL'], .3, fall), kneeL=.5 * math.sin(math.pi * fall), kneeR=.2 * fall)
+        root = person_root(NPC_X, .13 * fall, NPC_Z + .1 * fall, rot=(1.5 * fall, r * (1 - fall), 0))
+    elif sit:
+        pose.update(hipL=1.52, hipR=1.5, kneeL=.12, kneeR=.3, hipzL=-.14, hipzR=.16)
+        root = person_root(NPC_X, SEAT_Y, NPC_Z + .9, r)
+    else:
+        root = person_root(NPC_X, 0, NPC_Z, r)
     P, M = apply_person(npc, root, pose, head, .6 if sip > .5 else mouth)
     hl = to_story(M @ (P['handL'] + Vector((0, 0, .05)))); hr = to_story(M @ (P['handR'] + Vector((0, 0, .04))))
-    cup.matrix_world = Matrix.Translation(B(*hl)) @ Matrix.Rotation(r, 4, 'Z') @ Matrix.Rotation(-.5 * sip, 4, 'X')
+    cup.matrix_world = Matrix.Translation(B(*hl)) @ Matrix.Rotation(r, 4, 'Z') @ Matrix.Rotation(-.5 * sip - 1.5 * fall, 4, 'X')
     lidoff = s >= PASS + .05
     S['cup_lid'].hide_render = lidoff; S['cup_straw'].hide_render = lidoff; S['cup_coffee'].hide_render = lidoff
     S['radio'].matrix_world = Matrix.Translation(B(hr.x, hr.y + .05, hr.z)) @ Matrix.Rotation(r + .3, 4, 'Z') @ Matrix.Rotation(-.35 * talk, 4, 'X')
@@ -399,12 +416,18 @@ def update(frame):
     on.scale = (0, 0, 0) if s >= PASS + .04 else (1.12, 1.12, .42)
     if PASS + .04 <= s < T['after']:
         d = s - PASS - .04
-        off.location = B(NPC_X + .4 * d, 1.85 + 2.2 * d - 2.5 * d * d, NPC_Z - 9 * d); off.scale = (1.12, 1.12, .42); off.rotation_euler = (d * 9, d * 5, 0)
+        off.location = B(NPC_X - .9 * d, 1.85 + 4.5 * d - 6 * d * d, NPC_Z + 2.2 * d); off.scale = (1.12, 1.12, .42); off.rotation_euler = (d * 9, d * 5, 0)
     else:
         off.scale = (0, 0, 0)
     for i, (o, sc) in enumerate(S['soot']):
         k = prog(s, PASS + .1 + .05 * i, PASS + .3 + .05 * i)
         o.scale = tuple(v * k for v in sc)
+    bk = prog(s, PASS + .05, PASS + .3); S['bump'].scale = (bk, bk, bk * 1.25)
+    for k, o in enumerate(S['dizzy']):
+        if s < T['after']:
+            o.scale = (0, 0, 0); continue
+        a_ = s * 5 + k * 2.094; hw = to_story(M @ P['headb'])
+        o.location = B(hw.x + .2 * math.cos(a_), hw.y + .27 + .02 * math.sin(a_ * 2), hw.z + .2 * math.sin(a_)); o.scale = (1, 1, 1); o.rotation_euler = (0, 0, a_ * .5)
     for d_ in S['debris']:
         o = d_['obj']; dt = s - d_['t0']
         if dt < 0 or s >= T['after']:
@@ -424,7 +447,7 @@ def aim(pos, look, fov):
 def set_camera(t, s):
     if t < T['rewindEnd']:                                   # hook: low in front of him, the jet coming over his head, slow motion
         k = min(t / T['hookEnd'], 1)
-        return aim((-.55, .85, lerp(5.5, 5.3, k)), (-.9, 2.25, 0), 56)
+        return aim((-2.1, .8, lerp(5.3, 5.1, k)), (-.75, 1.85, 0), 54)
     if t < T['land']:                                        # the gate: him and his coffee, the jet behind, something pink in the sky
         k = prog(t, T['arrive'], T['land'])
         return aim((-.75, 1.45, lerp(6.6, 6.3, k)), (-.4, 3.2, -3), 54)
@@ -435,6 +458,6 @@ def set_camera(t, s):
         k = prog(t, T['npc'], T['takeoff'])
         return aim((-1.5, 1.5, lerp(4.0, 3.8, k)), (-.9, 1.45, NPC_Z), 38)
     if t < T['after']:                                       # the take-off, at full speed
-        return aim((-.55, .85, 5.5), (-.9, 2.25, 0), 56)
+        return aim((-2.1, .8, 5.3), (-.75, 1.85, 0), 54)
     k = prog(t, T['after'], T['title'])                      # what is left of the gate
-    aim((lerp(-.75, -.85, k), 1.45, lerp(4.0, 3.75, k)), (-1.45, 1.38, NPC_Z - .35), 40)
+    aim((lerp(-.8, -.9, k), .8, lerp(5.0, 4.75, k)), (-1.3, .72, NPC_Z + .9), 40)
