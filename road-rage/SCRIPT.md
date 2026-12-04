@@ -32,12 +32,12 @@ Honk 3 is the longest and loudest: **HOOOOOONK!!!**
 ## ACT TWO: THE CONFRONTATION
 
 **5. SIDE TRACKING DALE (0:13–0:16.8)**
-Door flung open, swivel out, and a **SLAM**. He storms forward, arms windmilling.
-> **DALE** *(shouting)*: HEY!! Who taught you to drive?!
+Door flung open. He swivels out, stands up in the gap, steps back around the end of the door and **SLAMS** it shut from outside. He storms forward, arms windmilling.
+> **DALE** *(shouting)*: HEY! You fucking IDIOT!
 
 **6. FROM THE PINK CAR'S FRONT CORNER (0:16.8–0:20)**
 He points and shakes his fist.
-> **DALE** *(shouting)*: Get out of the car!
+> **DALE** *(shouting)*: Get out the car!
 
 The teal door **creaks** open. Dale doesn't back down: he **cracks his knuckles and puffs his chest.** *(This is his high point; the reversal starts here.)*
 

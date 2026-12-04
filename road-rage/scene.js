@@ -687,21 +687,22 @@ const toWorld = (cp, lx, lz) => [cp.x + lx * Math.cos(cp.yaw) + lz * Math.sin(cp
 
 // ───────────── timeline / choreography ─────────────
 const T = {
-  pDoorOpen: [12.0, 12.5], swivelOut: [12.5, 13.0], standUp: [13.0, 13.45], slam: [13.45, 13.75],
-  storm: [13.8, 17.0], point: [17.0, 18.4], fDoorOpen: [18.4, 19.0],
+  pDoorOpen: [12.0, 12.5], swivelOut: [12.5, 13.0], standUp: [13.0, 13.45], stepOut: [13.45, 13.85], slam: [13.85, 14.1],
+  storm: [14.15, 17.0], point: [17.0, 18.4], fDoorOpen: [18.4, 19.0],
   heel: [19.0, 20.1], rise: [20.1, 21.8], ladyStep: [21.8, 22.4], flex: [22.5, 24.4], hipsOn: [24.4, 24.9],
   turn: [24.7, 27.3], back: [27.3, 29.4], pDoor2: [28.95, 29.4], stepIn: [29.4, 29.75], sitDown: [29.75, 30.1], swivelIn: [30.1, 30.5], close2: [30.5, 30.75],
 };
 const SEAT = { lx: -0.2, lz: -0.42, y: 0.62 };
-const OUT = { lx: -0.15, lz: -1.55 };
+const OUT = { lx: -0.3, lz: -1.5 };   // standing in the gap between the open door and the car
+const CLEAR = { lx: -0.55, lz: -2.4 }; // past the end of the open door, outside its swing
 const STOP_SPOT = () => [FX - 2.75, LZ - 1.95];
-const BACK_SPOT = () => [PX - 0.2, LZ - 2.3];
+const BACK_SPOT = () => [PX - 0.55, LZ - 2.45]; // clear of the door's swing while it opens
 // Voice lines (story time). Audio files are optional: drop road-rage/audio/<name>.mp3 in and they play
 // in the live page and in render-video.mjs; no on-screen text.
 const VOICE = [
   { name: 'dale-car', t: 7.9, d: 2.3, who: 'dale' },
-  { name: 'dale-hey', t: 14.6, d: 2.05, who: 'dale' },
-  { name: 'dale-out', t: 17.05, d: 1.35, who: 'dale' },
+  { name: 'dale-hey', t: 14.6, d: 2.0, who: 'dale' },
+  { name: 'dale-out', t: 17.05, d: 1.2, who: 'dale' },
   { name: 'dale-fair', t: 26.2, d: 2.8, who: 'dale', gain: 1.0 }, // spans the slow-mo boundary: 2.85 s of audio ≈ 2.8 s story time
   { name: 'brenda-bye', t: 31.6, d: 1.5, who: 'brenda', gain: 1.0 },
 ];
@@ -735,20 +736,24 @@ function guyState(t) {
     pose = sit; pose.aRX = lerp(-0.95, -0.3, u); pose.aLX = lerp(-0.95, -0.3, u); pose.brow = 1;
   } else if (t < T.storm[0]) {
     const u = sseg(t, ...T.standUp);
-    const mid = toWorld(pp, SEAT.lx, -0.85);
-    x = lerp(mid[0], outW[0], u); z = lerp(mid[1], outW[1], u);
+    const mid = toWorld(pp, SEAT.lx, -0.85), clearW = toWorld(pp, CLEAR.lx, CLEAR.lz);
+    // stand up in the door gap, then step back around the end of the open door before shutting it
+    const uo = sseg(t, ...T.stepOut);
+    x = lerp(lerp(mid[0], outW[0], u), clearW[0], uo); z = lerp(lerp(mid[1], outW[1], u), clearW[1], uo);
     y = lerp(seatY, 0, u);
     const us = sseg(t, ...T.slam);
     yaw = pp.yaw + lerp(FACE_NZ, FACE_PX + 2 * PI, us);
     pose = blend(P.sit(), P.stand(), u);
+    const step = Math.sin(seg(t, ...T.stepOut) * PI);
+    if (step > 0) pose = blend(pose, P.walk(seg(t, ...T.stepOut) * 2 * PI, 0.45, 0.4), step);
     // slam: right arm sweeps the door shut
     const sl = Math.sin(seg(t, ...T.slam) * PI);
     pose.aLX = -1.2 * sl; pose.aLZ = 0.6 * sl; pose.brow = 1; pose.mouth = 0.3 * sl;
   } else if (t < T.point[0]) {
     const u = seg(t, ...T.storm), e = smooth(u);
-    const [sx, sz] = STOP_SPOT();
-    x = lerp(outW[0], sx, e); z = lerp(outW[1], sz, e); yaw = FACE_PX;
-    const dist = Math.hypot(sx - outW[0], sz - outW[1]) * e;
+    const [sx, sz] = STOP_SPOT(), [cx, cz] = toWorld(pp, CLEAR.lx, CLEAR.lz);
+    x = lerp(cx, sx, e); z = lerp(cz, sz, e); yaw = FACE_PX;
+    const dist = Math.hypot(sx - cx, sz - cz) * e;
     phase = dist / 0.62 * PI;
     pose = P.walk(phase, 0.6, 0.5);
     pose.brow = 1; pose.spineX = 0.12;
@@ -1099,7 +1104,7 @@ function buildEvents() {
   for (const [s, d] of HONKS) ev.push({ t: s, type: 'horn', d });
   ev.push({ t: 3.0, type: 'screech', d: 0.7, v: 0.5 }, { t: 6.45, type: 'screech', d: 0.55, v: 0.45 }, { t: 10.25, type: 'screech', d: 1.35, v: 0.7 });
   for (const v of VOICE) ev.push({ t: v.t, type: 'voice', name: v.name, gain: v.gain || 1 });
-  ev.push({ t: 12.0, type: 'doorOpen' }, { t: 13.68, type: 'slam', v: 1 });
+  ev.push({ t: 12.0, type: 'doorOpen' }, { t: 14.03, type: 'slam', v: 1 });
   ev.push({ t: 18.4, type: 'creak', d: 0.65 });
   ev.push({ t: 19.45, type: 'heel', v: 1 }, { t: 19.45, type: 'thud', v: 0.8 });
   ev.push({ t: 19.95, type: 'drone', d: 1.9 });
