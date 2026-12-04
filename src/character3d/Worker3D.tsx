@@ -8,6 +8,8 @@
  */
 import React from 'react';
 import {
+  ExtrudeGeometry,
+  Shape,
   BoxGeometry,
   CapsuleGeometry,
   ConeGeometry,
@@ -32,7 +34,7 @@ import {ARM_Z, forearmRot, PaperStack3D} from './Paper3D';
 // ---------------------------------------------------------------- style + materials
 export type Outfit = 'office' | 'scientist' | 'subject' | 'kit';
 /** Football kit colours (outfit 'kit'). */
-export type Kit = {shirt: string; shorts: string; socks: string; number?: number; numColor?: string; trim?: string; gloves?: string; longSleeves?: boolean; /** streaker: no shirt (shirt = skin colour), briefs instead of shorts, bare feet */ bare?: boolean; /** big round belly and thick legs */ fat?: boolean; /** full-length trousers and shoes instead of shorts, socks and boots */ trousers?: boolean; /** quarter-zip jumper: tall zip collar, short zip, small chest monogram (these letters) */ quarterZip?: string; /** basketball vest: no sleeves */ sleeveless?: boolean; /** wordmark across the chest (number centred under it) */ chestText?: string; /** long sleeves in a different colour from the shirt */ sleeve?: string; /** long robe from the waist to the shins, in the shirt colour */ robe?: boolean; /** printed shirt pattern over the shirt colour */ pattern?: 'floral'};
+export type Kit = {shirt: string; shorts: string; socks: string; number?: number; numColor?: string; trim?: string; gloves?: string; longSleeves?: boolean; /** streaker: no shirt (shirt = skin colour), briefs instead of shorts, bare feet */ bare?: boolean; /** big round belly and thick legs */ fat?: boolean; /** full-length trousers and shoes instead of shorts, socks and boots */ trousers?: boolean; /** quarter-zip jumper: tall zip collar, short zip, small chest monogram (these letters) */ quarterZip?: string; /** basketball vest: no sleeves */ sleeveless?: boolean; /** wordmark across the chest (number centred under it) */ chestText?: string; /** long sleeves in a different colour from the shirt */ sleeve?: string; /** long robe from the waist to the shins, in the shirt colour */ robe?: boolean; /** printed shirt pattern over the shirt colour */ pattern?: 'floral' | 'sequin'};
 export type HairStyle = 'short' | 'wild' | 'bun' | 'buzz' | 'swept' | 'crop';
 export type Style = {
   outfit: Outfit;
@@ -67,6 +69,8 @@ export type Style = {
   shades?: boolean;
   /** Lens colour for the shades (default near-black). */
   shadesColor?: string;
+  /** Novelty lens shape for the shades. */
+  shadesShape?: 'heart' | 'star';
   /** A fluffy feather boa round the neck, in this colour. */
   boa?: string;
   /** A chunky chain necklace in this colour. */
@@ -120,7 +124,25 @@ const chestTex = (text: string, color: string, outline: string) =>
   });
 
 /** Printed fabric: small flowers scattered over the base colour. */
-const patternTex = (kind: 'floral', base: string) => {
+const patternTex = (kind: 'floral' | 'sequin', base: string) => {
+  if (kind === 'sequin') {
+    const q = canvasTex(256, 256, (g) => {
+      g.fillStyle = base;
+      g.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y += 10) {
+        for (let x = (y / 10) % 2 ? 5 : 0; x < 256; x += 10) {
+          const r = Math.abs((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1);
+          g.fillStyle = r > 0.86 ? '#ffffff' : r > 0.55 ? shade(base, 1.45) : r > 0.25 ? shade(base, 1.15) : shade(base, 0.72);
+          g.beginPath();
+          g.arc(x, y, 4.2, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+    });
+    q.wrapS = q.wrapT = RepeatWrapping;
+    q.repeat.set(3, 3);
+    return q;
+  }
   const t = canvasTex(256, 256, (g) => {
     g.fillStyle = base;
     g.fillRect(0, 0, 256, 256);
@@ -160,8 +182,8 @@ const buildMats = (st: Style) => {
     cheek: clay('#ff9c8f', 0.7),
     hair: clay(st.hair, 0.72),
     brow: clay(st.brow ?? st.hair, 0.72),
-    shirt: kit?.pattern ? new MeshStandardMaterial({map: patternTex(kit.pattern, top), roughness: 0.75}) : clay(top, 0.72),
-    shirtFar: kit?.pattern ? new MeshStandardMaterial({map: patternTex(kit.pattern, shade(top, 0.92)), roughness: 0.78}) : clay(shade(top, 0.92), 0.75),
+    shirt: kit?.pattern ? new MeshStandardMaterial({map: patternTex(kit.pattern, top), roughness: kit.pattern === 'sequin' ? 0.3 : 0.75, metalness: kit.pattern === 'sequin' ? 0.45 : 0}) : clay(top, 0.72),
+    shirtFar: kit?.pattern ? new MeshStandardMaterial({map: patternTex(kit.pattern, shade(top, 0.92)), roughness: kit.pattern === 'sequin' ? 0.32 : 0.78, metalness: kit.pattern === 'sequin' ? 0.45 : 0}) : clay(shade(top, 0.92), 0.75),
     cuff: clay('#ffffff', 0.6),
     sleeve: clay(kit?.sleeve ?? top, 0.72),
     sleeveFar: clay(shade(kit?.sleeve ?? top, 0.92), 0.75),
@@ -470,11 +492,34 @@ const lensDarkGeo = new SphereGeometry(0.036, 20, 12);
 const shadeMat = new MeshStandardMaterial({color: '#0c0c10', roughness: 0.08, metalness: 0.6});
 const bridgeGeo = new BoxGeometry(0.012, 0.01, 0.05);
 const armShadeGeo = new BoxGeometry(0.16, 0.01, 0.01);
-const Shades: React.FC<{color?: string}> = ({color}) => (
+const heartLens = (() => {
+  const s = new Shape();
+  s.moveTo(0, -0.5);
+  s.bezierCurveTo(-0.15, -0.35, -0.6, -0.05, -0.5, 0.25);
+  s.bezierCurveTo(-0.42, 0.5, -0.1, 0.55, 0, 0.3);
+  s.bezierCurveTo(0.1, 0.55, 0.42, 0.5, 0.5, 0.25);
+  s.bezierCurveTo(0.6, -0.05, 0.15, -0.35, 0, -0.5);
+  return new ExtrudeGeometry(s, {depth: 0.15, bevelEnabled: false});
+})();
+const starLens = (() => {
+  const s = new Shape();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? 0.24 : 0.55;
+    const a = Math.PI / 2 + (i * Math.PI) / 5;
+    if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  return new ExtrudeGeometry(s, {depth: 0.15, bevelEnabled: false});
+})();
+const Shades: React.FC<{color?: string; shape?: 'heart' | 'star'}> = ({color, shape}) => (
   <group position={[0, 0.02, 0]}>
-    {[-1, 1].map((sd) => (
-      <mesh key={sd} geometry={lensDarkGeo} material={color ? hatMat(color) : shadeMat} position={[0.142, 0, 0.056 * sd]} scale={[0.35, 0.8, 1.05]} />
-    ))}
+    {[-1, 1].map((sd) =>
+      shape ? (
+        <mesh key={sd} geometry={shape === 'heart' ? heartLens : starLens} material={color ? hatMat(color) : shadeMat} position={[0.14, 0.004, 0.062 * sd]} rotation={[0, Math.PI / 2, 0]} scale={0.085} />
+      ) : (
+        <mesh key={sd} geometry={lensDarkGeo} material={color ? hatMat(color) : shadeMat} position={[0.142, 0, 0.056 * sd]} scale={[0.35, 0.8, 1.05]} />
+      ),
+    )}
     <mesh geometry={bridgeGeo} material={shadeMat} position={[0.152, 0.008, 0]} />
     {[-1, 1].map((sd) => (
       <mesh key={'a' + sd} geometry={armShadeGeo} material={shadeMat} position={[0.07, 0.01, 0.142 * sd]} />
@@ -570,7 +615,7 @@ const Head: React.FC<{pose: Pose; frame: number; look: Look; st: Style; M: Mats}
           <mesh geometry={sphere(R)} material={M.skin} scale={[1, 1.04, 0.96]} castShadow />
           <Hair st={st} M={M} />
           {st.hat ? st.hat.kind === 'turban' ? <Turban color={st.hat.color} /> : st.hat.kind === 'bandana' ? <Bandana /> : st.hat.kind === 'hardhat' ? <HardHat color={st.hat.color} /> : st.hat.kind === 'cap' ? <Cap color={st.hat.color} brim={st.hat.band} /> : <Fedora color={st.hat.color} band={st.hat.band} /> : null}
-          {st.shades ? <Shades color={st.shadesColor} /> : null}
+          {st.shades ? <Shades color={st.shadesColor} shape={st.shadesShape} /> : null}
           {st.fakeMo ? <mesh geometry={sphere(1)} material={keepMat('fakeMo' + st.fakeMo, () => new MeshStandardMaterial({color: st.fakeMo, roughness: 0.9}))} position={surf(1, -0.22, 0, R + 0.03)} scale={[0.02, 0.016, 0.06]} /> : null}
           {st.beard ? (
             // short full beard: a shell hugging the lower face from ear to ear, chin a touch fuller, moustache

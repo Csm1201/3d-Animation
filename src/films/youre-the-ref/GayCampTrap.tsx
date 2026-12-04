@@ -139,7 +139,7 @@ const Mirror: React.FC = () => (
   </group>
 );
 /** A wooden barrel at (x, z). lid: 0 closed → 1 blown off and gone; peek lifts it a little. */
-const TrapBarrel: React.FC<{x: number; z: number; lid?: number; peek?: number; spin?: number}> = ({x, z, lid = 0, peek = 0, spin = 0}) => (
+export const TrapBarrel: React.FC<{x: number; z: number; lid?: number; peek?: number; spin?: number}> = ({x, z, lid = 0, peek = 0, spin = 0}) => (
   <group position={[x, 0, z]}>
     <mesh geometry={barrelOuterG} material={woodM} castShadow receiveShadow />
     <mesh geometry={barrelInnerG} material={woodInM} receiveShadow />

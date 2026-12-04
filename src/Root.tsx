@@ -8,6 +8,7 @@ import {GayCampExample, GC_FRAMES} from './films/youre-the-ref/GayCampExample';
 import {GayCampPart2, P2_FRAMES} from './films/youre-the-ref/GayCampPart2';
 import {GayCampManhunt, MH_FRAMES} from './films/youre-the-ref/GayCampManhunt';
 import {GayCampTrap, TR_FRAMES, TitleOnly} from './films/youre-the-ref/GayCampTrap';
+import {GayCampSelfie, SF_FRAMES, SelfieStill} from './films/youre-the-ref/GayCampSelfie';
 import {Episode5, EP5_FRAMES} from './films/youre-the-ref/Episode5';
 import {Ep5CastTest, EP5_CAST_FRAMES} from './films/youre-the-ref/Ep5Cast';
 import {Episode4, EP4_FRAMES} from './films/youre-the-ref/Episode4';
@@ -30,6 +31,8 @@ export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="GayCampExample" component={GayCampExample} durationInFrames={GC_FRAMES} fps={30} width={WIDTH} height={HEIGHT} />
     <Composition id="GayCampPart3" component={GayCampTrap} durationInFrames={TR_FRAMES} fps={30} width={WIDTH} height={HEIGHT} />
+    <Composition id="GayCampPart4" component={GayCampSelfie} durationInFrames={SF_FRAMES} fps={30} width={WIDTH} height={HEIGHT} />
+    <Composition id="GayCampPart4Selfie" component={SelfieStill} durationInFrames={1} fps={30} width={WIDTH} height={HEIGHT} />
     <Composition id="GayCampPart3Title" component={TitleOnly} durationInFrames={1} fps={30} width={WIDTH} height={HEIGHT} />
     <Composition id="GayCampPart2" component={GayCampManhunt} durationInFrames={MH_FRAMES} fps={30} width={WIDTH} height={HEIGHT} />
     <Composition id="GayCampPart2Runway" component={GayCampPart2} durationInFrames={P2_FRAMES} fps={30} width={WIDTH} height={HEIGHT} />
