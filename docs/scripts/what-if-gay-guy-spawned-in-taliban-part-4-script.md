@@ -41,8 +41,10 @@ About 47 s, vertical (1080x1920), in the same look as Parts 1 to 3 (`renders/cam
 | 17.5-17.9 | Black. | Day 10 | |
 | 17.9-26.0 | **He arrives.** The village square, wide. The glam squad waits in a stiff line, trying to look casual. Down the road he strolls in, sees them and stops. He lowers his shades slowly. He's not fooled for a second, and delighted. The boss mutters out of the side of his mouth and the fighters edge forward. | Day 10. **The bait.** | A sneaky pizzicato. Him, hands to his cheeks, delighted: "OMG BOYS!" Boss, whispering: "...Now." |
 | 26.0-31.5 | **The hook paid off.** As the fighters close in he whips out the phone and swings round with his arm up. Everyone freezes, then poses on instinct: boas thrown, hips out, the boss's "clock it" point. Flash. This is the hook shot, played out in full. | Day 10. **The bait.** | Him: "Squad photo!" A shutter click, the flash, then a "whoosh" send sound as he taps the screen. |
-| 31.5-40.0 | **The backfire.** A 2D overlay of a generic pink app ("Glitter", handle **@notgary**, a callback to Part 2) fills the top of the frame: the squad photo, caption "my new besties 💅". Hearts float up and the like counter spins. Underneath, the camp: phones buzz in robes, a fighter pulls his out and stares. The boss's phone pings in his sequins. He looks: it's them. Notification bubbles stack up: "ICONS", "who styled them??", "the one in the gold vest 😍". Fighter 3 slowly lowers his star sunglasses. In the background, he slips away behind the palms with a little wave. Nobody notices. | Day 10. **The bait.** (counter "LIKES": 0 → 12K → 900K → 4.1M, flips to red "VIRAL") | Phone buzzes and pings stacking up into a rhythm, a rising synth. Him, tapping as he backs away: "Posted! Tagged! You're welcome!" Fighter, staring at his phone: "Boss... we are famous." Boss, staring at his, for one quiet beat: "...Four million likes." |
-| 40.0-47.0 | **ENDING.** The boss looks up from his phone: the square is empty. He explodes, holding his phone up. Cut wide down the long dusty road into the low sun: he's walking away, boa swinging, scrolling his phone. He turns, holds the phone up to camera with the post on it and blows a kiss. | **Part 5?** | Boss, furious: "DELETE IT!" Him, over his shoulder: "Mwah! Don't forget to follow, boys!" A notification ping, a sparkle sting and a bass hit. |
+| 31.5-34.5 | **The buzz.** He taps send and backs away. Phones buzz in robes all across the camp; two fighters pull theirs out and stare. Then the boss's phone pings in his sequins. He pulls it out and looks down. The camera pushes in over his shoulder, past the heart-shaped shades, onto the glowing screen. | Day 10. **The bait.** (counter "LIKES": 0 → 12K) | Phone buzzes and pings stacking up into a rhythm, a rising synth. Him, tapping as he backs away: "Posted! Tagged! You're welcome!" One loud ping on the boss's phone. |
+| 34.5-37.5 | **His POV: the post.** Hard cut on the push-in to the boss's point of view: the phone screen fills the frame (a thin black bezel at the edges and his sequinned thumb at the bottom). The generic pink "Glitter" app: the header with its heart icon, the handle **@notgary** (a callback to Part 2), the group selfie of them all in glam (the hook frame), and the caption "my new besties 💅". The like number under the photo spins 12K → 900K → 4.1M, hearts float up, and comments scroll up fast: "ICONS", "who styled them??", "the one in the gold vest is SERVING", "SLAYYY". On 4.1M a red "VIRAL" tag stamps onto the post. Hold so it can be read; no dialogue. | No caption in this shot, so nothing covers the post. (counter "LIKES": 12K → 900K → 4.1M, flips to red "VIRAL" in sync with the post) | The pings speed up into a drum roll under the synth, then a stamp hit on "VIRAL". |
+| 37.5-41.0 | **The reaction.** Cut back to a close-up of the boss, the phone's glow on his face. He stares. Beside him, fighter 3 slowly lowers his star sunglasses. In the background, out of focus, he slips away behind the palms with a little wave. Nobody notices. | Day 10. **The bait.** (counter: red "VIRAL") | Fighter, staring at his own phone: "Boss... we are famous." Beat. Boss, quietly, almost impressed: "...Four million likes." |
+| 41.0-47.0 | **ENDING.** The boss looks up from his phone: the square is empty. He explodes, holding his phone up. Cut wide down the long dusty road into the low sun: he's walking away, boa swinging, scrolling his phone. He turns, holds the phone up to camera with the post on it and blows a kiss. | **Part 5?** | Boss, furious: "DELETE IT!" Him, over his shoulder: "Mwah! Don't forget to follow, boys!" A notification ping, a sparkle sting and a bass hit. |
 
 ## Counter
 
@@ -53,13 +55,14 @@ A fresh equivalent for this part: **"LIKES"**, top-left, with a yellow pill for 
 
 In the hook it shows "0", about to change.
 
-## The post overlay (2D, generic)
+## The post on the boss's phone (2D, generic)
 
 - A made-up app called **"Glitter"**: a pink header with a small heart icon and the name in a rounded font. It must not look like any real app's logo or layout.
 - Handle: **@notgary**. Caption: "my new besties 💅".
 - The squad photo itself is a still frame from the 26.0-31.5 shot, with a slight phone-photo look (a soft vignette and a bit of the flash).
-- A heart button, a big like number (the same values as the counter), and three or four notification bubbles sliding in: "ICONS", "who styled them??", "the one in the gold vest 😍", "SLAYYY". Nothing else.
-- Placement: the top half of the frame, under the badge and the counter, so the camp reaction stays visible underneath. The characters must not sit under the overlay in that shot.
+- A heart button, a big like number (the same values as the counter), and three or four notification bubbles sliding in: "ICONS", "who styled them??", "the one in the gold vest is SERVING", "SLAYYY". Nothing else.
+- Placement: the boss's POV shot (34.5-37.5). The phone screen fills the whole frame, with a thin black bezel and his sequinned thumb at the bottom; the post sits between the badge and counter at the top and the bottom edge, with no caption over it. Hold it for the full 3 s so every element can be read.
+- A red "VIRAL" tag stamps onto the post when the like number reaches 4.1M, in sync with the counter.
 
 ## Voices
 
@@ -94,15 +97,16 @@ Catchphrase check: "OMG BOYS!" (user note) appears once, as his entrance line. "
   - **Phones:** a thin rounded box with a glowing screen. His has a pink case; the boss's and the fighters' are black. They need a buzz shake and a screen glow.
   - **The camera flash:** a white bloom and a quick white frame.
   - **Signs (canvas texture):** a small card with a pink lipstick kiss and "Too slow, boys x".
-  - **The post overlay:** a 2D React/Remotion component (see above), plus floating hearts and sliding notification bubbles.
+  - **The post on the phone:** a 2D React/Remotion full-screen component (see above): the phone bezel, the thumb, the app UI, floating hearts, scrolling comments and the "VIRAL" stamp.
 
 ## Production notes
 
-- **Shots:** 7 shots plus 2 black day cards: the barrel, the plan, the reveal, his arrival, the squad photo, the backfire and the ending. The hook is a 1.5 s cut of the squad-photo shot, so it's rendered once and used twice.
+- **Shots:** 9 shots plus 2 black day cards: the barrel, the plan, the reveal, his arrival, the squad photo, the buzz (with the push-in over the boss's shoulder), the boss's POV of the post, the reaction and the ending. That's above the 5-8 target, but the buzz, the POV and the reaction play as one 9.5 s beat, and the POV is a 2D full-screen component, not a 3D shot. The hook is a 1.5 s cut of the squad-photo shot, so it's rendered once and used twice.
 - **Cast on screen:** at most the boss, four fighters and him: 6 characters, never more.
 - **The squad photo:** the composition must read in one glance. Use a tight group at selfie distance, with him in the front third and the five glam outfits stacked behind on two levels (two fighters crouched, the boss and two standing). Rifles are slung behind backs and not visible in the photo.
-- **Framing (per the Part 3 user notes):** every camera is pulled back so the characters are fully in frame, head to toe in the wide and medium shots, with nothing under the title, the badge, the counter, the captions or the post overlay.
-- **Sound for the backfire:** the buzzes and pings build into the music rhythm, but they must duck under each of the three lines in that shot.
+- **Framing (per the Part 3 user notes):** every camera is pulled back so the characters are fully in frame, head to toe in the wide and medium shots, with nothing under the title, the badge, the counter, the captions. The boss-POV post shot is full-screen 2D, so it has no characters to frame.
+- **Sound for the backfire:** the buzzes and pings build into the music rhythm across the buzz, the POV and the reaction, but they must duck under "Posted! Tagged! You're welcome!", "Boss... we are famous." and "...Four million likes."
+- **The push-in and the POV:** the push-in over the boss's shoulder ends on the phone screen, and the cut to the POV matches its framing, so it reads as one move into the phone.
 - **New voice lines:** 14, so about 3 vidIQ calls.
 - **Rendering:** for audio, use the ffmpeg mixer (`scratchpad/mix/mix2.py`, which reads the cues straight from the .tsx) or one continuous render, never chunk joins. Chunk joins made Part 2's sound drift up to 0.25 s late.
 
@@ -112,7 +116,7 @@ Catchphrase check: "OMG BOYS!" (user note) appears once, as his entrance line. "
 - The title shows for the first 3 s; the PART 4 badge stays the whole video.
 - He's never hurt; no rifle is ever aimed at him or visible in the photo.
 - No religious imagery; no turban is used as a joke; no comment on the post mentions faith, ethnicity or orientation.
-- The post UI is generic: no real app logo, name or layout.
+- The post UI is generic: no real app logo, name or layout. In the POV shot the photo, @notgary, the caption, the like count and the comments are all readable, and the shot holds for at least 2.5 s.
 - Nobody in the camp "turns gay". The outfits are bait, they hate them, and the boss is impressed only by the number of likes.
 - Every line is clear over the buzzes and the music, and every boss subtitle matches its line.
 - Audio is in sync from start to end: check the lag at the start, middle and end.
