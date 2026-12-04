@@ -84,7 +84,7 @@
 - #4 mimes a "ball" swipe with his hand, palms open, all innocence.
 - #8 points at the goal, then at #9 on the floor.
 - The ref's open palms come up in the bottom corners: "back off".
-- In the background, #9 is still down, clutching his ankle. The camera cuts to him under "Does that make it fair?".
+- In the background, #9 is still down. The camera cuts to him flat on his back, hands on his head, under "Does that make it fair?".
 
 **SOUND:**
 - the teal end chanting "OFF! OFF!"

@@ -117,16 +117,16 @@ PATHS = {
             (TLAND, (35.4, 86.75)), (SEND, (35.42, 86.8))],
     "P4":  [(0, (31.6, 67.4)), (TR, (33.0, 75.8)), (1.85, (33.85, 82.3)), (TS0, (34.05, 83.4)),
             (TC, tuple(CONTACT_P - SLIDE_DIR * 0.16)), (2.55, tuple(CONTACT_P + SLIDE_DIR * 0.55)), (2.9, tuple(CONTACT_P + SLIDE_DIR * 0.6)),
-            (3.3, (36.1, 87.3)), (4.6, (35.0, 84.6)), (6.0, (34.6, 82.95)), (SEND, (34.6, 82.9))],
-    "T8":  [(0, (28.0, 60.2)), (0.4, (28.5, 61.5)), (2.3, (31.5, 70.5)), (4.0, (37.6, 77.8)), (5.0, (37.9, 81.0)), (5.9, (36.05, 82.95)), (SEND, (36.05, 82.95))],
+            (3.3, (36.1, 87.3)), (4.6, (35.6, 84.6)), (6.0, (36.1, 82.95)), (SEND, (36.1, 82.9))],
+    "T8":  [(0, (28.0, 60.2)), (0.4, (28.5, 61.5)), (2.3, (31.2, 70.5)), (4.0, (32.6, 78.6)), (5.0, (33.3, 81.6)), (5.9, (33.9, 82.85)), (SEND, (33.9, 82.85))],
     "T10": [(0, (24.5, 64.0)), (2.3, (30.0, 75.8)), (4.2, (33.7, 85.9)), (5.0, (34.2, 86.9)), (SEND, (34.1, 87.1))],
     "T7":  [(0, (44.0, 66.0)), (2.3, (41.2, 77.2)), (4.5, (37.5, 85.6)), (5.4, (36.9, 86.7)), (SEND, (36.9, 86.8))],
     "P5":  [(0, (31.0, 73.5)), (2.3, (32.4, 82.0)), (4.0, (32.6, 87.6)), (6.0, (32.2, 88.6)), (SEND, (32.1, 88.7))],
     "P6":  [(0, (40.5, 74.5)), (2.3, (39.2, 82.3)), (4.5, (38.6, 88.4)), (6.5, (38.4, 89.0)), (SEND, (38.4, 89.0))],
     "GK":  [(0, (34.0, 103.0)), (1.5, (34.3, 100.5)), (2.3, (35.3, 97.1)), (2.85, (36.35, 94.5)), (3.1, (36.95, 93.75)),
             (3.9, (36.95, 93.75)), (5.2, (36.6, 93.0)), (SEND, (36.55, 92.9))],
-    "REF": [(0, (34.3, 50.5)), (TR, (34.6, 58.0)), (2.3, (34.8, 67.0)), (3.6, (35.0, 74.3)), (5.0, (35.2, 78.9)),
-            (6.0, (35.3, 80.0)), (8.5, (35.3, 79.7)), (SEND, (35.3, 79.6))],
+    "REF": [(0, (34.3, 58.5)), (TR, (34.6, 65.0)), (2.3, (34.8, 72.5)), (3.6, (35.0, 76.6)), (5.0, (35.2, 78.9)),
+            (6.0, (35.3, 79.6)), (8.5, (35.3, 79.2)), (SEND, (35.3, 79.0))],
 }
 PP = {n: smooth([interp(k, T(f)) for f in frames], 4) for n, k in PATHS.items()}
 STILL = {"T9": (1.9, SEND), "P4": (1.9, 3.4), "GK": (2.8, 4.2)}     # the tackle and the smother are choreographed exactly
@@ -355,18 +355,19 @@ for o in bpy.data.objects:
     if o.name.startswith("REF") and o.type in ("MESH", "FONT"): o.hide_render = True
 def headw(n): return TOON[n]["head"].matrix_world @ Vector((0, 0, HEAD_R))
 def bp3(): return ball.matrix_world.translation.copy()
-def t9_down(): return TOON["T9"]["root"].matrix_world.translation + Vector((0, 0.7, 0.35))
-LOOKS = [(0.0, lambda: bp3() + Vector((0, 3.0, 0.6)), 0),             # the through ball, running onto it
-         (TR, lambda: bp3() + Vector((0, 1.0, 0.5)), 0),               # #9 through, #4 closing
-         (2.55, lambda: Vector((35.6, 87.6, 0.5)), 0),                  # #9 down, #4 already up
+def t9_down(): return (TOON["T9"]["root"].matrix_world.translation + headw("T9")) / 2 + Vector((0, 0, 0.1))
+LOOKS = [(0.0, lambda: (bp3() + TOON["T9"]["root"].matrix_world.translation) / 2 + Vector((0, 2.0, 1.1)), 0),             # the through ball, running onto it
+         (TR, lambda: bp3() + Vector((0, 1.0, 1.1)), 0),               # #9 through, #4 closing
+         (2.55, lambda: Vector((35.6, 87.6, 0.9)), 0),                  # #9 down, #4 already up
          (4.3, lambda: headw("P4") - Vector((0, 0, 0.25)), 0),          # "Ball! I got the ball!"
          (5.2, lambda: headw("P4") - Vector((0, 0, 0.3)), 1),           # CUT (after the replay): #4 in his face
          (7.0, lambda: headw("T8") - Vector((0, 0, 0.3)), 0),
          (8.9, t9_down, 1),                                             # CUT: #9 still down
-         (10.5, lambda: (headw("P4") + headw("T8")) / 2 - Vector((0, 0, 0.25)), 1)]
+         (10.5, lambda: (headw("P4") + headw("T8")) / 2 - Vector((0, 0, FREEZE_DROP)), 1)]
+FREEZE_DROP = 0.75
 def lens_at(t):
-    if 8.9 <= t < 10.5: return 50.0
-    if t < 4.3: return 17 + 17 * ss((t - 1.0) / 0.7) * (1 - ss((t - 3.6) / 0.6))
+    if 8.9 <= t < 10.5: return 40.0
+    if t < 4.3: return 17 + 21 * ss((t - 1.0) / 0.7) * (1 - ss((t - 3.6) / 0.6))
     return 17.0
 yaw_s = pit_s = None; dist = 0.0; prevp = None; prev_k = -1
 for i, f in enumerate(frames):
@@ -415,8 +416,11 @@ def pov_arm(nm, side):
 armR, armL = pov_arm("povR", 1), pov_arm("povL", -1)
 REST_R, REST_L = ((0.32, -0.75, -0.1), (0, 0, 0)), ((-0.32, -0.75, -0.1), (0, 0, 0))
 UP_R, UP_L = ((0.24, -0.6, -0.62), (1.0, 0, -0.12)), ((-0.24, -0.6, -0.62), (1.0, 0, 0.12))
-GEST_R = [(0, *REST_R), (5.9, *REST_R), (6.2, *UP_R), (8.4, *UP_R), (8.7, *REST_R), (SEND, *REST_R)]
-GEST_L = [(0, *REST_L), (5.9, *REST_L), (6.2, *UP_L), (8.4, *UP_L), (8.7, *REST_L), (SEND, *REST_L)]
+DOWN_R, DOWN_L = ((0.32, -1.6, -0.1), (0, 0, 0)), ((-0.32, -1.6, -0.1), (0, 0, 0))   # out of shot for the zoomed cut to #9
+GEST_R = [(0, *REST_R), (5.9, *REST_R), (6.2, *UP_R), (8.4, *UP_R), (8.7, *REST_R), (8.88, *REST_R), (8.89, *DOWN_R),
+          (10.49, *DOWN_R), (10.5, *REST_R), (SEND, *REST_R)]
+GEST_L = [(0, *REST_L), (5.9, *REST_L), (6.2, *UP_L), (8.4, *UP_L), (8.7, *REST_L), (8.88, *REST_L), (8.89, *DOWN_L),
+          (10.49, *DOWN_L), (10.5, *REST_L), (SEND, *REST_L)]
 def gest(keys, t):
     for (t0, l0, r0), (t1, l1, r1) in zip(keys, keys[1:]):
         if t <= t1:
