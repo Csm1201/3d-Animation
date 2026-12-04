@@ -12,8 +12,8 @@ He slowly turns around and gets back in his car.
 * `render-video.mjs`: re-renders the MP4 with headless Chromium + ffmpeg:
   `node render-video.mjs road-rage.mp4` (or `--stills 4,19.5,23` for PNG frames, or `--audio-only` to swap
   in a new soundtrack without re-rendering frames).
-* `audio/`: the spoken lines. Dale was voiced with Chatterbox TTS (open source, run locally, with a high
-  "exaggeration" setting so he sounds properly angry); Brenda with Kokoro TTS.
+* `audio/`: the spoken lines, generated with ElevenLabs voices through vidIQ voiceover (Dale: "Adam",
+  Brenda: "Matilda").
 * `transcribe.py`: checks the lines locally with faster-whisper: `python3 transcribe.py audio/*.mp3`.
 
 Everything else (characters, cars, scenery, sound effects, music) is generated in code: no external assets.

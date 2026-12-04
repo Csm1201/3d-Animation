@@ -699,11 +699,11 @@ const BACK_SPOT = () => [PX - 0.2, LZ - 2.3];
 // Voice lines (story time). Audio files are optional: drop road-rage/audio/<name>.mp3 in and they play
 // in the live page and in render-video.mjs; no on-screen text.
 const VOICE = [
-  { name: 'dale-car', t: 7.9, d: 2.2, who: 'dale' },
-  { name: 'dale-hey', t: 14.6, d: 1.9, who: 'dale' },
-  { name: 'dale-out', t: 17.05, d: 1.1, who: 'dale' },
-  { name: 'dale-nope', t: 26.2, d: 0.45, who: 'dale', gain: 1.4 }, // slowed section: 0.52 s of audio ≈ 0.41 s story time
-  { name: 'brenda-bye', t: 31.6, d: 1.15, who: 'brenda', gain: 1.0 },
+  { name: 'dale-car', t: 7.9, d: 2.3, who: 'dale' },
+  { name: 'dale-hey', t: 14.6, d: 2.05, who: 'dale' },
+  { name: 'dale-out', t: 17.05, d: 1.35, who: 'dale' },
+  { name: 'dale-nope', t: 26.2, d: 0.72, who: 'dale', gain: 1.2 }, // slowed section: 0.94 s of audio ≈ 0.72 s story time
+  { name: 'brenda-bye', t: 31.6, d: 1.5, who: 'brenda', gain: 1.0 },
 ];
 const talking = (who, t) => VOICE.some((v) => v.who === who && t >= v.t && t <= v.t + v.d);
 const HONKS = [[3.7, 0.25, 'honk.', 's'], [7.15, 0.22, 'HONK HONK!', 'm'], [7.45, 0.22, null], [11.72, 0.26, 'HOOOOOONK!!!', 'l']];
