@@ -102,7 +102,8 @@ EPISODES["penalty"] = [
                       ("C", "Play on", "No foul. No card.", (90, 100, 120))], "Your decision"), 17.8, 99),
     ("end", subtitle("Comment A, B or C", y=1370, size=60), 19.6, 99),
 ]
-HOOKS = {"corner": ("GOAL OR HANDBALL?", "You're the ref."), "freekick": ("GOAL OR OFFSIDE?", "You're the ref.")}
+HOOKS = {"corner": ("GOAL OR HANDBALL?", "You're the ref."), "freekick": ("GOAL OR OFFSIDE?", "You're the ref."),
+         "tackle": ("BALL... OR MAN?", "You're the ref.")}
 YELLOW = (205, 160, 0)
 EPISODES["freekick"] = [
     ("calls", correct_calls(), 0.0, 99),
@@ -116,6 +117,21 @@ EPISODES["freekick"] = [
     ("opts", choices([("A", "Goal stands", "He ducked. Never touched it. Goal counts.", (40, 160, 80)),
                       ("B", "Offside", "He blocked the keeper's view. No goal.", (200, 70, 60))], "Your decision", top=1040), 15.5, 99),
     ("end", subtitle("Comment A or B", y=1560, size=60), 17.1, 99),
+]
+EPISODES["tackle"] = [
+    ("calls", correct_calls(), 0.0, 99),
+    ("s1", subtitle("Last minute. He's through!"), 0.2, 1.9),
+    ("replay", corner_tag("REPLAY"), 5.2, 8.2),
+    ("s2", subtitle("Did he get the ball?"), 5.8, 7.0),
+    ("s2b", subtitle("...He did. Then he got the man."), 7.05, 8.2),
+    ("s3", subtitle("I won the ball, ref!\nClean as you like!", "#4", PURPLE), 8.3, 10.0),
+    ("s4", subtitle("He was through on goal!\nHe's the last man!", "#8", TEAL), 10.2, 11.8),
+    ("s5", subtitle("He got the ball first.\nDoes that make it fair?"), 12.2, 13.9),
+    ("s6", subtitle("Ball... or man?"), 14.1, 15.3),
+    ("opts", choices([("A", "Play on", "He got the ball. Fair tackle.", (40, 160, 80)),
+                      ("B", "Free kick + yellow", "A foul, but just a booking.", (220, 160, 20)),
+                      ("C", "Free kick + red", "He took the man. Sent off.", (200, 70, 60))], "Your decision", top=900), 15.5, 99),
+    ("end", subtitle("Comment A, B or C", y=1640, size=60), 17.1, 99),
 ]
 ITEMS = EPISODES[EP]
 if EP in HOOKS: hook(*HOOKS[EP]).save(os.path.join(OUT, "hook.png"))

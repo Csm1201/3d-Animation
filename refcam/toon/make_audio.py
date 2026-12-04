@@ -3,7 +3,7 @@
 corner: sfx/main_audio.wav + sfx/hook_audio.wav; freekick: sfx/fk_main.wav + sfx/fk_hook.wav (48 kHz stereo).
 Crowd = hundreds of synthetic voices (glottal pulse + vowel formants + syllable envelopes) in a big reverberant bowl,
 plus claps, an original chant, gasps, a goal roar, boos and fan whistles. Close sounds: kicks, header, post, punch, net.
-Usage: python3 make_audio.py [corner|freekick]
+Usage: python3 make_audio.py [corner|freekick|tackle]
 """
 import os
 import numpy as np
@@ -244,5 +244,69 @@ def build_freekick():
     hf = np.zeros(HN); at(hf, whoosh(1.0, True), 0.0, 0.6); at(hf, slowmo_thud() * 0.7, 1.5, 1.0)
     write_wav(os.path.join(OUT, "fk_hook.wav"), master(hc + reverb(hf, 0.9, 0.2, 4) * 1.2, 0.85))
 
-{"corner": build_corner, "freekick": build_freekick}[EP]()
+def breathing(dur, t0, t1, rate=1.5, level=1.0):
+    """The ref's own heavy breathing, close to the mic: filtered noise in/out puffs."""
+    n = int(dur * SR); out = np.zeros(n); tt = np.arange(n) / SR
+    env = np.clip(np.sin(np.pi * rate * tt), 0, None) ** 2 + 0.6 * np.clip(-np.sin(np.pi * rate * tt), 0, None) ** 3
+    gate = np.clip((tt - t0) / 0.3, 0, 1) * np.clip((t1 - tt) / 0.6, 0, 1)
+    return bp(rng.standard_normal(n), 350, 1700) * env * gate * level
+
+def scrape(dur=0.32):
+    """Studs ripping through turf."""
+    m = int(dur * SR); tt = np.arange(m) / SR
+    return bp(rng.standard_normal(m), 900, 5000) * (1 - tt / dur) ** 1.5 * (0.6 + 0.4 * np.sin(2 * np.pi * 37 * tt))
+
+def build_tackle():
+    # main cut (21.6s): live 0-5.2 (pass 0.15, through 1.05, slide 1.98, touch 2.28, ankle 2.33, down 2.68, keeper 2.98),
+    # replay 5.2-8.2 (story 2.05-2.8 at 0.25x: touch 6.12, ankle 6.32, down 7.72), live2 8.2-14.0 (protests), freeze 14.0-21.6
+    D = 21.6; N = int(D * SR)
+    print("crowd layers...", flush=True)
+    chatter = voices(110, D, "ah", syll=(3, 6)) + voices(90, D, "eh", syll=(3, 6), f0=(160, 300)) + voices(70, D, "oh", syll=(2, 5))
+    build = voices(140, D, "oh", sustain=0.85, glide=(0.4, 2.3, 1.4))                     # "he's through!" anticipation
+    gasp = voices(160, D, "ah", sustain=0.9, onset=(2.34, 0.04), f0=(150, 320))
+    anger = voices(200, D, "ay", sustain=0.9, f0=(140, 300), onset=(2.45, 0.1))           # the teal end on its feet
+    ch_v, ch_c = chant(D, 2.9, beats=0.5, people=110)                                       # "OFF! OFF!"
+    whis = fan_whistles(D, 4.0, 13.8, 20)                                                   # purple end
+    crowd = (chatter * curve([(0, 0.9), (1.0, 0.8), (2.3, 0.6), (3.0, 0.7), (5.2, 0.4), (14, 0.5)], N)
+             + build * curve([(0.3, 0), (1.0, 0.6), (2.25, 1.3), (2.34, 0.2), (2.5, 0)], N)
+             + gasp * 1.4 * curve([(2.33, 0), (2.4, 1.3), (2.9, 0.7), (3.3, 0)], N)
+             + anger * 2.0 * curve([(2.45, 0), (2.7, 1.4), (4.0, 1.1), (5.2, 0.8), (8.2, 0.5), (14, 0.35)], N)
+             + ch_v * 0.8 * curve([(2.9, 0), (3.3, 1.0), (14, 0.8)], N) + ch_c * 0.8 * curve([(2.9, 0), (3.3, 1.0), (14, 0.7)], N)
+             + whis * 0.45)
+    dist = lp(crowd, 7000) + 0.12 * lp(rng.standard_normal(N), 400) * curve([(0, 1), (2.4, 1.3), (14, 0.6)], N)
+    print("reverb...", flush=True)
+    crowd_st = reverb(dist, 1.9, 0.6, 1)
+    duck = curve([(5.1, 1), (5.3, 0.35), (8.1, 0.35), (8.3, 1), (13.9, 1), (14.3, 0.28)], N)
+    muffled = np.stack([lp(crowd_st[:, c], 650) for c in range(2)], 1)
+    mfx = curve([(5.15, 0), (5.3, 1), (8.1, 1), (8.25, 0), (13.9, 0), (14.3, 1)], N)[:, None]
+    crowd_st = (crowd_st * (1 - mfx) + muffled * mfx * 1.6) * duck[:, None]
+    fx = np.zeros(N)
+    at(fx, thump(140, 55, 0.05, 0.8, (500, 2000), 0.3), 0.15, 0.7)                        # the through ball
+    for tt_ in (1.05, 1.5, 2.0): at(fx, thump(120, 60, 0.04, 0.5, (500, 1500), 0.1), tt_, 0.35)   # #9's touches
+    at(fx, scrape(0.34), 1.98, 0.55)                                                       # the slide
+    at(fx, thump(150, 60, 0.04, 0.9, (600, 2400), 0.3), 2.28, 0.55)                        # boot on ball
+    at(fx, thump(85, 40, 0.09, 0.5, (200, 800), 0.0), 2.33, 1.3)                           # ...then boot on ankle, bodies
+    at(fx, thump(70, 35, 0.12, 0.3, (150, 600), 0.0), 2.68, 1.1)                           # #9 hits the turf
+    at(fx, thump(90, 45, 0.07, 0.3, (200, 700), 0.0), 2.98, 0.5)                           # keeper smothers it
+    at(fx, whistle(0.95), 2.5, 0.7)                                                        # one hard, long blast
+    steps = np.zeros(N)
+    for tt_ in np.arange(0.05, 4.4, 0.31): at(steps, thump(60, 35, 0.05, 0.2, (150, 500), 0.0), tt_, 0.25 * (1 - tt_ / 5))
+    at(fx, whoosh(0.5, True), 4.95, 0.8)
+    at(fx, scrape(1.2) * 0.6, 5.92, 0.5)                                                    # slow-motion slide
+    at(fx, slowmo_thud() * 0.45, 6.12, 0.7)                                                # slow touch on the ball
+    at(fx, slowmo_thud(), 6.32, 1.0)                                                       # slow contact on the ankle
+    at(fx, slowmo_thud() * 0.7, 7.72, 0.8)                                                 # slow landing
+    at(fx, whoosh(0.5, False), 8.05, 0.7)
+    fx_st = reverb(fx, 0.9, 0.18, 2)
+    br = breathing(D, 0.0, 5.0, 1.6, 0.55) + breathing(D, 8.2, 14.0, 0.9, 0.3)              # the ref, blowing hard
+    close = np.stack([br + steps, br * 0.9 + steps], 1)
+    tense = np.zeros(N); at(tense, heartbeat(7.6), 14.0, 0.5); at(tense, ding(), 15.5, 0.8)
+    write_wav(os.path.join(OUT, "tk_main.wav"), master(crowd_st * 1.0 + fx_st * 1.1 + close * 0.8 + tense[:, None]))
+    # hook (1.6s): replay frames from story 2.13s at 0.25x: touch on the ball at 0.6s, the ankle at 0.8s
+    H = 1.6; HN = int(H * SR)
+    hc = reverb(lp(voices(160, H, "ah", sustain=0.6) + voices(80, H, "oh", sustain=0.6), 600), 1.9, 0.6, 3) * 0.7
+    hf = np.zeros(HN); at(hf, scrape(1.0) * 0.6, 0.0, 0.5); at(hf, slowmo_thud() * 0.45, 0.6, 0.8); at(hf, slowmo_thud(), 0.8, 1.0)
+    write_wav(os.path.join(OUT, "tk_hook.wav"), master(hc + reverb(hf, 0.9, 0.2, 4) * 1.2, 0.85))
+
+{"corner": build_corner, "freekick": build_freekick, "tackle": build_tackle}[EP]()
 print("wrote", OUT)
