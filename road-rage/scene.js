@@ -697,12 +697,12 @@ const OUT = { lx: -0.15, lz: -1.55 };
 const STOP_SPOT = () => [FX - 2.75, LZ - 1.95];
 const BACK_SPOT = () => [PX - 0.2, LZ - 2.3];
 // Voice lines (story time). Audio files are optional: drop road-rage/audio/<name>.mp3 in and they play
-// in the live page and in render-video.mjs; the speech bubbles show either way.
+// in the live page and in render-video.mjs; no on-screen text.
 const VOICE = [
-  { name: 'dale-car', t: 7.9, d: 1.65, who: 'dale' },
-  { name: 'dale-hey', t: 14.6, d: 1.45, who: 'dale' },
-  { name: 'dale-out', t: 17.05, d: 1.05, who: 'dale' },
-  { name: 'dale-nope', t: 26.2, d: 0.6, who: 'dale', gain: 1.4 }, // slowed section: 0.73 s of audio ≈ 0.6 s story time
+  { name: 'dale-car', t: 7.9, d: 2.2, who: 'dale' },
+  { name: 'dale-hey', t: 14.6, d: 1.9, who: 'dale' },
+  { name: 'dale-out', t: 17.05, d: 1.1, who: 'dale' },
+  { name: 'dale-nope', t: 26.2, d: 0.45, who: 'dale', gain: 1.4 }, // slowed section: 0.52 s of audio ≈ 0.41 s story time
   { name: 'brenda-bye', t: 31.6, d: 1.15, who: 'brenda', gain: 1.0 },
 ];
 const talking = (who, t) => VOICE.some((v) => v.who === who && t >= v.t && t <= v.t + v.d);
