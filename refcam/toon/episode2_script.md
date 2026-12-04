@@ -24,15 +24,14 @@
 
 ## 1.6–3.6s · SET-UP (live)
 
-**PICTURE:** ref's view about 12 m from the ball, 25 m out, slightly left of centre.
+**PICTURE:** ref's view from about 9 m to the right of the ball (25 m out), with a clear line to the goal past the end of the wall.
 - Teal's wall of four: #4, #5, #6, #8. They jostle, and #5 shuffles the wall a step back.
 - Purple #10 places the ball. Purple #7 stands beside him as a dummy runner.
 - Purple #9 is in the box, **standing in front of the yellow keeper**, a step beyond the last defender. The keeper shoves him and shouts.
-- The ref's toy hands come into shot: one points the wall back, the other signals "wait".
 
 **SUBTITLE:** "Last minute. Free kick."
 
-**SOUND:** crowd murmur, the purple end clapping slowly, and the wall players shouting "Hold the line!"
+**SOUND:** crowd murmur, the purple end clapping slowly, and the ref's whistle.
 
 ---
 
@@ -43,9 +42,9 @@
 2. **4.2s:** the ball curls over the wall.
 3. **4.5s:** #9 **ducks**. The ball passes about 20 cm over his head.
 4. **4.6s:** the keeper only sees it late, and his dive is half a second behind.
-5. **4.8s:** the ball goes into the top corner and the net bulges.
-6. **5.0–6.8s:** the purple players run off celebrating. The keeper is on his knees, pointing at #9.
-   - **Far side:** the assistant referee's flag goes **up**, then wavers.
+5. **4.8s:** the ref's view zooms in on the goal. The ball goes in just inside the post, under the bar, and the net bulges.
+6. **5.0–6.0s:** #9 and the purple players throw their arms up. The keeper is on his knees, pointing at #9.
+7. **6.0–6.8s:** quick cut to the assistant referee on the touchline: his flag is **up**.
 
 **SOUND:**
 - crowd "ooooh" as the ball rises
@@ -72,14 +71,12 @@
 | Time | Who | Line (subtitle, speaker chip in their colour) |
 |---|---|---|
 | 9.8–11.6 | Yellow #1 (keeper) | "I couldn't see it, ref! He's right in front of me!" |
-| 11.8–13.4 | Purple #9 | "I never touched it! I got out the way!" |
-| 13.5–14.4 | — (assistant referee, far side, waving the flag) | *(no line: just the flag, held up, then lowered)* |
-| 14.5–15.6 | Subtitle | "Your assistant isn't sure either…" |
+| 11.8–13.4 | Purple #9 | "I never touched it! I got out of the way!" |
+| 13.8–15.6 | Subtitle, over a cut to the assistant referee (flag wavering, then lowered) | "Your assistant isn't sure either…" |
 
 **PICTURE:**
 - The keeper and #9 are both in the ref's face.
-- The ref's hand comes up to say "back off".
-- Teal #4 is in the background with his hands on his head.
+- The ref's open palms come up in the bottom corners: "back off".
 
 **SOUND:**
 - teal fans booing and whistling

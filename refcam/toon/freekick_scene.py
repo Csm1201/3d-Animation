@@ -28,6 +28,7 @@ STADIUM_SUBS = [   # crowd + seats in the two teams' colours; this time the purp
 exec(compile(partA, TS, "exec"), G)
 random.seed(22)
 bpy.data.objects["screen"].hide_render = True       # big screen off: no score anywhere
+bpy.data.objects["screen_frame"].hide_render = True # ...and no empty black box hanging under the roof
 
 def recol(m, c):
     m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*c, 1)
@@ -64,9 +65,9 @@ bn.links.new(bv.outputs["Distance"], br.inputs["Fac"]); bn.links.new(br.outputs[
 ball = sphere("ball", 0.12, ball_m, seg=32); ball.rotation_mode = "QUATERNION"
 # the assistant's flag, held in his right hand
 ar_el = TOON["AR"]["arms"][1][1]
-capsule("ar_pole", 0.016, 0.75, clay("arpole", (0.15, 0.15, 0.16), 0.4), ar_el, (0, 0, -0.62))
-rbox("ar_flagA", (0.02, 0.22, 0.34), clay("arflagY", (0.98, 0.85, 0.1), 0.6), ar_el, (0, 0.11, -0.8))
-rbox("ar_flagB", (0.02, 0.22, 0.34), clay("arflagR", (0.9, 0.12, 0.08), 0.6), ar_el, (0, 0.33, -0.8))
+capsule("ar_pole", 0.018, 0.95, clay("arpole", (0.15, 0.15, 0.16), 0.4), ar_el, (0, 0, -0.62))
+rbox("ar_flagA", (0.02, 0.3, 0.44), clay("arflagY", (0.98, 0.85, 0.1), 0.6), ar_el, (0, 0.15, -1.33))
+rbox("ar_flagB", (0.02, 0.3, 0.44), clay("arflagR", (0.9, 0.12, 0.08), 0.6), ar_el, (0, 0.45, -1.33))
 
 # ---------------------------------------------------------------- helpers
 T = lambda f: (f - 1) / FPS
@@ -138,7 +139,7 @@ PATHS = {
     "P7":  [(0, (31.3, 78.9)), (1.3, (31.25, 78.95)), (1.72, (30.45, 81.3)), (2.1, (31.3, 84.0)), (3.3, (31.6, 85.5)),
             (5.2, (22.3, 94.8)), (7.5, (14.6, 100.2)), (SEND, (14.1, 100.6))],
     "P9":  [(0, (32.15, 102.1)), (3.1, (32.15, 102.1)), (3.5, (31.2, 101.7)), (4.6, (27.9, 100.5)), (5.3, (29.0, 99.6)),
-            (7.0, (36.8, 95.35)), (SEND, (36.85, 95.3))],
+            (7.0, (36.75, 95.35)), (SEND, (36.75, 95.3))],
     "P8":  [(0, (35.9, 96.2)), (2.0, (35.8, 96.1)), (2.5, (35.2, 98.4)), (3.3, (34.8, 99.5)), (5.0, (27.4, 101.5)),
             (7.5, (15.6, 100.6)), (SEND, (14.6, 100.9))],
     "P11": [(0, (28.0, 95.9)), (2.0, (28.1, 96.0)), (2.5, (28.7, 98.5)), (3.3, (28.9, 99.4)), (4.8, (25.8, 99.6)),
@@ -150,8 +151,8 @@ PATHS = {
     "T2":  [(0, (28.3, 96.6)), (2.0, (28.4, 96.7)), (2.6, (28.6, 97.6)), (3.6, (28.9, 98.0)), (6.0, (30.5, 97.5)), (SEND, (30.6, 97.4))],
     "T3":  [(0, (35.3, 96.9)), (2.0, (35.2, 96.8)), (2.6, (34.9, 97.9)), (3.6, (34.6, 98.4)), (6.5, (33.6, 97.8)), (SEND, (33.5, 97.6))],
     "GK":  [(0, (32.6, 104.4)), (0.25, (32.62, 103.0)), (1.3, (32.62, 102.85)), (1.8, (32.6, 104.3)), (2.95, (32.6, 104.35)),
-            (3.1, (32.2, 104.4)), (3.45, (31.4, 104.5)), (4.6, (31.45, 104.45)), (6.2, (35.45, 95.5)), (SEND, (35.45, 95.45))],
-    "REF": [(0, (32.6, 72.4)), (2.2, (32.7, 72.5)), (3.4, (36.0, 80.5)), (5.6, (36.2, 92.3)), (SEND, (36.2, 92.4))],
+            (3.1, (32.2, 104.4)), (3.45, (31.4, 104.5)), (4.6, (31.45, 104.45)), (6.2, (35.6, 95.5)), (SEND, (35.6, 95.45))],
+    "REF": [(0, (38.6, 76.8)), (2.2, (38.6, 76.9)), (3.9, (38.5, 77.4)), (5.9, (36.4, 91.7)), (8.5, (36.2, 91.3)), (SEND, (36.2, 91.2))],
     "AR":  [(0, (68.6, 96.8)), (2.0, (68.6, 96.9)), (2.6, (68.6, 97.9)), (SEND, (68.6, 98.1))],
 }
 PP = {n: smooth([interp(k, T(f)) for f in frames], 4) for n, k in PATHS.items()}
@@ -244,7 +245,8 @@ for n, R in TOON.items():
         if t > 4.6 and n in ("GK", "P9", "T5", "T8", "T6"): tgt = ref2
         if t > 7.0 and n in ("P10", "P7", "P8", "P11"): tgt = PP["P10"][i] if n != "P10" else PP["P7"][i]
         if n == "AR": tgt = Vector((38, 97))
-        face_ball = (n in TEAL and t < 3.25 and spd < 4.0) or n in ("REF", "AR") or (n == "P9" and t < 3.2)
+        face_ball = (n in TEAL and t < 3.25 and spd < 4.0) or n in ("REF", "AR") or (n == "P9" and t < 3.2) or (n == "GK" and 2.9 < t < 3.8)
+        if n == "GK" and 2.9 < t < 3.8: tgt = p + Vector((0, -1))
         want = math.atan2(-v.x, v.y) if (spd > 0.9 and not face_ball) else heading_to(p, tgt)
         if n in CONTACT:
             tc, _, hc = CONTACT[n]; w = ss(1 - abs(t - tc) / 0.3)
@@ -326,7 +328,7 @@ for n, R in TOON.items():
         if n == "T6" and t > 3.5: u = ss((t - 3.5) / 0.4); pose["arms"] = [((0.6 * u, 1.0 * u, 0), (0.8 * u, 0, 0)), ((0.6 * u, -1.0 * u, 0), (0.8 * u, 0, 0))]
         if n in ("T2", "T3") and t > 3.7: pose = blend(pose, dict(arms=HIPS), ss((t - 3.7) / 0.4))
         if n == "AR":                                                     # flag up... then lowered: he isn't sure
-            up = ss((t - 3.35) / 0.2) * (1 - ss((t - 9.45) / 0.5)); wav = 0.12 * math.sin(t * 5) * window(t, 3.6, 9.4, 0.3)
+            up = ss((t - 3.35) / 0.2) * (1 - ss((t - 9.8) / 0.45)); wav = (0.1 + 0.15 * window(t, 9.0, 9.8, 0.2)) * math.sin(t * 6) * window(t, 3.6, 9.8, 0.3)
             pose["arms"][1] = ((0.2 + 2.75 * up, -0.12 + wav, 0), (0.15 * (1 - up), 0, 0))
         # ---- apply
         bob = 0.05 * amp * abs(math.cos(ph)) if spd > 0.4 else 0
@@ -383,31 +385,35 @@ for o in bpy.data.objects:
     if o.name.startswith("REF") and o.type in ("MESH", "FONT"): o.hide_render = True
 def headw(n): return TOON[n]["head"].matrix_world @ Vector((0, 0, HEAD_R))
 ARW = lambda: TOON["AR"]["root"].matrix_world.translation + Vector((0, 0, 1.55))
-LOOKS = [(0.0, lambda: Vector((32.6, 90.0, 1.0))),                  # the wall: "back, back"
-         (1.0, lambda: Vector((31.3, 93.0, 0.6))),                  # ball, wall and goal in view
-         (2.05, lambda: ball.matrix_world.translation.copy()),
-         (3.3, lambda: Vector((32.0, 103.5, 1.2))),                 # the net, the keeper, #9
-         (3.6, ARW),                                                # flag's up
-         (5.0, lambda: headw("GK") - Vector((0, 0, 0.3))),
-         (7.0, lambda: headw("P9") - Vector((0, 0, 0.3))),
-         (8.95, ARW),                                               # ...and down again
-         (10.25, lambda: (headw("GK") + headw("P9")) / 2 - Vector((0, 0, 0.3)))]
-def lens_at(t): return 17 + 48 * max(window(t, 4.0, 4.95, 0.3), window(t, 9.25, 10.25, 0.3))
-yaw_s = pit_s = None; dist = 0.0; prevp = None
+LOOKS = [(0.0, lambda: Vector((32.6, 90.0, 1.0)), 0),               # the wall: "back, back"
+         (1.0, lambda: Vector((30.6, 88.5, 0.5)), 0),               # ball, wall and goal all in view
+         (2.05, lambda: ball.matrix_world.translation.copy(), 0),
+         (2.4, lambda: Vector((32.0, 103.6, 1.4)), 0),              # zoom onto the goal: the duck, the net, the keeper
+         (4.4, ARW, 1),                                             # CUT: the flag's up
+         (5.2, lambda: headw("GK") - Vector((0, 0, 0.3)), 1),        # CUT (after the replay): the keeper in his face
+         (7.0, lambda: headw("P9") - Vector((0, 0, 0.3)), 0),
+         (9.1, ARW, 1),                                             # CUT: ...he isn't sure, flag comes down
+         (10.5, lambda: (headw("GK") + headw("P9")) / 2 - Vector((0, 0, 0.25)), 1)]
+def lens_at(t):
+    if 4.4 <= t < 5.2 or 9.1 <= t < 10.5: return 150.0
+    return 17 + 26 * ss((t - 2.35) / 0.55) * (1 - ss((t - 4.0) / 0.4)) if t < 4.4 else 17.0
+yaw_s = pit_s = None; dist = 0.0; prevp = None; prev_k = -1
 for i, f in enumerate(frames):
     t = T(f); scn.frame_set(f)
-    hp = headw("REF"); k = max(j for j, (ts, _) in enumerate(LOOKS) if ts <= t)
-    tg = LOOKS[k][1]()
-    if k > 0:
+    hp = headw("REF"); k = max(j for j, (ts, _, _) in enumerate(LOOKS) if ts <= t)
+    tg = LOOKS[k][1](); cut = LOOKS[k][2]
+    if k > 0 and not cut:
         u = ss((t - LOOKS[k][0]) / 0.45); tg = LOOKS[k - 1][1]().lerp(tg, u)
     d = tg - hp; yaw = math.atan2(-d.x, d.y); pit = math.atan2(d.z, Vector((d.x, d.y)).length)
-    if yaw_s is None: yaw_s, pit_s = yaw, pit
+    if yaw_s is None or (cut and k != prev_k): yaw_s, pit_s = yaw, pit
+    prev_k = k
     kf = 0.3 if 0.3 < t < 3.4 else 0.22
     if lens_at(t) > 20: kf = 0.6                       # zoomed in: hold the aim steady on target
     yaw_s += angdiff(yaw, yaw_s) * kf; pit_s += (pit - pit_s) * kf
     p2 = Vector(PP["REF"][i]); step = 0 if prevp is None else (p2 - prevp).length; prevp = p2; dist += step
-    bob = min(1, step * FPS / 4) * 0.012 * math.sin(dist / 1.1 * 2 * math.pi)
-    breath = 0.004 * math.sin(t * 1.9) + (0.005 * math.sin(t * 7.5) if t > 9.5 else 0)
+    zoomed = lens_at(t) > 60
+    bob = 0 if zoomed else min(1, step * FPS / 4) * 0.012 * math.sin(dist / 1.1 * 2 * math.pi)
+    breath = (0.0015 * math.sin(t * 1.9)) if zoomed else 0.004 * math.sin(t * 1.9) + (0.005 * math.sin(t * 7.5) if t > 9.5 else 0)
     fw = Vector((-math.sin(yaw_s), math.cos(yaw_s), 0))
     cam.location = hp + fw * 0.12 + Vector((0, 0, -0.04 + bob))
     cam.rotation_euler = (math.pi / 2 + pit_s + bob * 0.3 + breath, 0, yaw_s)
@@ -427,15 +433,17 @@ def pov_arm(nm, side):
     bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=False, segments=20, radius1=0.078, radius2=0.078, depth=0.03)
     cf = obj_from_bm(nm + "_cuff", bm, TRIM, root); cf.location = (0, 0, -0.145)
     capsule(nm + "_fa", 0.055, 0.3, RSK, root, (0, 0, -0.02))
-    sphere(nm + "_hand", 0.07, RSK, root, (0, 0, -0.33), (1.0, 0.62, 1.05), seg=20)
-    th = capsule(nm + "_thumb", 0.024, 0.08, RSK, root, (-0.055 * side, 0.0, -0.3)); th.rotation_euler = (0, -0.7 * side, 0)
+    rbox(nm + "_palm", (0.085, 0.032, 0.09), RSK, root, (0, 0, -0.33))
+    for j in range(4):
+        capsule(nm + f"_f{j}", 0.0115, 0.075 - 0.01 * abs(j - 1.5), RSK, root, (side * (-0.03 + 0.02 * j), 0, -0.365))
+    th = capsule(nm + "_thumb", 0.014, 0.06, RSK, root, (-0.05 * side, 0.0, -0.33)); th.rotation_euler = (0, -0.8 * side, 0)
     return root
 armR, armL = pov_arm("povR", 1), pov_arm("povL", -1)
 WH = clay("whistle", (0.75, 0.76, 0.8), 0.25); WH.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.9
 wh = rbox("whistle", (0.05, 0.035, 0.08), WH, armR, (0.0, 0.035, -0.4))
 REST_R, REST_L = ((0.32, -0.75, -0.1), (0, 0, 0)), ((-0.32, -0.75, -0.1), (0, 0, 0))
 POINT_R = ((0.13, -0.4, -0.34), (0.75, 0, 0.3))
-UP_R, UP_L = ((0.14, -0.4, -0.5), (1.15, 0, -0.1)), ((-0.14, -0.4, -0.5), (1.15, 0, 0.1))
+UP_R, UP_L = ((0.24, -0.6, -0.62), (1.0, 0, -0.12)), ((-0.24, -0.6, -0.62), (1.0, 0, 0.12))
 GEST_R = [(0, *REST_R),
           (5.9, *REST_R), (6.2, *UP_R), (8.4, *UP_R), (8.7, *REST_R), (SEND, *REST_R)]
 GEST_L = [(0, *REST_L),
@@ -455,7 +463,8 @@ for f in frames:
 for o in bpy.data.objects:
     if o.animation_data and o.animation_data.action:
         for fc in o.animation_data.action.fcurves:
-            for kp in fc.keyframe_points: kp.interpolation = "CONSTANT" if fc.data_path == "hide_render" else "LINEAR"
+            const = fc.data_path == "hide_render" or o.name == "refcam"
+            for kp in fc.keyframe_points: kp.interpolation = "CONSTANT" if const else "LINEAR"
 
 # output timeline: the free kick live, a side-on slow replay of the duck, the protests, freeze on the decision
 SHOTS = [("live", 5.2, 0.0, 1.0), ("replay", 3.0, 2.55, 0.25), ("live2", 5.8, 5.2, 1.0), ("freeze", 7.6, 11.0, 0.0)]

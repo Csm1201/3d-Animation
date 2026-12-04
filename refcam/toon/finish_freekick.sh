@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 python3 make_overlays.py freekick
 DUR=$(python3 -c "print(len(__import__('glob').glob('out_fk/t_*.png'))/30)")
 IN=(-framerate 30 -i out_fk/t_%04d.png)
-FC="[0:v]scale=1080:1920:flags=lanczos,eq=saturation=0.75:enable='between(t,5.2,8.2)',eq=saturation=0.35:brightness=-0.09:enable='gte(t,14.0)',vignette=PI/7[v0];"
+FC="[0:v]scale=1080:1920:flags=lanczos,eq=saturation=0.75:enable='between(t,5.2,8.2)',eq=saturation=0.65:brightness=-0.06:enable='gte(t,14.0)',vignette=PI/7[v0];"
 i=1; last=v0
 while read -r name a b; do
   IN+=(-loop 1 -t "$DUR" -i "overlays_freekick/$name.png")

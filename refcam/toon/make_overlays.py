@@ -37,20 +37,22 @@ def hook(l1, l2, y=380):
 def subtitle(text, who=None, colour=None, y=1500, size=56):
     """Sentence-case subtitle centred on a translucent box; optional speaker chip above it."""
     im = canvas(); d = ImageDraw.Draw(im); f = ImageFont.truetype(FX, size)
-    lines, cur = [], ""
-    for w in text.split():
-        tryl = (cur + " " + w).strip()
-        if f.getlength(tryl) > 880 and cur: lines.append(cur); cur = w
-        else: cur = tryl
-    lines.append(cur)
+    lines = []
+    for para in text.split("\n"):                 # explicit breaks first, then wrap
+        cur = ""
+        for w in para.split():
+            tryl = (cur + " " + w).strip()
+            if f.getlength(tryl) > 880 and cur: lines.append(cur); cur = w
+            else: cur = tryl
+        lines.append(cur)
     lh = int(size * 1.25); bw = max(f.getlength(l) for l in lines) + 64; bh = lh * len(lines) + 36
     x0, y0 = (W - bw) / 2, y
     d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), 20, fill=(8, 10, 16, 175))
     for i, l in enumerate(lines): d.text((W / 2, y0 + 18 + lh * i + lh / 2), l, font=f, fill=WHITE, anchor="mm")
     if who:
-        fw = ImageFont.truetype(FB, 30); tw = fw.getlength(who) + 36
-        d.rounded_rectangle((x0, y0 - 52, x0 + tw, y0 - 8), 12, fill=(*colour, 240))
-        d.text((x0 + tw / 2, y0 - 30), who, font=fw, fill=WHITE, anchor="mm")
+        fw = ImageFont.truetype(FB, 42); tw = fw.getlength(who) + 44
+        d.rounded_rectangle((x0, y0 - 68, x0 + tw, y0 - 10), 14, fill=(*colour, 245), outline=(8, 10, 16, 200), width=3)
+        d.text((x0 + tw / 2, y0 - 39), who, font=fw, fill=WHITE, anchor="mm", stroke_width=2, stroke_fill=(8, 10, 16))
     return im
 
 def corner_tag(text, y=70):
@@ -61,11 +63,11 @@ def corner_tag(text, y=70):
     d.text((1040 - 22, y + 29), text, font=f, fill=WHITE, anchor="rm")
     return im
 
-def choices(rows, title):
+def choices(rows, title, top=640):
     im = canvas(); d = ImageDraw.Draw(im)
-    d.text((W / 2, 640), title, font=ImageFont.truetype(FB, 64), fill=WHITE, anchor="mm", stroke_width=3, stroke_fill=(8, 10, 16))
+    d.text((W / 2, top), title, font=ImageFont.truetype(FB, 64), fill=WHITE, anchor="mm", stroke_width=3, stroke_fill=(8, 10, 16))
     for i, (k, t, sub, col) in enumerate(rows):
-        y = 740 + i * 190
+        y = top + 100 + i * 190
         d.rounded_rectangle((90, y, 990, y + 160), 26, fill=(245, 246, 250, 240))
         d.rounded_rectangle((110, y + 25, 220, y + 135), 22, fill=col)
         d.text((165, y + 80), k, font=ImageFont.truetype(FB, 64), fill=WHITE, anchor="mm")
@@ -107,13 +109,13 @@ EPISODES["freekick"] = [
     ("s1", subtitle("Last minute. Free kick."), 0.2, 1.9),
     ("replay", corner_tag("REPLAY"), 5.2, 8.2),
     ("s2", subtitle("Did he block the keeper's view?"), 5.8, 8.2),
-    ("s3", subtitle("I couldn't see it, ref! He's right in front of me!", "#1", YELLOW), 8.3, 10.0),
-    ("s4", subtitle("I never touched it! I got out the way!", "#9", PURPLE), 10.2, 11.8),
-    ("s5", subtitle("Your assistant isn't sure either..."), 12.2, 13.9),
+    ("s3", subtitle("I couldn't see it, ref!\nHe's right in front of me!", "#1", YELLOW), 8.3, 10.0),
+    ("s4", subtitle("I never touched it!\nI got out of the way!", "#9", PURPLE), 10.2, 11.8),
+    ("s5", subtitle("Your assistant\nisn't sure either..."), 12.2, 13.9),
     ("s6", subtitle("Goal... or offside?"), 14.1, 15.3),
     ("opts", choices([("A", "Goal stands", "He ducked. Never touched it. Goal counts.", (40, 160, 80)),
-                      ("B", "Offside", "He blocked the keeper's view. No goal.", (200, 70, 60))], "Your decision"), 15.5, 99),
-    ("end", subtitle("Comment A or B", y=1180, size=60), 17.1, 99),
+                      ("B", "Offside", "He blocked the keeper's view. No goal.", (200, 70, 60))], "Your decision", top=1040), 15.5, 99),
+    ("end", subtitle("Comment A or B", y=1560, size=60), 17.1, 99),
 ]
 ITEMS = EPISODES[EP]
 if EP in HOOKS: hook(*HOOKS[EP]).save(os.path.join(OUT, "hook.png"))
