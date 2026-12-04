@@ -84,7 +84,7 @@ def main():
     add(m * lowpass(lvl, 8), 0, 2.2)
     # hook: the jet going over him, slowed down
     add(lowpass(roar(2.0, 1.5, 30, 700), 900), 0, .8)
-    add(lowpass(ep1.bonk(), 1500), 1.62, .9)                                   # the wing meets his head
+    add(lowpass(ep1.bonk(), 1500), .1, .9)                                   # the wing meets his head
     add(ep1.tape_rewind(), T['hookEnd'], .5)
     # arrive: wind over the apron, the canopy flapping on its way down
     add(env(noise(3.0, 200, 1200), .4, .5), T['arrive'], .05)

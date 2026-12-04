@@ -25,7 +25,7 @@ FPS, DUR = 30, 17.1
 base.FPS = FPS
 # timeline (seconds). The hook is the take-off over his head, slowed down; then a rewind; then the story in order.
 T = dict(hookEnd=2.0, rewindEnd=2.5, arrive=2.5, land=5.4, npc=7.6, takeoff=10.6, after=12.3, title=16.2)
-HOOK_S = (11.2, 11.45)           # the stretch of story time the hook shows in slow motion
+HOOK_S = (11.39, 11.53)                     # the stretch of story time the hook shows in slow motion
 LINES = dict(brk=2.5, again=7.5, radio=12.4, think=14.35)
 TALK_NPC = [(3.1, 5.4), (7.6, 8.7), (9.1, 9.5), (9.8, 10.5), (14.45, 16.15)]
 TOUCH = 6.0                       # the player drops into the cockpit
