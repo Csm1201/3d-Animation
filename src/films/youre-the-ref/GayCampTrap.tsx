@@ -482,12 +482,12 @@ const Counter4: React.FC<{n: number | null; day: string; caved?: boolean}> = ({n
   <div style={{position: 'absolute', top: 150, left: 40, fontFamily: FONT, color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,.5)'}}>
     <div style={{fontWeight: 700, fontSize: 30, letterSpacing: 1.5}}>TIMES HE RESISTED</div>
     {caved ? (
-      <div style={{display: 'inline-block', marginTop: 8, background: '#e8233a', color: '#fff', fontWeight: 900, fontSize: 76, lineHeight: 1, padding: '8px 22px', borderRadius: 14, letterSpacing: 2}}>CAVED</div>
+      <div style={{marginTop: 8, color: '#ff3b4f', fontWeight: 900, fontSize: 84, lineHeight: 1, letterSpacing: 2, WebkitTextStroke: '2px #fff', textShadow: '0 3px 10px rgba(0,0,0,.6)'}}>CAVED</div>
     ) : (
       <div style={{fontWeight: 800, fontSize: 110, lineHeight: 1}}>{n}</div>
     )}
     <div>
-      <div style={{display: 'inline-block', marginTop: 10, background: '#ffd23a', color: '#1b1b1b', fontWeight: 800, fontSize: 30, padding: '6px 18px', borderRadius: 30}}>{day}</div>
+      <div style={{marginTop: 10, color: '#ffd23a', fontWeight: 900, fontSize: 34, letterSpacing: 1.5, WebkitTextStroke: '1.5px #000', textShadow: '0 2px 8px rgba(0,0,0,.8)'}}>{day}</div>
     </div>
   </div>
 );
