@@ -57,8 +57,7 @@ const T_GONE = 36.25;
 const T_CLEAR = 37.4;
 const T_SOFT = 37.7; // fighter (touching his beard): "...Soft." (1.23)
 const G0 = 39.3; // the ending: the boss and his mirror
-const T_FIND = 39.6; // boss: "...Find him." (1.57)
-const T_TOM = 41.7; // boss: "...Tomorrow." (1.07)
+const T_FIND = 39.9; // boss, angry: "FIND HIM. NOW!" (1.88)
 const H0 = 43.0; // the barrel rolling away
 const T_BYE = 43.3; // from inside the barrel: "Mwah! Same time next week, boys!" (2.59)
 const HOOK_T = T_NOW - 0.45; // the hook plays the makeover from here: mid-motion on frame 0, lids blast at 0.45 s
@@ -310,8 +309,9 @@ const Square: React.FC<{t: number; frame: number; cam: Cam; showHim: boolean; ch
   const hz = lerp(HIDE.z, STAND.z, smooth(run));
   const spraying = t > T_SPRAY - 0.15;
   const bossMirror = t > T_CLEAR - 0.3;
-  const bossTalk = talking(t, T_FIND, 1.5) || talking(t, T_TOM, 1.0);
-  const lookMirror = t > T_FIND + 1.6 && t < T_TOM - 0.1 ? 0 : t > T_TOM + 1.1 ? 1 : t > T_CLEAR && t < T_FIND ? 1 : 0;
+  const bossTalk = talking(t, T_FIND, 1.7);
+  const lookMirror = t > T_CLEAR && t < T_FIND - 0.25 ? 1 : 0;
+  const furious = t > T_FIND - 0.25;
   const himSpec: BodySpec =
     run < 1
       ? runAlong((tt) => {
@@ -363,7 +363,9 @@ const Square: React.FC<{t: number; frame: number; cam: Cam; showHim: boolean; ch
               : scratching
                 ? {...SITTING, lean: 2, headTilt: -8, nearArm: [115 + 10 * Math.sin(t * 22), 150], farArm: [60, 120]}
                 : bossMirror
-                  ? {...SITTING, lean: 2, headTilt: lookMirror ? 10 : -2, nearArm: [75, 25], farArm: [40, 60]}
+                  ? furious
+                    ? {...SITTING, lean: 9, headTilt: -4, nearArm: [75, 25], farArm: [92 + (bossTalk ? 12 * Math.sin(t * 16) : 0), 6]}
+                    : {...SITTING, lean: 2, headTilt: lookMirror ? 10 : -2, nearArm: [75, 25], farArm: [40, 60]}
                   : t > T_NOW - 0.2 && t < T_CLEAR
                     ? {...SITTING, lean: -6, nearArm: [40, 50], farArm: [40, 50]}
                     : signOn
@@ -373,7 +375,9 @@ const Square: React.FC<{t: number; frame: number; cam: Cam; showHim: boolean; ch
           frame={frame}
           look={
             bossMirror
-              ? {...STARE, yaw: lookMirror ? 25 : 0, brows: lookMirror ? 0.5 : -0.6, browLift: lookMirror ? 0.6 : -0.2, mouth: 'flat', pupils: 0.7, ...mouth(t, bossTalk, 8)}
+              ? furious
+                ? {...STARE, yaw: 0, brows: -1, browLift: -0.6, mouth: 'flat', pupils: 0.6, ...mouth(t, bossTalk, 10)}
+                : {...STARE, yaw: lookMirror ? 25 : 0, brows: lookMirror ? 0.5 : -0.6, browLift: lookMirror ? 0.6 : -0.2, mouth: 'flat', pupils: 0.7, ...mouth(t, bossTalk, 8)}
               : grooming
                 ? {...STARE, brows: 1, browLift: 1, mouth: 'open', mouthOpen: 0.4, pupils: 0.5}
                 : {...STARE, brows: -0.8, browLift: -0.3, mouth: 'flat', pupils: 0.75}
@@ -540,8 +544,7 @@ const SUBS: [number, number, string][] = [
   [T_RES, 3.0, 'He cannot resist... bad style.'],
   [T_GIVE, 2.5, 'So. We give him bad style.'],
   [T_GOOD, 1.1, 'Good.'],
-  [T_FIND, 1.6, '...Find him.'],
-  [T_TOM, 1.2, '...Tomorrow.'],
+  [T_FIND, 1.9, 'FIND HIM. NOW!'],
 ];
 const Subtitle: React.FC<{t: number}> = ({t}) => {
   const s = SUBS.find(([a, d]) => t >= a && t < a + d);
@@ -564,7 +567,7 @@ const PUNCH: [number, number, number, number, number][] = [
   [T_PEEK + 0.2, 0.6, 1.35, 72, 52], // eyes in the barrel
   [D4, 0.5, 1.45, 45, 35], // his twitch (freeze)
   [T_SOFT, 1.1, 1.3, 40, 45], // "...Soft."
-  [T_TOM, 1.0, 1.25, 50, 40], // "...Tomorrow."
+  [T_FIND, 1.3, 1.25, 50, 40], // "FIND HIM. NOW!"
 ];
 const SHAKE: [number, number, number][] = [
   [0.45, 0.35, 16], [T_NOW, 0.4, 18], [T_PACK, 0.3, 12], [T_SPRAY, 0.3, 10],
@@ -716,8 +719,7 @@ export const GayCampTrap: React.FC = () => {
       {A('gaycamp4/now.mp3', T_NOW + 0.05, 1.4)}
       {A('ep4/twinkle.wav', T_SPRAY + 0.3, 0.5)}
       {A('gaycamp4/soft.mp3', T_SOFT, 1.5)}
-      {A('gaycamp4/findhim.mp3', T_FIND, 1.4)}
-      {A('gaycamp4/tomorrow.mp3', T_TOM, 1.4)}
+      {A('gaycamp4/findhim.mp3', T_FIND, 1.5)}
       {A('gaycamp/kiss.wav', T_BYE - 0.05, 0.5)}
       {A('gaycamp4/bye.mp3', T_BYE, 1.3)}
       {/* whooshes on the cuts */}
