@@ -469,13 +469,29 @@ function makeCar(o) {
   dg.castShadow = false;
   mesh(door, boxG(0.1, 0.03, 0.04), chrome, [-(dF - dR) + 0.18, yt - 0.12, -0.02]);
   car.userData.door = door;
+  if (o.flag) {
+    // clip-on window flag: pole on the driver-side rear window, rainbow flag that flaps in the wind
+    const pole = mesh(body, new THREE.CylinderGeometry(0.008, 0.008, 0.75, 6), std(0x222222, 0.5), [-0.95, 1.45, -W / 2 + 0.02], [0, 0, 0.32]);
+    pole.castShadow = true;
+    const c = document.createElement('canvas'); c.width = 240; c.height = 160;
+    const g = c.getContext('2d');
+    ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787'].forEach((col, k) => { g.fillStyle = col; g.fillRect(0, k * 160 / 6, 240, 160 / 6 + 1); });
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const geo = new THREE.PlaneGeometry(0.42, 0.28, 14, 3); geo.translate(-0.21, 0, 0); // hinge at the pole (x = 0)
+    const flag = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.8 }));
+    flag.castShadow = true;
+    const holder = new THREE.Group(); holder.position.set(-0.95 - Math.sin(0.32) * 0.3, 1.45 + Math.cos(0.32) * 0.3 - 0.12, -W / 2 + 0.02);
+    holder.add(flag); body.add(holder);
+    flag.userData.base = Float32Array.from(geo.attributes.position.array);
+    car.userData.flag = flag;
+  }
   car.userData.body = body;
   car.traverse((m) => { if (m.isMesh && m.material === glass) m.renderOrder = 2; });
   return car;
 }
 
 const stickerTex = textTexture([{ text: 'I ♥ LEG DAY', font: 'bold 92px Arial', color: '#d6005f' }], { w: 600, h: 200, bg: '#fff', border: '#d6005f' });
-const frontCar = makeCar({ len: 4.0, color: 0xff7eb6, hoodColor: 0x8e959b, doorColor: 0x47b3a3, glass: 0x10141a, glassOpacity: 0.86, plate: '8RK 2T1', saggyBumper: true, missingHub: true, sticker: stickerTex });
+const frontCar = makeCar({ flag: true, len: 4.0, color: 0xff7eb6, hoodColor: 0x8e959b, doorColor: 0x47b3a3, glass: 0x10141a, glassOpacity: 0.86, plate: '8RK 2T1', saggyBumper: true, missingHub: true, sticker: stickerTex });
 const playerCar = makeCar({ len: 4.4, color: 0x2f6fde, glass: 0x9ec9e8, glassOpacity: 0.32, plate: 'HONK 4U' });
 scene.add(frontCar, playerCar);
 
@@ -776,22 +792,13 @@ function guyState(t) {
       pose.eyeS = 0.35 * sseg(t, 21.6, 22.0);
       pose.aLX += 0.05 * shrink; pose.aRX += 0.05 * shrink;
       pose.spineZ = 0;
-      // terrified: hands come up, knees go, shoulders curl, and he trembles
-      const fear = sseg(t, 22.0, 22.6);
-      if (fear > 0) {
-        const tr = Math.sin(t * 43) * 0.035 * fear, tr2 = Math.sin(t * 37 + 1) * 0.04 * fear;
-        pose = blend(pose, { ...pose,
-          aLX: -0.85 + tr2, aRX: -0.85 - tr2, aLZ: -0.2, aRZ: 0.2, eLX: -1.7, eRX: -1.7,
-          lLX: -0.18, lRX: -0.18, kL: 0.36, kR: 0.36, fL: -0.18, fR: -0.18,
-          spineX: 0.12, headX: -0.5, brow: -1, eyeS: 0.5, mouth: 0.25 }, fear);
-        pose.spineZ = tr; pose.headZ = tr * 0.8;
-      }
-      x -= 0.4 * sseg(t, 22.3, 22.7); // flinches back half a step when she steps in
+      // frozen: he just stands there and stares up at her
+      pose.headX = -0.68 * l; pose.spineX = -0.1 * l - 0.14 * puff;
+      pose.aLX = -1.25 * puff; pose.aRX = -1.25 * puff;
       // gulp
       if (t > 23.95 && t < 24.35) pose.headX += 0.12 * Math.sin(seg(t, 23.95, 24.35) * PI);
     } else if (t < T.back[0]) {
       const u = sseg(t, ...T.turn);
-      x -= 0.4;
       yaw = lerp(FACE_PX, FACE_NX, u);
       pose.brow = -1; pose.eyeS = 0.35; pose.headX = lerp(-0.6, 0, sseg(t, 24.7, 25.6));
       pose.mouth = talking('dale', t) ? 0.15 + 0.25 * Math.abs(Math.sin(t * 16)) : 0;
@@ -799,13 +806,10 @@ function guyState(t) {
       const sh = Math.sin(seg(t, ...T.turn) * PI * 5) * 0.12 * Math.sin(seg(t, ...T.turn) * PI);
       pose.lLX = sh; pose.lRX = -sh;
       pose.aLZ = 0.02; pose.aRZ = -0.02; pose.eLX = 0; pose.eRX = 0;
-      pose.spineZ = Math.sin(t * 43) * 0.02; pose.kL = pose.kR = 0.2; pose.spineX = 0.1;
-      const hu = 1 - sseg(t, 24.7, 25.6); // hands still half up as he starts turning
-      pose.aLX = -0.85 * hu; pose.aRX = -0.85 * hu; pose.eLX = -1.7 * hu; pose.eRX = -1.7 * hu;
     } else {
       const u = seg(t, ...T.back), e = smooth(u);
       const [bx, bz] = BACK_SPOT();
-      x = lerp(sx - 0.4, bx, e); z = lerp(sz, bz, e); yaw = FACE_NX;
+      x = lerp(sx, bx, e); z = lerp(sz, bz, e); yaw = FACE_NX;
       const dist = Math.hypot(bx - sx, bz - sz) * e;
       phase = dist / 0.7 * PI;
       pose = P.walk(phase, 0.62, 1.25);
@@ -997,7 +1001,20 @@ function cameraAt(t, S) {
 }
 
 // ───────────── frame update ─────────────
+function waveFlag(flag, t, speed) {
+  // travelling sine wave whose amplitude grows from the pole outward; stronger at speed
+  const pos = flag.geometry.attributes.position, base = flag.userData.base;
+  const wind = 0.035 + Math.min(speed, 15) * 0.006, freq = 6 + Math.min(speed, 15) * 0.9;
+  for (let i = 0; i < pos.count; i++) {
+    const x = base[i * 3], y = base[i * 3 + 1];
+    const k = -x / 0.42; // 0 at the pole, 1 at the free end
+    pos.setXYZ(i, x * (1 - 0.04 * k), y - 0.02 * k * k * (1 - Math.min(speed, 10) / 10),
+      k * wind * Math.sin(k * 9 - t * freq) + k * k * 0.03 * Math.sin(t * freq * 0.6 + y * 8));
+  }
+  pos.needsUpdate = true; flag.geometry.computeVertexNormals();
+}
 function updateCar(car, cp, t, opts) {
+  if (car.userData.flag) waveFlag(car.userData.flag, t, Math.abs(cp.v));
   car.position.set(cp.x, 0, cp.z);
   car.rotation.y = cp.yaw;
   const body = car.userData.body;
