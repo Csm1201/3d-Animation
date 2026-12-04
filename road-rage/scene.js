@@ -12,7 +12,11 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 const STORY = 38; // story-time length; all choreography below is in story time
 // [story, film] knots: slows the stopped-car honk, the reveal, the frozen pause and the slow turn
-const WARP = [[0, 0], [11.7, 11.7], [12.0, 13.0], [20.1, 21.1], [22.3, 24.2], [24.7, 27.4], [27.3, 30.7], [STORY, 39.8]];
+// [story, film] keyframes. The film opens cold on the first brake check (story START), no title card.
+const START = 3.0;
+const WARP = [[0, 0], [11.7, 11.7], [12.0, 13.0], [20.1, 21.1], [22.3, 24.2], [24.7, 27.4], [27.3, 30.7], [STORY, 39.8]]
+  .filter(([st]) => st > START).map(([st, f]) => [st, f - START]);
+WARP.unshift([START, 0]);
 export const DURATION = WARP[WARP.length - 1][1];
 const toStory = (f) => { for (let i = 1; i < WARP.length; i++) if (f <= WARP[i][1]) { const [s0, f0] = WARP[i - 1], [s1, f1] = WARP[i]; return s0 + (s1 - s0) * (f - f0) / (f1 - f0); } return STORY; };
 const toFilm = (s) => { for (let i = 1; i < WARP.length; i++) if (s <= WARP[i][0]) { const [s0, f0] = WARP[i - 1], [s1, f1] = WARP[i]; return f0 + (f1 - f0) * (s - s0) / (s1 - s0); } return DURATION; };
@@ -1047,7 +1051,7 @@ function frontRoll(t) {
 function fullFrontPose(t) { const p = frontPose(t); p.bodyY = frontBodyY(t); return p; }
 function fullPlayerPose(t) { const p = playerPose(t); p.bodyY = 0; if (t > T.pDoorOpen[0] && t < T.standUp[1]) p.bodyY = -0.02 * Math.sin(seg(t, 12.5, 13.45) * PI); return p; }
 
-const titleEl = document.getElementById('title'), endEl = document.getElementById('endcard');
+const endEl = document.getElementById('endcard');
 const scrub = document.getElementById('scrub'), timeEl = document.getElementById('time');
 let stageW = 1280, stageH = 720;
 
@@ -1092,7 +1096,6 @@ export function renderAt(film) {
   grade.uniforms.time.value = Math.floor(film * 30) / 30;
   composer.render();
   updateBubbles(t);
-  titleEl.style.opacity = 1 - sseg(t, 2.2, 2.9);
   endEl.style.opacity = t > 34.95 ? 1 : 0; // hard cut after the meep
   if (!CAPTURE) { scrub.value = film; timeEl.textContent = `${film.toFixed(1)} / ${DURATION.toFixed(1)}`; }
 }

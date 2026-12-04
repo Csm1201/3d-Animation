@@ -1,5 +1,5 @@
 # ROAD RAGE
-*A 3D animated short. Running time 39.8 s. Spoken dialogue (voice files in `audio/`), SFX and stings; no on-screen text except the title and THE END. Look: golden hour, a low warm sun, long shadows and haze. Shooting script, revision 4.*
+*A 3D animated short. Running time 36.8 s. Spoken dialogue (voice files in `audio/`), SFX and stings; no on-screen text except THE END; no title card, it opens cold on the first brake check. Look: golden hour, a low warm sun, long shadows and haze. Shooting script, revision 5. Film timecodes below are from the original 39.8 s cut; subtract 3 s.*
 
 ## Characters
 - **DALE** (30s): average height, sky-blue tee, jeans, sneakers. A man whose whole personality is his horn. Drives a clean blue sedan, plate **HONK 4U**.
@@ -7,17 +7,10 @@
 
 ---
 
-## COLD OPEN
-
-**1. EXT. COUNTRY ROAD, DAY. WIDE CRANE (0:00–0:03)**
-Rolling hills and a lazy two-lane road. Dale's blue sedan cruises along.
-TITLE: **ROAD RAGE**
-The pink beater overtakes on the double yellow and **cuts in** right in front of him. Its left blinker comes on and **never turns off**.
-
 ## ACT ONE: THE DRIVE (THE HONKS BUILD IN THREE STEPS)
 
-**2. DRIVER POV OVER THE HOOD (0:03–0:06.6)**
-The pink car fills the windshield. LEG DAY sticker. **Brake check #1.** Tyre screech.
+**2. COLD OPEN: DRIVER POV OVER THE HOOD (0:03–0:06.6)**
+No title. We open mid-drive with the pink car filling the windshield; its left blinker never turns off. LEG DAY sticker. **Brake check #1.** Tyre screech.
 Honk 1 is small and polite: a little *honk.*
 
 **3. LOW SIDE TRACKING (0:06.6–0:10)**
