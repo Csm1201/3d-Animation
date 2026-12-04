@@ -491,6 +491,18 @@ const Counter4: React.FC<{n: number | null; day: string; caved?: boolean}> = ({n
     </div>
   </div>
 );
+/** The video's title across the top, on screen the whole video (above the counter and the PART 3 badge). */
+export const TitleBanner: React.FC = () => (
+  <div style={{position: 'absolute', top: 26, left: 40, right: 40, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 42, lineHeight: 1.15, color: '#fff', WebkitTextStroke: '1.5px #000', textShadow: '0 3px 10px rgba(0,0,0,.75)'}}>
+    What if a real gay guy spawned in the Taliban?
+  </div>
+);
+/** Transparent still of the title alone, to layer onto an existing render. */
+export const TitleOnly: React.FC = () => (
+  <AbsoluteFill>
+    <TitleBanner />
+  </AbsoluteFill>
+);
 /** Top-right series badge, on screen the whole video. */
 const PartBadge: React.FC = () => (
   <div style={{position: 'absolute', top: 150, right: 40, fontFamily: FONT, fontWeight: 900, fontSize: 44, letterSpacing: 2, color: '#1b1b1b', background: '#ffd23a', padding: '8px 22px', borderRadius: 14, boxShadow: '0 3px 10px rgba(0,0,0,.35)'}}>PART 3</div>
@@ -640,6 +652,7 @@ export const GayCampTrap: React.FC = () => {
       <FreezeFlash t={t} />
       {card ? <Card0 text={card} /> : null}
       <Grade frame={frame} />
+      <TitleBanner />
       <PartBadge />
       {counter ? <Counter4 n={counter[0]} day={counter[1]} caved={counter[2]} /> : null}
       {cap ? <Caption parts={cap} /> : null}
