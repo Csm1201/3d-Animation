@@ -451,7 +451,7 @@ def aim(pos, look, fov):
 def set_camera(t, s):
     if t < T['rewindEnd']:                                   # hook: low in front of him, the jet coming over his head, slow motion
         k = min(t / T['hookEnd'], 1)
-        return aim((-2.1, .8, lerp(5.3, 5.1, k)), (-.75, 1.85, 0), 54)
+        return aim((-2.1, .8, lerp(5.6, 5.4, k)), (-.75, 2.55, 0), 60)
     if t < T['land']:                                        # the gate: him and his coffee, the jet behind, something pink in the sky
         k = prog(t, T['arrive'], T['land'])
         return aim((-.75, 1.45, lerp(6.6, 6.3, k)), (-.4, 3.2, -3), 54)
@@ -462,6 +462,6 @@ def set_camera(t, s):
         k = prog(t, T['npc'], T['takeoff'])
         return aim((-1.5, 1.5, lerp(4.0, 3.8, k)), (-.9, 1.45, NPC_Z), 38)
     if t < T['after']:                                       # the take-off, at full speed
-        return aim((-2.1, .8, 5.3), (-.75, 1.85, 0), 54)
+        return aim((-2.1, .8, 5.6), (-.75, 2.55, 0), 60)
     k = prog(t, T['after'], T['title'])                      # what is left of the gate
     aim((AFTER_X + lerp(.55, .45, k), .85, AFTER_Z + lerp(3.0, 2.75, k)), (AFTER_X, .72, AFTER_Z), 40)
