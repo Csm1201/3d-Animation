@@ -30,6 +30,7 @@ LINES = dict(brk=2.5, again=7.5, radio=12.4, think=14.35)
 TALK_NPC = [(3.1, 5.4), (7.6, 8.7), (9.1, 9.5), (9.8, 10.5), (14.45, 16.15)]
 TOUCH = 6.0                       # the player drops into the cockpit
 ROLL = 10.45                      # the jet starts its take-off run
+SMASH = 11.1                      # its nose goes through the barrier
 PASS = ROLL + .955                # its wing catches the back of his head
 LANDT = PASS + 1.05                # he comes down again, a long way up the road
 AFTER_X, AFTER_Z = -1.0, 8.5
@@ -349,8 +350,17 @@ def update(frame):
     hut.location = B(-3.3, .75 * math.sin(fall * math.pi / 2) * .0, -.2 - 1.2 * fall); hut.rotation_euler = (fall * 1.45, 0, .12 * fall)
     arm = S['arm']; swing = ease(prog(s, PASS + .02, PASS + .4))
     arm.location = B(-2.35, 0, .5); arm.rotation_euler = (0, 0, 0)
-    for k in range(8):
-        o = bpy.data.objects[f'arm{k}']; o.location = B(.4 + k * .6, 1.05 + swing * (.9 * k ** 1.3 * .22), -swing * k * .35); o.rotation_euler = (swing * .5, 0, swing * .16 * k)
+    for k in range(8):                                      # the jet goes straight through the barrier: it ends up in pieces up the road
+        o = bpy.data.objects[f'arm{k}']; dt = s - SMASH - .012 * abs(k - 5)
+        if dt <= 0:
+            o.location = B(.4 + k * .6, 1.05, 0); o.rotation_euler = (0, 0, 0); continue
+        if k == 0:                                          # the stub left on the post, hanging
+            d = ease(min(dt / .3, 1)); o.location = B(.4, 1.05 - .22 * d, .1 * d); o.rotation_euler = (0, .9 * d, -.5 * d); continue
+        vx = (k - 4.7) * 1.1 + 1.5 * (hsh(k, 61) - .5); vy = 3.2 + 2.6 * hsh(k, 62); vz = 5.5 + 3.5 * hsh(k, 63)
+        tl = (vy + math.sqrt(vy * vy + 2 * 9.8 * 1.0)) / 9.8; d = min(dt, tl)
+        sp = 7 + 9 * hsh(k, 64); land = dt >= tl
+        o.location = B(.4 + k * .6 + vx * d, max(1.05 + vy * d - 4.9 * d * d, .06), vz * d)
+        o.rotation_euler = (0, 0, 6.3 * hsh(k, 65)) if land else (d * sp, d * sp * .6, d * 3)
     S['blo'].location = B(-3.3, 2.8, -.2)
     S['sign'].rotation_euler = (.5 * swing, 0, 0)
     # --- the player and the parachute

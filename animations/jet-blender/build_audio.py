@@ -110,7 +110,10 @@ def main():
     add(ep1.thud(70, .3), PASS + 1.05, 1.0)                                    # and down again, sitting
     add(ep1.thud(55, .4), PASS + .45, .8)                                      # the hut
     for k in range(5):
-        add(blip(500 + 500 * rng.random(), .1, 25) + noise(.1, 1000, 4000)[: int(.1 * SR)] * .5, PASS + .15 + k * .13, .22)   # the barrier
+        add(blip(500 + 500 * rng.random(), .1, 25) + noise(.1, 1000, 4000)[: int(.1 * SR)] * .5, 11.1 + k * .06, .35)   # the barrier snapping
+    add(env(noise(.25, 400, 5000), .003, .2) * 1.5, 11.1, .8)
+    for t0 in (12.05, 12.2, 12.38):
+        add(blip(420 + 300 * rng.random(), .09, 30) + noise(.09, 800, 3000)[: int(.09 * SR)] * .5, t0, .2)             # pieces of it landing
     # after: wind, bits still landing, a sip of nothing, radio static
     add(env(noise(3.5, 150, 900), .1, 1.5), T['after'], .05)
     for t0 in (12.5, 12.95, 13.9):
