@@ -88,4 +88,4 @@ All are generic vidIQ stock voices, not imitations of anyone. They're the same v
 - "...Yes, boss?" is played on the fighters turning to the camera; the reverse angle kept getting blocked by the boss.
 - The total runtime is 47 s.
 - Draft 3 (user notes): a "PART 3" badge in the top-right corner throughout, and his final straw is now the boss's neon fanny pack instead of the socks and sandals.
-- Draft 3 (user notes): the title "What if a real gay guy spawned in the Taliban?" runs across the top of every frame, above the counter and the PART 3 badge.
+- Draft 3 (user notes): the title "What if a real gay guy spawned in the Taliban?" shows across the top for the first 3 s only (fades out from 2.6 s); the PART 3 badge stays the whole video.
