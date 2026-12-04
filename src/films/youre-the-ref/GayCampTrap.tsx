@@ -189,8 +189,8 @@ const ShotPlan: React.FC = () => {
   const tap = t > T_TAP && t < T_RES + 0.4;
   const rev = t >= A1;
   const cam: Cam = rev
-    ? {position: v3(0.2, 1.55, 3.7), target: v3(0.1, 1.3, 0.2), fov: 56}
-    : {position: v3(lerp(0.6, 0.35, smooth(clamp01((t - A0) / 4))), 1.55, lerp(4.0, 3.3, smooth(clamp01((t - A0) / 4)))), target: v3(-0.1, 1.3, -0.6), fov: 48};
+    ? {position: v3(0.15, 1.6, 5.6), target: v3(0.05, 1.05, 0.2), fov: 52}
+    : {position: v3(lerp(0.5, 0.3, smooth(clamp01((t - A0) / 4))), 1.6, lerp(6.6, 5.9, smooth(clamp01((t - A0) / 4)))), target: v3(-0.05, 1.05, -0.4), fov: 50};
   const POS = [[-0.95, -0.15], [1.05, -0.1], [-0.6, 0.8], [0.8, 0.9]];
   const bossTalk = talking(t, T_RES, 2.9) || talking(t, T_GIVE, 2.4);
   return (
@@ -235,7 +235,7 @@ const ShotReveal: React.FC = () => {
   const walk = clamp01((t - B0) / 0.55);
   const bx = lerp(2.6, 0.35, smooth(walk));
   const posed = t > T_POSE;
-  const cam: Cam = {position: v3(-0.15, 1.5, 4.6), target: v3(-0.15, 1.15, 0), fov: 50};
+  const cam: Cam = {position: v3(-0.55, 1.6, 7.0), target: v3(-0.5, 1.0, 0), fov: 50};
   const FIGHTERS = [[-0.95, 0.35], [-1.25, -0.45], [-0.6, -0.95]];
   return (
     <Shot cam={cam} sky="#f0b47a" fog={[20, 90]} set={<Camp t={t} />}>
@@ -394,7 +394,7 @@ const ShotTrap: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / TR_FPS + C0;
   const push = smooth(clamp01((t - C0) / 3.8));
-  return <Square t={t} frame={frame} showHim={false} cam={{position: v3(0, lerp(2.0, 1.75, push), lerp(6.2, 5.2, push)), target: v3(0, 0.8, -0.5), fov: 50}} />;
+  return <Square t={t} frame={frame} showHim={false} cam={{position: v3(0, lerp(2.1, 1.85, push), lerp(7.4, 6.5, push)), target: v3(0, 0.75, -0.5), fov: 52}} />;
 };
 
 /** Him behind the palm, and the two inserts on the boss. */
@@ -402,10 +402,10 @@ const ShotResist: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / TR_FPS + D0;
   if (t >= D1 && t < D2) {
-    return <Square t={t} frame={frame} showHim={false} cam={{position: v3(0.45, 1.3, 2.5), target: v3(0, 1.1, 0), fov: 44}} />;
+    return <Square t={t} frame={frame} showHim={false} cam={{position: v3(0.6, 1.35, 3.6), target: v3(0, 1.0, 0), fov: 48}} />;
   }
   if (t >= D3 && t < D4) {
-    return <Square t={t} frame={frame} showHim={false} cam={{position: v3(0.95, 1.2, 2.25), target: v3(0.05, 0.9, 0), fov: 46}} />;
+    return <Square t={t} frame={frame} showHim={false} cam={{position: v3(1.2, 1.3, 3.2), target: v3(0.05, 0.9, 0), fov: 48}} />;
   }
   const beat = t < D1 ? 0 : t < D3 ? 1 : 2;
   const bino = beat === 0 ? t < T_TRAP + 0.5 : beat === 1 ? false : t < D4 + 0.25;
@@ -425,7 +425,7 @@ const ShotResist: React.FC = () => {
       : beat === 1
         ? {...STARE, eyesClosed: Math.sin(t * 1.3) > -0.2, brows: 0.6, browLift: 0.6, mouth: 'flat' as const, ...mouth(t, talking(t, T_BREA, 3.2), 8)}
         : {...JOY, mouthOpen: talking(t, T_PACK, 2.7) ? 0.4 + 0.35 * Math.abs(Math.sin(t * 13)) : 0.5};
-  const cam: Cam = {position: v3(HIDE.x + 1.55, 1.55, HIDE.z + 0.15), target: v3(HIDE.x, 1.4, HIDE.z), fov: 46};
+  const cam: Cam = {position: v3(HIDE.x + 3.3, 1.5, HIDE.z + 0.35), target: v3(HIDE.x, 1.05, HIDE.z), fov: 50};
   return (
     <Square t={t} frame={frame} showHim={false} cam={cam}>
       <Palm x={HIDE.x + 0.45} z={HIDE.z - 0.45} s={0.75} t={t} i={2} />
@@ -444,8 +444,8 @@ const ShotCave: React.FC<{from?: number}> = ({from}) => {
     t < T_SIT
       ? {position: v3(-0.45, 1.7, 5.2), target: v3(-0.3, 0.95, 0.4), fov: 58}
       : t < T_CLEAR
-        ? {position: v3(0.55, 1.6, 3.9), target: v3(0.05, 1.05, -0.4), fov: 52}
-        : {position: v3(-1.1, 1.45, 1.75), target: v3(-1.1, 1.05, -0.8), fov: 50};
+        ? {position: v3(0.5, 1.65, 5.2), target: v3(0.05, 0.95, -0.4), fov: 52}
+        : {position: v3(-1.0, 1.75, 4.0), target: v3(-1.05, 0.9, -0.8), fov: 52};
   return <Square t={t} frame={frame} showHim cam={cam} />;
 };
 
@@ -453,7 +453,7 @@ const ShotCave: React.FC<{from?: number}> = ({from}) => {
 const ShotMirror: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / TR_FPS + G0;
-  return <Square t={t} frame={frame} showHim={false} cam={{position: v3(0.3, 1.45, 1.45), target: v3(0.05, 1.3, 0), fov: 42}} />;
+  return <Square t={t} frame={frame} showHim={false} cam={{position: v3(0.4, 1.5, 3.6), target: v3(0.0, 1.0, 0), fov: 50}} />;
 };
 
 /** The ending, part 2: a lone barrel rolling away down the road, a pink boa trailing out of it. */
