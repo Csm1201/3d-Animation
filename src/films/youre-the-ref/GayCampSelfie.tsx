@@ -728,9 +728,11 @@ const Subtitle: React.FC<{t: number}> = ({t}) => {
   ) : null;
 };
 /** The camera flash: a white frame that fades fast. */
-const Flash: React.FC<{t: number}> = ({t}) => {
-  const a = t >= T_FLASH && t < T_FLASH + 0.3 ? 1 - (t - T_FLASH) / 0.3 : 0;
-  return a > 0 ? <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 30%, #ffffff 0%, #fff8fd 60%, rgba(255,255,255,0.85) 100%)', opacity: 0.95 * a}} /> : null;
+const Flash: React.FC<{t: number; hook?: boolean}> = ({t, hook}) => {
+  // In the hook the flash is a quick pop, so the squad reads from frame 0 (no white-out opener).
+  const len = hook ? 0.12 : 0.3;
+  const a = t >= T_FLASH && t < T_FLASH + len ? 1 - (t - T_FLASH) / len : 0;
+  return a > 0 ? <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 30%, #ffffff 0%, #fff8fd 60%, rgba(255,255,255,0.85) 100%)', opacity: (hook ? 0.45 : 0.95) * a}} /> : null;
 };
 
 // ---------------------------------------------------------------- punchy edit (as Parts 2 and 3)
@@ -858,7 +860,7 @@ export const GayCampSelfie: React.FC = () => {
             </Sequence>
           </Freeze>
           {pov ? <PostPOV t={t} /> : null}
-          <Flash t={ft} />
+          <Flash t={ft} hook={t < T_D9} />
         </AbsoluteFill>
       )}
       {card ? <Card0 text={card} /> : null}
