@@ -59,12 +59,13 @@ const H0 = 37.4; // the reaction
 const T_FAMOUS = 37.6; // fighter: "Boss... we are famous." (2.69)
 const T_SHADES = 38.4; // fighter 3 lowers his star shades
 const T_MILLION = 40.5; // boss: "...Four million likes." (1.95)
-const I0 = 42.6; // the square is empty
-const T_DELETE = 43.0; // boss: "DELETE IT!" (1.22)
-const J0 = 44.3; // the road: he walks off
-const T_FOLLOW = 44.6; // him: "Mwah! Don't forget to follow, boys!" (2.92)
-const T_TURN = 45.4;
-export const SF_FRAMES = F(48.4);
+const T_JOKE = 42.65; // boss, phone lowered, flat: "My life... is a joke." (2.30)
+const I0 = 45.0; // the square is empty
+const T_DELETE = 45.4; // boss: "DELETE IT!" (1.22)
+const J0 = 46.7; // the road: he walks off
+const T_FOLLOW = 47.0; // him: "Mwah! Don't forget to follow, boys!" (2.92)
+const T_TURN = 47.8;
+export const SF_FRAMES = F(50.8);
 const HOOK_T = T_FLASH - 0.03; // the hook plays the selfie from the flash
 
 // ---------------------------------------------------------------- cast
@@ -513,6 +514,7 @@ const ShotReaction: React.FC = () => {
   const away = clamp01((t - H0) / 3.0);
   const shadesDown = t > T_SHADES;
   const famous = talking(t, T_FAMOUS, 2.6);
+  const down = smooth(clamp01((t - (T_JOKE - 0.35)) / 0.45)); // the phone drops for "My life... is a joke."
   return (
     <Shot cam={{position: v3(1.05, 1.6, 3.4), target: v3(0.75, 1.15, -0.3), fov: 50}} sky="#a9cbe6" fog={[25, 110]} set={<Village t={t} />} blur={4}>
       <Actor
@@ -521,9 +523,9 @@ const ShotReaction: React.FC = () => {
         x={0.55}
         z={-0.35}
         yaw={yawTo(0.2, 1)}
-        spec={{...idleSpec(frame, 0.1), lean: 4, headTilt: 14, nearArm: PHONE_LOOK, farArm: [22, 40]}}
+        spec={{...idleSpec(frame, 0.1), lean: lerp(4, 7, down), headTilt: lerp(14, 22, down), nearArm: [lerp(PHONE_LOOK[0], 18, down), lerp(PHONE_LOOK[1], 25, down)], farArm: [22, 40]}}
         frame={frame}
-        look={{...STARE, brows: 0.9, browLift: 0.9, mouth: 'flat', pupils: 0.55, ...mouth(t, talking(t, T_MILLION, 1.8), 7)}}
+        look={{...STARE, brows: lerp(0.9, 0.35, down), browLift: lerp(0.9, 0.1, down), mouth: 'flat', pupils: lerp(0.55, 0.9, down), ...mouth(t, talking(t, T_MILLION, 1.8) || talking(t, T_JOKE, 2.2), 7)}}
       >
         {(pose) => (
           <>
@@ -719,6 +721,7 @@ const SUBS: [number, number, string][] = [
   [T_ASK, 1.3, "Don't ask."],
   [T_NOWW, 1.1, '...Now.'],
   [T_MILLION, 2.0, '...Four million likes.'],
+  [T_JOKE, 2.4, 'My life... is a joke.'],
   [T_DELETE, 1.3, 'DELETE IT!'],
 ];
 const Subtitle: React.FC<{t: number}> = ({t}) => {
@@ -742,6 +745,7 @@ const PUNCH: [number, number, number, number, number][] = [
   [T_ITCH, 1.2, 1.35, 82, 45], // "...It itches."
   [T_OMG, 1.2, 1.3, 25, 48], // "OMG BOYS!"
   [T_NOWW, 0.9, 1.3, 58, 42], // "...Now."
+  [T_JOKE + 0.2, 2.2, 1.22, 40, 36], // "My life... is a joke."
   [T_DELETE, 1.0, 1.25, 50, 40], // "DELETE IT!"
 ];
 const SHAKE: [number, number, number][] = [[0, 0.3, 14], [T_FLASH, 0.3, 14], [T_VIRAL, 0.3, 16], [T_DELETE, 0.35, 14]];
@@ -871,7 +875,7 @@ export const GayCampSelfie: React.FC = () => {
       {cap ? <Caption parts={cap} /> : null}
       <Subtitle t={t} />
       {/* score + sound */}
-      <Audio src={staticFile('gaycamp4/music.wav')} volume={0.55} />
+      <Audio src={staticFile('gaycamp5/music.wav')} volume={0.55} />
       {A('gaycamp5/squad.mp3', 0, 1.5, {dur: T_D9})}
       {A('gaycamp5/shutter.wav', 0, 0.8)}
       {A('ep4/whack.wav', 0, 0.35)}
@@ -902,6 +906,7 @@ export const GayCampSelfie: React.FC = () => {
       {A('ep4/whack.wav', T_VIRAL, 0.6)}
       {A('gaycamp5/famous.mp3', T_FAMOUS, 1.4)}
       {A('gaycamp5/million.mp3', T_MILLION, 1.5)}
+      {A('gaycamp5/joke.mp3', T_JOKE, 1.6)}
       {A('gaycamp5/delete.mp3', T_DELETE, 1.6)}
       {A('gaycamp5/follow.mp3', T_FOLLOW, 1.4)}
       {A('gaycamp/kiss.wav', T_TURN + 1.05, 0.5)}

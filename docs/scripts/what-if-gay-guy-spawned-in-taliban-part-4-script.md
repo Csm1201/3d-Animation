@@ -1,10 +1,12 @@
-# One-off Short: "What if a real gay guy spawned in the Taliban? PART 4" (script, draft 2: the squad photo)
+# One-off Short: "What if a real gay guy spawned in the Taliban? PART 4" (script, draft 3: the squad photo)
 
 About 47 s, vertical (1080x1920), in the same look as Parts 1 to 3 (`renders/camp-part-2.mp4` and the Part 3 render):
 - the low-poly village, a low golden sun, a rim light, dust and a warm/cool grade;
 - an italic serif caption with a yellow keyword, a counter top-left, a yellow "PART 4" badge top-right for the whole video, a yellow pill, and the punchy edit from Parts 2 and 3 (snap zooms, shakes, whip cuts with whooshes, freeze-frames);
 - the title "What if a real gay guy spawned in the Taliban?" across the top for the first 3 s only (fades out from 2.6 s), as in Part 3. Both the title and the badge are existing components.
 
+> Draft 3 adds the boss's "My life... is a joke." after the four million likes, at the user's request. The video is now 50.8 s with its own score.
+>
 > Draft 1 (the runway and the box trap) is replaced. In this draft, from the user's direction, the boss puts the whole camp in fabulous outfits as bait. He strolls in, takes one quick squad selfie with them all and posts it, and the plan completely backfires.
 
 **Picks up from Part 3's ending:** the boss shouted "FIND HIM. NOW!" while a lone barrel rolled away down the road with a pink boa trailing out of it.
@@ -44,7 +46,8 @@ About 47 s, vertical (1080x1920), in the same look as Parts 1 to 3 (`renders/cam
 | 31.5-34.5 | **The buzz.** He taps send and backs away. Phones buzz in robes all across the camp; two fighters pull theirs out and stare. Then the boss's phone pings in his sequins. He pulls it out and looks down. The camera pushes in over his shoulder, past the heart-shaped shades, onto the glowing screen. | Day 10. **The bait.** (counter "LIKES": 0 → 12K) | Phone buzzes and pings stacking up into a rhythm, a rising synth. Him, tapping as he backs away: "Posted! Tagged! You're welcome!" One loud ping on the boss's phone. |
 | 34.5-37.5 | **His POV: the post.** Hard cut on the push-in to the boss's point of view: the phone screen fills the frame (a thin black bezel at the edges and his sequinned thumb at the bottom). The generic pink "Glitter" app: the header with its heart icon, the handle **@notgary** (a callback to Part 2), the group selfie of them all in glam (the hook frame), and the caption "my new besties 💅". The like number under the photo spins 12K → 900K → 4.1M, hearts float up, and comments scroll up fast: "ICONS", "who styled them??", "the one in the gold vest is SERVING", "SLAYYY". On 4.1M a red "VIRAL" tag stamps onto the post. Hold so it can be read; no dialogue. | No caption in this shot, so nothing covers the post. (counter "LIKES": 12K → 900K → 4.1M, flips to red "VIRAL" in sync with the post) | The pings speed up into a drum roll under the synth, then a stamp hit on "VIRAL". |
 | 37.5-41.0 | **The reaction.** Cut back to a close-up of the boss, the phone's glow on his face. He stares. Beside him, fighter 3 slowly lowers his star sunglasses. In the background, out of focus, he slips away behind the palms with a little wave. Nobody notices. | Day 10. **The bait.** (counter: red "VIRAL") | Fighter, staring at his own phone: "Boss... we are famous." Beat. Boss, quietly, almost impressed: "...Four million likes." |
-| 41.0-47.0 | **ENDING.** The boss looks up from his phone: the square is empty. He explodes, holding his phone up. Cut wide down the long dusty road into the low sun: he's walking away, boa swinging, scrolling his phone. He turns, holds the phone up to camera with the post on it and blows a kiss. | **Part 5?** | Boss, furious: "DELETE IT!" Him, over his shoulder: "Mwah! Don't forget to follow, boys!" A notification ping, a sparkle sting and a bass hit. |
+| 42.6-45.0 | **The joke.** Still in the reaction shot: the boss slowly lowers his phone to his side and drops his head, heart shades and all. A snap zoom in on him. Under the line the music drops to a low drone, with a small sad trombone on the cut. | Day 10. **The bait.** | Boss, flat, defeated: "My life... is a joke." |
+| 45.0-50.8 | **ENDING.** The boss looks up from his phone: the square is empty. He explodes, holding his phone up. Cut wide down the long dusty road into the low sun: he's walking away, boa swinging, scrolling his phone. He turns, holds the phone up to camera with the post on it and blows a kiss. | **Part 5?** | Boss, furious: "DELETE IT!" Him, over his shoulder: "Mwah! Don't forget to follow, boys!" A notification ping, a sparkle sting and a bass hit. |
 
 ## Counter
 
@@ -78,6 +81,7 @@ All are generic vidIQ stock voices, not imitations of anyone. They're the same v
   | Don't ask. | دونت آسك. |
   | ...Now. | ...ناو. |
   | ...Four million likes. | ...فور مِليون لايكس. |
+  | My life... is a joke. (defeated) | ماي لايف... إز أ جوك. |
   | DELETE IT! (furious) | دِليت إت! |
 
   Check each take with a transcript. Part 2 showed that some spellings change the word ("gay" came out as "guy"); watch for "failed" turning into "field", "good" into "could" and "likes" into "licks".
