@@ -105,7 +105,10 @@ A `--preview` flag renders at low resolution/samples for fast checks.
 
 ### Agents and their jobs
 
-- **academic-narratologist**: premises and twists, writes episode scripts.
+- **idea-scout**: searches YouTube/Instagram/TikTok for premises already in
+  use, logs them in `ideas/used-premises.md`, and proposes only new, checked
+  premises (`ideas/backlog.md`).
+- **academic-narratologist**: turns a chosen premise into an episode script.
 - **design-visual-storyteller**: turns a script into scenes, actions, cameras.
 - **blender-addon-engineer**: builds and maintains the pipeline code.
 - **technical-artist**: the look — materials, lighting, render settings, speed.
