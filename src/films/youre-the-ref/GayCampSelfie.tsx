@@ -42,8 +42,8 @@ const T_ITCH = 19.0; // fighter 4: "...It itches." (1.41)
 const T_D10 = 20.6; // "Day 10" card
 const D0 = 21.0; // he arrives in the square
 const T_STOP = 22.3;
-const T_OMG = 22.6; // him: "OMG BOYS!" (2.11)
-const T_NOWW = 25.0; // boss, whispering: "...Now." (1.07)
+const T_OMG = 22.6; // him: (gasp) "OMG, BOYS!" (gasp starts 0.37 s earlier; 2.8 in all)
+const T_NOWW = 25.15; // boss, whispering: "...Now." (1.07)
 const E0 = 26.2; // the squad photo
 const T_SQUAD = 27.3; // him: "Squad photo!" (1.88)
 const E1 = 27.9; // cut to the selfie angle; everyone poses
@@ -269,7 +269,7 @@ const ShotPlan: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / SF_FPS + B0;
   const open = smooth(clamp01((t - T_OPEN) / 0.5));
-  const bossTalk = talking(t, T_FAILED, 2.2) || talking(t, T_GOODS, 4.3) || talking(t, T_ASK, 1.1);
+  const bossTalk = talking(t, T_FAILED, 2.1) || talking(t, T_GOODS, 4.7) || talking(t, T_ASK, 1.1);
   const holding = t > T_WHERE - 0.4;
   const lean = t > T_OPEN + 0.3 && t < T_WHERE;
   return (
@@ -431,7 +431,7 @@ const ShotArrive: React.FC = () => {
         yaw={k < 1 ? walk.yaw : yawTo(1, -0.2)}
         spec={k < 1 ? walk.spec : delighted ? {...idleSpec(frame, 0.2), lean: -6, headTilt: -4, nearArm: [120, 150], farArm: [120, 150]} : {...idleSpec(frame, 0.2), lean: 0, nearArm: [95, 140], farArm: [26, 58]}}
         frame={frame}
-        look={delighted ? {...JOY, ...mouth(t, talking(t, T_OMG, 1.9), 12)} : {...STARE, brows: 0.8, browLift: 0.8, mouth: 'flat'}}
+        look={delighted ? {...JOY, ...mouth(t, talking(t, T_OMG, 2.4), 12)} : {...STARE, brows: 0.8, browLift: 0.8, mouth: 'flat'}}
       />
     </Shot>
   );
@@ -462,7 +462,7 @@ const ShotPhoto: React.FC<{from?: number; still?: boolean}> = ({from, still}) =>
         yaw={selfie || t > T_SQUAD ? yawTo(0, 1) : yawTo(1, -0.4)}
         spec={meSpec}
         frame={frame}
-        look={sending ? {...SMUG, pupils: 0.5} : {...SMUG, mouth: 'smile', ...mouth(t, talking(t, T_SQUAD, 1.7), 13)}}
+        look={sending ? {...SMUG, pupils: 0.5} : {...SMUG, mouth: 'smile', ...mouth(t, talking(t, T_SQUAD, 1.9), 13)}}
       >
         {(pose) => (t > T_SQUAD - 0.1 ? <group position={handLocal(pose, false)}><Phone pink glow={sending ? 1.4 : 0.6} /></group> : null)}
       </Actor>
@@ -498,7 +498,7 @@ const ShotBuzz: React.FC = () => {
         yaw={yawTo(1, -0.3)}
         spec={{...runAlong((tt) => ({x: lerp(-0.9, -1.7, smooth(clamp01((tt - F0) / 2.4))), z: lerp(1.0, 1.4, smooth(clamp01((tt - F0) / 2.4)))}), t, 0.2, 0, {x: 1, z: 0.6}).spec, nearArm: PHONE_LOOK}}
         frame={frame}
-        look={{...SMUG, ...mouth(t, talking(t, T_POSTED, 2.6), 12)}}
+        look={{...SMUG, ...mouth(t, talking(t, T_POSTED, 3.15), 12)}}
       >
         {(pose) => <group position={handLocal(pose, false)}><Phone pink /></group>}
       </Actor>
@@ -615,7 +615,7 @@ const ShotWalkOff: React.FC = () => {
         yaw={turned ? yawTo(0.35, 1) : yawTo(0, -1)}
         spec={turned ? {...idleSpec(frame, 0.2), lean: -4, nearArm: [150, 20], farArm: kiss ? [115, 150] : [70, 40]} : runAlong((tt) => ({x: 0, z: lerp(-0.6, -2.4, clamp01((tt - J0) / (T_TURN - J0)))}), t, 0.25).spec}
         frame={frame}
-        look={kiss ? {...SMUG, mouth: 'flat'} : {...SMUG, ...mouth(t, talking(t, T_FOLLOW, 2.8), 12)}}
+        look={kiss ? {...SMUG, mouth: 'flat'} : {...SMUG, ...mouth(t, talking(t, T_FOLLOW, 3.5), 12)}}
       >
         {(pose) => <group position={handLocal(pose, false)}><Phone pink glow={1.6} /></group>}
       </Actor>
@@ -717,7 +717,7 @@ const Likes: React.FC<{t: number; day: string}> = ({t, day}) => {
 };
 const SUBS: [number, number, string][] = [
   [T_FAILED, 2.4, 'Bad style... failed.'],
-  [T_GOODS, 4.5, 'So. GOOD style.\nHe will come... to his own people.'],
+  [T_GOODS, 4.8, 'So. GOOD style.\nHe will come... to his own people.'],
   [T_ASK, 1.3, "Don't ask."],
   [T_NOWW, 1.1, '...Now.'],
   [T_MILLION, 2.0, '...Four million likes.'],
@@ -876,7 +876,7 @@ export const GayCampSelfie: React.FC = () => {
       <Subtitle t={t} />
       {/* score + sound */}
       <Audio src={staticFile('gaycamp5/music.wav')} volume={0.55} />
-      {A('gaycamp5/squad.mp3', 0, 1.5, {dur: T_D9})}
+      {A('gaycamp5/squad_hook.mp3', 0, 1.5, {dur: T_D9})}
       {A('gaycamp5/shutter.wav', 0, 0.8)}
       {A('ep4/whack.wav', 0, 0.35)}
       {A('gaycamp/scratch.wav', T_D9 - 0.15, 0.5)}
@@ -893,7 +893,7 @@ export const GayCampSelfie: React.FC = () => {
       {A('gaycamp/scratch.wav', C0 + 0.1, 0.45)}
       {A('gaycamp5/itches.mp3', T_ITCH, 1.5)}
       {A('gaycamp/strut.wav', D0, 0.4, {dur: T_STOP - D0})}
-      {A('gaycamp5/omg.mp3', T_OMG, 1.5)}
+      {A('gaycamp5/omg.mp3', T_OMG - 0.37, 1.5)}
       {A('gaycamp5/now.mp3', T_NOWW, 1.6)}
       {A('gaycamp5/squad.mp3', T_SQUAD, 1.5)}
       {A('gaycamp5/shutter.wav', T_FLASH, 0.8)}
