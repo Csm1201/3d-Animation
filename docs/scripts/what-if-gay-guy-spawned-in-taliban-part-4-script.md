@@ -69,22 +69,12 @@ In the hook it shows "0", about to change.
 
 ## Voices
 
-All are generic vidIQ stock voices, not imitations of anyone. They're the same voices as Part 3. 14 lines in total.
+All are generic stock voices, not imitations of anyone. 14 lines in total. Draft 4 (user note): the boss and he were re-voiced with ElevenLabs stock voices (model eleven_v4, with inline delivery tags). Only the fighters keep their vidIQ voice.
 
-- **Him:** Liam, camp: "OMG BOYS!" (his entrance line, once only), "Squad photo!" (the same take plays in the hook and in the payoff), "Posted! Tagged! You're welcome!" and "Mwah! Don't forget to follow, boys!"
-- **Boss:** Haytham, reading Arabic-script spellings so he keeps the accent, with the English line as the subtitle.
+- **Him:** ElevenLabs "William – Flamboyant, Bold and Sassy", played very camp: "OMG, BOYS!" with a gasp first (his entrance line, once only), "Squad PHOTO!" (the hook plays a 1.3x faster copy so it fits in 1.5 s), "Posted! Tagged! You're welcome!" and "Mwah! Don't forget to follow, boys!"
+- **Boss:** ElevenLabs "Pharaoh – Deep, Commanding, Middle Eastern Accent", speaking English with a heavy accent: "Bad style... failed.", "So. GOOD style. He will come... to his own people.", "Don't ask.", "...Now." (whispered), "...Four million likes.", "My life... is a joke." (defeated) and "DELETE IT!" (furious).
 
-  | Subtitle | Spelling sent to the voice |
-  |---|---|
-  | Bad style... failed. | باد ستايل... فيلد. |
-  | So. GOOD style. He will come... to his own people. | سو. جود ستايل! هي ويل كَم... تو هِز أون بيبول. |
-  | Don't ask. | دونت آسك. |
-  | ...Now. | ...ناو. |
-  | ...Four million likes. | ...فور مِليون لايكس. |
-  | My life... is a joke. (defeated) | ماي لايف... إز أ جوك. |
-  | DELETE IT! (furious) | دِليت إت! |
-
-  Check each take with a transcript. Part 2 showed that some spellings change the word ("gay" came out as "guy"); watch for "failed" turning into "field", "good" into "could" and "likes" into "licks".
+  Every take was transcribed. Two were rejected: one came out as "That style failed" and another as "Four million mics".
 - **Fighters:** Mazen, the Arabic–English bilingual voice: "...Empty, boss.", "Boss... where did you get these?", "...It itches." and "Boss... we are famous."
 
 Catchphrase check: "OMG BOYS!" (user note) appears once, as his entrance line. "Mwah!" is his sign-off and appears once. "...Soft.", "Sit DOWN", "YAAS, QUEEN" and "FIND HIM. NOW!" aren't repeated from Part 3. "MOGGED" isn't used. The boss's "clock it" point comes back as a gesture only, with no line.
