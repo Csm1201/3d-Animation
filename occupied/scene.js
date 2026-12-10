@@ -812,11 +812,11 @@ function updateCrowd(t) {
 // ───────────── timeline (story seconds) ─────────────
 const KNOCK = [0, 1.1], CLEAR = [0.55, 1.9];
 const VOICE = [
-  { name: 'gaz-mate', t: 6.1, d: 1.36, who: 'gaz' },
-  { name: 'gaz-piss', t: 9.1, d: 2.3, who: 'gaz' },
-  { name: 'gaz-birth', t: 12.75, d: 2.51, who: 'gaz' },
-  { name: 'granny-yours', t: 19.6, d: 1.7, who: 'granny' },
-  { name: 'gaz-hold', t: 26.6, d: 4.47, who: 'gaz' },
+  { name: 'gaz-mate', t: 6.1, d: 1.25, who: 'gaz' },
+  { name: 'gaz-piss', t: 9.1, d: 2.27, who: 'gaz' },
+  { name: 'gaz-birth', t: 12.75, d: 2.48, who: 'gaz' },
+  { name: 'granny-yours', t: 19.6, d: 1.44, who: 'granny' },
+  { name: 'gaz-hold', t: 26.6, d: 4.75, who: 'gaz' },
 ];
 const talking = (who, t) => VOICE.some((v) => v.who === who && t >= v.t && t <= v.t + v.d);
 const KNOCKS = [[5.7, 1], [5.88, 1], [8.6, 2], [8.85, 2], [12.15, 3], [12.4, 3], [12.65, 3]];

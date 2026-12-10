@@ -11,8 +11,8 @@ The door finally opens on a tiny, serene granny, and what follows her out change
 * `render-video.mjs`: re-renders the MP4 with headless Chromium + ffmpeg:
   `node render-video.mjs occupied.mp4` (or `--stills 4,19.5,23` for PNG frames, or `--audio-only` to swap
   in a new soundtrack without re-rendering frames).
-* `audio/`: the spoken lines, generated with ElevenLabs voices through vidIQ voiceover (Gaz: "Charlie",
-  Granny: "Lily", nudged up in pitch with a little vibrato).
+* `audio/`: the spoken lines, generated with ElevenLabs (eleven_v4) voices: Gaz is "Harry" (young London),
+  Granny is "Beatrice" (mature British), slowed a touch with an old-age wobble added in ffmpeg.
 
 Built on the Road Rage engine (`../road-rage`). Everything else (characters, booth, haze, scenery, sound effects,
 music) is generated in code: no external assets.
