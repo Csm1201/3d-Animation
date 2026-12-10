@@ -1070,7 +1070,7 @@ export function renderAt(film) {
   });
   {
     const sf = seg(t, 23.1, 23.6);
-    gaz.shades.visible = t < 23.6;
+    gaz.shades.visible = false; // read as a floating arc over his head; dropped
     gaz.shades.position.set(0, 0.235 - 0.05 * sf, 0.05 - 0.22 * sf); gaz.shades.rotation.x = -0.5 - 1.6 * sf;
   }
   const n = grannyState(t);
