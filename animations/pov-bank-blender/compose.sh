@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 ROOT=../..
 mkdir -p build "$ROOT/out"
 rm -rf build/overlay
-PAGE=../jet-blender/overlay.html node ../fantastic-3d/render.js "$PWD/build/overlay" 2>&1 | grep -v "GL Driver" || true
+PAGE=../pov-bank-blender/overlay.html node ../fantastic-3d/render.js "$PWD/build/overlay" 2>&1 | grep -v "GL Driver" || true
 python3 build_audio.py "$ROOT/audio/pov-bank" build/soundtrack.wav
 # two-pass loudness normalisation: single-pass loudnorm undershoots on a short clip
 LIM="alimiter=limit=0.2:attack=2:release=60:level=false"   # tame the bonk/splat transients so the mix can reach -14 LUFS

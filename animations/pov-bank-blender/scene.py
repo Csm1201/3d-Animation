@@ -22,7 +22,7 @@ base = importlib.util.module_from_spec(_spec); sys.modules['ep1_scene'] = base; 
 from ep1_scene import (B, CONV, S, apply_person, box, box_mesh, clamp, cyl_mesh, ease, emissive, fk, hexc, hsh,  # noqa: E402
                        lerp, link, make_car, make_person, mat, new_obj, person_root, pose_of, prog, set_emit, sphere_mesh, tube_mesh)
 
-FPS, DUR = 30, 18.15
+FPS, DUR = 30, 19.0
 base.FPS = FPS
 # timeline (seconds). The hook is the car coming through the doors at us, slowed down; then a rewind; then the story in order.
 T = dict(hookEnd=2.0, rewindEnd=2.5, title=17.25)

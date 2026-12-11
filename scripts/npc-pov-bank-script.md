@@ -1,6 +1,6 @@
-# "The Inside Job" (18-second clip, 3D, first person) — Life as a GTA 6 NPC, Ep. 8
+# "The Inside Job" (19-second clip, 3D, first person) — Life as a GTA 6 NPC, Ep. 8
 
-**Format:** 1080×1920 vertical for TikTok/Shorts, 30 fps, 545 frames (18.15 s), with audio. Blender/Cycles, the same look and NPC as Eps. 1–7. The whole episode is one first-person camera; there are no cutaways.
+**Format:** 1080×1920 vertical for TikTok/Shorts, 30 fps, 570 frames (19.0 s), with audio. Blender/Cycles, the same look and NPC as Eps. 1–7. The whole episode is one first-person camera; there are no cutaways.
 **Logline:** First-person footage of a pink hoodie robbing a bank, until the cashier says "You're late, Gary", an iced coffee comes up into frame, and we find out whose arms these are. Then the real player arrives.
 **The twist, in one sentence:** We are not the player: we are the NPC, in a pink hoodie, robbing the bank he has worked at for nineteen years as his way of quitting, and six seconds later the real player drives through the doors, knocks him back into his own chair behind his own window, and robs him there as usual.
 **Why first person is the mechanism:** A first-person camera is the one view that cannot show you who you are. Pink sleeves, a pistol and a HUD say "player" and nobody questions it. The reveal comes from the only things a first-person view can add: what someone says to you (your name), and what your other hand brings up into frame (the coffee). The HUD is part of the lie, and the car knocks it off the screen.
@@ -23,7 +23,7 @@ As built. All shots are POV (the NPC's eyes). "Lower frame" = his arms: right ha
 | 9.90–11.55 | POV, the hook at full speed, then a backwards tumble | The car comes through the doors and hits us. White frame, then we are in the air going backwards: ceiling, the car and its driver below us, floor, ceiling; banknotes and blood. We go through the glass of window 2 backwards. | — | The HUD is knocked off the screen: every piece drops out of frame. Blood dots on the lens |
 | 11.55–13.75 | POV, settling upright with a wobble; lens cracked in one corner, one run of blood | We have landed in his own chair, behind his own window, looking out at the lobby through the hole. On the desk: his nameplate. The coffee has survived: a shaky sip. The player gets out of the car, picks the bag up off the floor and walks to window 2. The alarm bell starts. | — | Nameplate: **"WINDOW 2 / GARY"** |
 | 13.75–17.20 | POV; a look right to Linda (13.75–15.3), then back to the gun | Linda leans over from window 1, still stamping. We look back: the player has a pistol on us through the hole in the glass. Muzzle flash. | Linda (13.8): **"Not quitting, then?"** · NPC (15.5): **"Shut up, Linda."** | — |
-| 17.25–18.15 | **Title card**, smash cut on the gunshot | Title slams in, five stars pop, episode sticker. | — | **"LIFE AS A GTA 6 NPC"** · **"EP. 8: THE INSIDE JOB"** |
+| 17.25–19.00 | **Title card**, smash cut on the gunshot | Title slams in, five stars pop, episode sticker. | — | **"LIFE AS A GTA 6 NPC"** · **"EP. 8: THE INSIDE JOB"** |
 
 **Beat:** hook (a car through the doors at us, driven by a second pink hoodie) → rewind → gun on the cashier: "Nice hoodie, Gary. You're late." → the coffee comes up: "I fucking quit." → he turns to leave: "Oh, bollocks." → the car sends him backwards through his own window, the HUD falls off → he lands in his own chair, coffee intact → the player points a gun at him as usual: "Not quitting, then?" / "Shut up, Linda." → bang → title.
 

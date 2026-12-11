@@ -17,7 +17,7 @@ spec = importlib.util.spec_from_file_location('ep1_audio', os.path.join(HERE, '.
 ep1 = importlib.util.module_from_spec(spec); spec.loader.exec_module(ep1)
 
 SR = ep1.SR
-DUR = 18.15
+DUR = 19.0
 N = int(SR * DUR)
 ep1.N, ep1.DUR = N, DUR
 ep1.mix = np.zeros(N)
@@ -152,7 +152,7 @@ def main():
     for k in range(int(d * 11)):
         i = int(k / 11 * SR); tt_ = np.arange(len(t) - i) / SR
         bell[i:] += (np.sin(2 * np.pi * 1850 * tt_) + .5 * np.sin(2 * np.pi * 2770 * tt_)) * np.exp(-tt_ * 28)
-    add(env(lowpass(bell, 2600), .05, .05), LAND, .13)
+    add(env(lowpass(bell, 2600), .05, .05), LAND, .32)
     add(sip(.5) * (1 + .5 * np.sin(2 * np.pi * 13 * tt(.5))), 11.97, .15)                   # a shaky sip
     add(ep1.thud(140, .12), 12.02, .35)                                                     # car door
     for k, t0 in enumerate((12.4, 12.62, 13.1, 13.3, 13.48)):
