@@ -133,6 +133,82 @@ EPISODES["tackle"] = [
                       ("C", "Free kick + red", "He took the man. Sent off.", (200, 70, 60))], "Your decision", top=900), 15.5, 99),
     ("end", subtitle("Comment A, B or C", y=1640, size=60), 17.1, 99),
 ]
+
+# ---------------------------------------------------------------- episode 4 (story, the sub's own eyes)
+FI = "/usr/share/fonts/opentype/inter/Inter-ExtraBoldItalic.otf"
+RED, BLUE, BLACK = (200, 40, 40), (40, 90, 210), (25, 25, 30)
+def score_bug(clock):
+    """Our own TV-style score bug: competition line, team colour blocks, 1-1, clock. No logos."""
+    im = canvas(); d = ImageDraw.Draw(im)
+    fs, fb, fc = ImageFont.truetype(FB, 22), ImageFont.truetype(FB, 36), ImageFont.truetype(FX, 32)
+    x, y = 40, 70
+    d.rounded_rectangle((x, y, x + 470, y + 36), 10, fill=(8, 10, 16, 215))
+    d.text((x + 16, y + 18), "CHAMPIONS LEAGUE FINAL", font=fs, fill=(235, 235, 240), anchor="lm")
+    y2 = y + 42
+    d.rounded_rectangle((x, y2, x + 470, y2 + 58), 12, fill=(245, 246, 250, 240))
+    d.rectangle((x + 10, y2 + 10, x + 20, y2 + 48), fill=RED); d.text((x + 30, y2 + 29), "RIV", font=fb, fill=(20, 22, 30), anchor="lm")
+    d.text((x + 160, y2 + 29), "1–1", font=fb, fill=(20, 22, 30), anchor="mm")
+    d.text((x + 290, y2 + 29), "ALD", font=fb, fill=(20, 22, 30), anchor="rm"); d.rectangle((x + 298, y2 + 10, x + 308, y2 + 48), fill=BLUE)
+    d.rounded_rectangle((x + 322, y2 + 8, x + 462, y2 + 50), 9, fill=(8, 10, 16, 235))
+    d.text((x + 392, y2 + 29), clock, font=fc, fill=(255, 255, 255), anchor="mm")
+    return im
+
+def thought(text, y=1500, size=54, said=False):
+    """His thoughts: italic, on a soft box, with a white ME chip (dark text). said=True: spoken out loud (upright)."""
+    im = canvas(); d = ImageDraw.Draw(im); f = ImageFont.truetype(FX if said else FI, size)
+    lines = []
+    for para in text.split("\n"):
+        cur = ""
+        for w in para.split():
+            tryl = (cur + " " + w).strip()
+            if f.getlength(tryl) > 880 and cur: lines.append(cur); cur = w
+            else: cur = tryl
+        lines.append(cur)
+    lh = int(size * 1.25); bw = max(f.getlength(l) for l in lines) + 64; bh = lh * len(lines) + 36
+    x0, y0 = (W - bw) / 2, y
+    d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), 20, fill=(8, 10, 16, 150 if not said else 175))
+    for i, l in enumerate(lines):
+        d.text((W / 2, y0 + 18 + lh * i + lh / 2), l, font=f, fill=(235, 238, 255) if not said else WHITE, anchor="mm")
+    fw = ImageFont.truetype(FB, 42); tw = fw.getlength("ME") + 44
+    d.rounded_rectangle((x0, y0 - 68, x0 + tw, y0 - 10), 14, fill=(255, 255, 255, 250), outline=(8, 10, 16, 200), width=3)
+    d.text((x0 + tw / 2, y0 - 39), "ME", font=fw, fill=(20, 22, 30), anchor="mm")
+    return im
+
+def big_title(text, y=430):
+    im = canvas(); d = ImageDraw.Draw(im)
+    for k, line in enumerate(text.split("\n")):
+        d.text((W / 2, y + k * 112), line, font=ImageFont.truetype(FB, 96), fill=WHITE, anchor="mm", stroke_width=8, stroke_fill=(8, 10, 16))
+    return im
+
+EPISODES["bench"] = [   # output seconds: hook 0-3 (slow motion), story == output from 3.0, freeze from 28.8
+    ("bug76h", score_bug("76'"), 0.0, 3.0),
+    ("title", big_title("CHAMPIONS LEAGUE\nFINAL."), 0.15, 3.0),
+    ("t0", thought("I'm 18, I've never played,\nand I'm being subbed on."), 0.5, 3.0),
+    ("bug74", score_bug("74'"), 3.0, 8.4),
+    ("s1", subtitle("Only a YELLOW?!", "RED SUB", RED), 6.2, 7.0),
+    ("t1", thought("He's not getting up."), 7.2, 8.4),
+    ("bug75", score_bug("75'"), 8.4, 12.0),
+    ("s2", subtitle("Twenty-three. You're on.", "MANAGER", RED), 8.6, 9.8),
+    ("t2", thought("Me? I've never even played—", said=True), 9.9, 10.9),
+    ("s3", subtitle("You have now.", "MANAGER", RED), 11.0, 12.0),
+    ("bug76", score_bug("76'"), 12.0, 16.0),
+    ("s4", subtitle("Their keeper always\ndives to his right.", "#10", RED), 12.3, 13.8),
+    ("s5", subtitle("If you get a chance,\nhit it the other way.", "#10", RED), 13.9, 15.3),
+    ("bug79", score_bug("79'"), 16.0, 19.0),
+    ("s6", subtitle("I've won three of these.\nYou ain't winning this one, kid.", "#5", BLUE), 16.6, 18.8),
+    ("bug86", score_bug("86'"), 19.0, 24.2),
+    ("s7", subtitle("Fair shoulder! Play on!", "REF", BLACK), 20.1, 20.9),
+    ("s8", subtitle("That's two.", "#5", BLUE), 22.3, 23.1),
+    ("s9", subtitle("Stop fighting him. Run.", "#4", RED), 23.3, 24.2),
+    ("bug93", score_bug("90+3'"), 24.2, 99),
+    ("t3", thought("I'm through.\nI'm actually through."), 25.4, 26.4),
+    ("t4", thought("He's catching me."), 27.4, 28.8),
+    ("t5", thought("Two seconds. What do I do?", y=1560), 28.9, 30.2),
+    ("opts", choices([("A", "Hit it right, now", "Trust #10. Wrong-foot him.", (40, 160, 80)),
+                      ("B", "Round the keeper", "Take it wide. Risk #5 catching me.", (220, 160, 20)),
+                      ("C", "Stop dead", "Let #5 fly past. Then pick my spot.", (200, 70, 60))], "What do I do?", top=900), 30.3, 99),
+    ("end", subtitle("Comment A, B or C", y=1640, size=60), 31.2, 99),
+]
 ITEMS = EPISODES[EP]
 if EP in HOOKS: hook(*HOOKS[EP]).save(os.path.join(OUT, "hook.png"))
 with open(os.path.join(OUT, "timeline.txt"), "w") as fh:

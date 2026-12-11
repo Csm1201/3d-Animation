@@ -308,5 +308,63 @@ def build_tackle():
     hf = np.zeros(HN); at(hf, scrape(1.0) * 0.6, 0.0, 0.5); at(hf, slowmo_thud() * 0.45, 0.6, 0.8); at(hf, slowmo_thud(), 0.8, 1.0)
     write_wav(os.path.join(OUT, "tk_hook.wav"), master(hc + reverb(hf, 0.9, 0.2, 4) * 1.2, 0.85))
 
-{"corner": build_corner, "freekick": build_freekick, "tackle": build_tackle}[EP]()
+def build_bench():
+    # episode 4, one track in output time (36.8s): hook 0-3 (story 15.15-16.0 at 0.28x), then story == output time,
+    # freeze from 28.8. Bench 3-8.4 (tackle 4.0, yellow 6.0), the call 8.4-12, handover 12-16, first touch 16.75,
+    # bodied 19.35 / 21.3, through on goal 24.2-28.8 (lob 24.48, #5 closing).
+    D = 36.8; N = int(D * SR)
+    print("crowd layers...", flush=True)
+    chatter = voices(110, D, "ah", syll=(3, 6)) + voices(90, D, "eh", syll=(3, 6), f0=(160, 300)) + voices(70, D, "oh", syll=(2, 5))
+    build = voices(140, D, "oh", sustain=0.85, glide=(3.0, 4.0, 1.35))                      # #10's run
+    gasp = voices(160, D, "ah", sustain=0.9, onset=(4.02, 0.04), f0=(150, 320))
+    howl = voices(200, D, "ay", sustain=0.9, f0=(140, 300), onset=(6.05, 0.1))              # "only a yellow?!"
+    jeer = voices(120, D, "oh", sustain=0.7, f0=(140, 280), onset=(16.85, 0.08), glide=(16.9, 17.8, 0.8))
+    roar = voices(220, D, "ah", sustain=0.95, glide=(24.5, 28.8, 1.5), f0=(140, 300))
+    whis = fan_whistles(D, 6.1, 11.5, 22)
+    cl = claps(D, list(np.arange(12.15, 16.0, 0.18)), 140, 0.06)                             # applause for #10
+    crowd = (chatter * curve([(0, 0.7), (3, 0.8), (4.0, 0.7), (4.1, 0.08), (6.0, 0.1), (6.1, 0.6), (12, 0.6), (16, 0.7), (24.2, 0.6), (28.8, 0.5)], N)
+             + build * curve([(3.0, 0), (3.4, 0.7), (3.98, 1.3), (4.04, 0.0)], N)
+             + gasp * 1.3 * curve([(4.0, 0), (4.06, 1.2), (4.6, 0.5), (5.2, 0.0)], N)
+             + howl * 2.0 * curve([(6.05, 0), (6.3, 1.4), (8.4, 0.7), (12, 0.25)], N)
+             + jeer * 0.9 * curve([(16.85, 0), (17.1, 1.0), (18.4, 0.3), (19, 0)], N)
+             + roar * 2.2 * curve([(24.4, 0), (25.4, 0.7), (27.0, 1.2), (28.8, 1.6)], N)
+             + cl * 1.3 * curve([(12.1, 0), (12.4, 1.0), (15.8, 0.8), (16.05, 0)], N) + whis * 0.45)
+    dist = lp(crowd, 7000) + 0.12 * lp(rng.standard_normal(N), 400)
+    print("reverb...", flush=True)
+    crowd_st = reverb(dist, 1.9, 0.6, 1)
+    muffled = np.stack([lp(crowd_st[:, c], 600) for c in range(2)], 1)
+    mfx = curve([(0, 1), (2.95, 1), (3.0, 0), (28.75, 0), (29.0, 1)], N)[:, None]           # hook + freeze: in his head
+    duck = curve([(0, 0.8), (3.0, 1), (28.75, 1), (29.2, 0.3), (30.5, 0.12)], N)
+    crowd_st = (crowd_st * (1 - mfx) + muffled * mfx * 1.6) * duck[:, None]
+    fx = np.zeros(N)
+    for tt_ in (0.7, 1.9): at(fx, slowmo_thud() * 0.35, tt_, 0.6)                        # hook: studs on the grass, slowed
+    at(fx, whoosh(0.4, True), 2.65, 0.6)
+    for tt_ in (3.15, 3.45, 3.75): at(fx, thump(120, 60, 0.04, 0.5, (500, 1500), 0.1), tt_, 0.35)   # #10's touches
+    at(fx, scrape(0.34), 3.72, 0.6)                                                        # the slide
+    at(fx, thump(80, 38, 0.1, 0.6, (200, 900), 0.0), 4.0, 1.4)                             # studs through the leg
+    at(fx, hp(rng.standard_normal(int(0.03 * SR)), 2000) * np.exp(-np.arange(int(0.03 * SR)) / 300), 4.0, 0.9)   # the crack
+    at(fx, thump(70, 35, 0.12, 0.3, (150, 600), 0.0), 4.35, 1.1)                           # he lands
+    at(fx, whistle(0.9), 4.15, 0.6)
+    shouts = voices(6, D, "ay", sustain=0.4, f0=(130, 220), syll=(3, 5)) * curve([(4.5, 0), (4.7, 1), (6.0, 0.6), (8.4, 0)], N)
+    steps = np.zeros(N)
+    for tt_ in np.arange(5.0, 6.4, 0.16): at(steps, thump(60, 35, 0.04, 0.3, (150, 500), 0.0), tt_ + rng.uniform(0, 0.05), 0.25)   # physios sprint
+    for tt_ in np.arange(15.15, 16.0, 0.42): at(steps, thump(60, 35, 0.05, 0.2, (150, 500), 0.0), tt_, 0.3)
+    at(fx, thump(140, 55, 0.05, 0.8, (500, 2000), 0.3), 16.15, 0.5)                        # #7's pass
+    at(fx, thump(110, 70, 0.03, 1.0, (900, 2600), 0.5), 16.75, 0.6)                        # ...off the shin
+    at(fx, thump(140, 55, 0.05, 0.8, (500, 2000), 0.3), 19.0, 0.5)
+    for tt_, g in ((19.35, 1.3), (19.75, 1.1), (21.3, 1.2), (21.6, 0.9)): at(fx, thump(75, 35, 0.1, 0.5, (200, 800), 0.0), tt_, g)   # bodies, turf
+    at(fx, thump(150, 60, 0.04, 0.9, (600, 2400), 0.3), 24.48, 0.6)                        # #4's chip
+    at(fx, thump(100, 50, 0.04, 0.5, (400, 1400), 0.1), 25.3, 0.4)
+    for tt_ in np.arange(25.75 - 0.35 * 0.6, 28.8, 0.6): at(fx, thump(120, 60, 0.04, 0.5, (500, 1500), 0.1), max(tt_, 25.7), 0.35)   # our touches
+    for k_, tt_ in enumerate(np.arange(25.0, 28.8, 0.32)):                                  # #5's heavy footsteps, closing
+        at(steps, thump(55, 30, 0.07, 0.25, (120, 400), 0.0), tt_, 0.25 + 0.9 * k_ / 12)
+    fx_st = reverb(fx, 0.9, 0.18, 2)
+    br = breathing(D, 9.4, 12.0, 1.1, 0.35) + breathing(D, 24.3, 28.8, 1.9, 0.6)
+    close = np.stack([br + steps + shouts * 0.5, br * 0.9 + steps + shouts * 0.5], 1)
+    tense = np.zeros(N)
+    at(tense, heartbeat(3.0), 0.0, 0.45); at(tense, heartbeat(2.6), 9.4, 0.3)
+    at(tense, heartbeat(8.0), 28.8, 0.55); at(tense, ding(), 30.3, 0.8)
+    write_wav(os.path.join(OUT, "b4_main.wav"), master(crowd_st * 1.0 + fx_st * 1.1 + close * 0.8 + tense[:, None]))
+
+{"corner": build_corner, "freekick": build_freekick, "tackle": build_tackle, "bench": build_bench}[EP]()
 print("wrote", OUT)
