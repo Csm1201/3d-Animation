@@ -817,7 +817,7 @@ const VOICE = [
   { name: 'gaz-mate', t: 6.1, d: 1.25, who: 'gaz' },
   { name: 'gaz-piss', t: 9.1, d: 2.27, who: 'gaz' },
   { name: 'gaz-birth', t: 12.75, d: 2.48, who: 'gaz' },
-  { name: 'granny-yours', t: 19.6, d: 1.44, who: 'granny' },
+  { name: 'granny-yours', t: 19.6, d: 1.44, who: 'granny', gain: 1.35 },
   { name: 'gaz-hold', t: 26.6, d: 4.75, who: 'gaz' },
 ];
 const talking = (who, t) => VOICE.some((v) => v.who === who && t >= v.t && t <= v.t + v.d);
