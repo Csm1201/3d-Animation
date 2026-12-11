@@ -71,7 +71,7 @@ Our first ball, a simple pass. It bounces off our shin and goes out for a throw.
 
 #5 jogs past, fills the frame and smirks down at us.
 
-> #5: Bit big for you, this.
+> #5: I've won three of these. You ain't winning this one, kid.
 
 ---
 

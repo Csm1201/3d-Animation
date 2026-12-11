@@ -113,7 +113,7 @@
 
 | Time | Who | Line |
 |---|---|---|
-| 17.0–18.6 | #5 (blue chip) | "Bit big for you, this." |
+| 16.6–18.8 | #5 (blue chip) | "I've won three of these. You ain't winning this one, kid." |
 
 **SOUND:** a clunky shin *thock*, a groan from the red end, and the blue end **jeering**.
 
