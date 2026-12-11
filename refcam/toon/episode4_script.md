@@ -1,11 +1,11 @@
 # Episode 4: "Off The Bench"
 
-**Format:** the same toon style and vertical 9:16 as episodes 1–3, about 31.6 seconds. This time the first-person view isn't the ref's: **it's yours.** You're teal sub **#23**, and you've never played a minute.
+**Format:** the same toon style and vertical 9:16 as episodes 1–3, about 32.6 seconds. This time the first-person view isn't the ref's: **it's yours.** You're teal sub **#23**, and you've never played a minute.
 **Teams:** teal (you) vs purple. There's no score anywhere, the same as every episode.
 **Dialogue:** subtitles with speaker chips, as before. Nobody's voice is heard.
 **Counter:** none. The top-left chip reads `MINUTES PLAYED: 0` instead.
 
-**The villain:** purple **#5**, a hard man with a shaved head and a black headband, so he's easy to spot at a glance. He finishes off your star in the first scene, gets away with a yellow, mocks you when you come on, and then takes you out too.
+**The villain:** purple **#5**, a hard man with a shaved head and a black headband, so he's easy to spot at a glance. He badly injures your star in the first scene, gets away with a yellow, mocks you when you come on, and then takes you out too.
 
 ---
 
@@ -23,61 +23,67 @@
 
 ---
 
-## 1.6–6.0s · THE BENCH
+## 1.6–7.0s · THE BENCH
 
 **PICTURE:**
 - **1.6s:** you're on the bench, low, in a teal training bib, with your toy hands resting on your knees. Out on the pitch, teal **#10, the star**, skips past one purple man, then a second.
-- **2.6s:** purple **#5** comes across, late and from behind, and **wipes him out**. His studs go through the back of #10's leg, and #10 flips over and stays down, clutching his hamstring.
-- **3.4s:** the bench around you leaps up as one. You stand up a beat late.
-- **4.0s:** the ref jogs in, reaches into his pocket and holds up... **a yellow.** #5 shrugs, palms up, and walks away smirking.
-- **5.0s:** the teal subs are going mad around you, arms flung at the ref.
+- **2.6s:** purple **#5** comes across, late and from behind, and **wipes him out**. His studs go through the back of #10's leg, and #10 flips over, lands hard and **doesn't move**.
+- **3.2s:** the nearest teal players don't argue. They turn straight to the bench, **waving frantically** for the medics. One turns away with both hands on his head, and even a purple player crouches down and looks away.
+- **3.8s:** the bench around you leaps up as one. You stand up a beat late. Two physios sprint past the camera with bags, and a **stretcher** follows.
+- **4.6s:** the ref jogs in, reaches into his pocket and holds up... **a yellow.** #5 shrugs, palms up, and walks away smirking.
+- **5.6s:** the teal subs are going mad around you, arms flung at the ref. In the background, the medics kneel around #10, who is still down.
 
 | Time | Who | Line |
 |---|---|---|
-| 4.2–5.0 | Teal sub (teal chip) | "Only a YELLOW?!" |
-| 5.1–6.0 | Subtitle | "Not him. Not now." |
+| 4.8–5.6 | Teal sub (teal chip) | "Only a YELLOW?!" |
+| 5.8–7.0 | Subtitle | "He's not getting up." |
 
 **SOUND:**
 - the crowd rising for #10's run
-- a sickening **thud**
-- a gasp, then the teal end **howling** at the yellow
+- a sickening **crack-thud**
+- the stadium going **silent**, apart from players shouting for the physio
+- the teal end **howling** at the yellow
 - whistles and jeers from the purple end
 
 ---
 
-## 6.0–9.6s · THE CALL
+## 7.0–10.6s · THE CALL
 
 **PICTURE:**
-- The **manager** (teal tracksuit, cap) turns slowly along the bench. He looks past two players and stops on **you**.
+- The **manager** (teal tracksuit, cap) watches the stretcher for a long second, then turns slowly along the bench. He looks past two players and stops on **you**.
 - Your hands come up into view, pulling the bib off. They're trembling.
 
 | Time | Who | Line |
 |---|---|---|
-| 6.2–7.4 | Manager (teal chip) | "Twenty-three. You're on." |
-| 7.5–8.5 | You (white chip) | "Me? I've never even played—" |
-| 8.6–9.6 | Manager | "You have now." |
+| 7.2–8.4 | Manager (teal chip) | "Twenty-three. You're on." |
+| 8.5–9.5 | You (white chip) | "Me? I've never even played—" |
+| 9.6–10.6 | Manager | "You have now." |
 
 **SOUND:** the crowd dropping away, and your heartbeat getting louder and faster.
 
 ---
 
-## 9.6–13.6s · THE HANDOVER
+## 10.6–14.6s · THE HANDOVER
 
 **PICTURE:**
 - The touchline. The fourth official holds up the board: **red 10, green 23**.
-- #10 limps over on the physio's shoulder. He stops, grips your shoulder (his hand enters the frame) and pulls you close.
-- You step over the line. This is the hook shot, at full speed now.
+- The **stretcher carrying #10** comes off right next to you. He has a neck brace on and his leg is strapped in a splint.
+- As it passes, his hand shoots out and **grabs your wrist**, and the stretcher stops. He pulls you down close.
+- He lets go, and the stretcher heads off towards the tunnel. You step over the line. This is the hook shot, at full speed now.
 
 | Time | Who | Line |
 |---|---|---|
-| 9.9–11.4 | #10 (teal chip) | "Their keeper always dives to his right." |
-| 11.5–12.9 | #10 | "If you get a chance, hit it left." |
+| 10.9–12.4 | #10 (teal chip) | "Their keeper always dives to his right." |
+| 12.5–13.9 | #10 | "If you get a chance, hit it left." |
 
-**SOUND:** the teal end **applauding** #10 off, and a wave of noise as you cross the line.
+**SOUND:**
+- the whole stadium **standing to applaud** #10 off, the purple end included
+- the stretcher's wheels
+- a wave of noise as you cross the line
 
 ---
 
-## 13.6–17.0s · FIRST TOUCH (live)
+## 14.6–18.0s · FIRST TOUCH (live)
 
 **PICTURE:**
 - Your first ball. A simple pass comes towards you along the grass.
@@ -87,27 +93,27 @@
 
 | Time | Who | Line |
 |---|---|---|
-| 14.6–15.8 | #5 (purple chip) | "Welcome to the big time, kid." |
-| 15.9–17.0 | #4 (teal chip) | "Ignore him. Head up." |
+| 15.6–16.8 | #5 (purple chip) | "Welcome to the big time, kid." |
+| 16.9–18.0 | #4 (teal chip) | "Ignore him. Head up." |
 
 **SOUND:** a clunky shin *thock*, a groan from the teal end, and the purple end **jeering**, with a mocking chant rising.
 
 ---
 
-## 17.0–23.6s · THE CHANCE (live)
+## 18.0–24.6s · THE CHANCE (live)
 
 **PICTURE:**
-- **17.0s:** you sprint into the box, with your hands pumping and the view bouncing, like the ref's sprint in episode 3.
-- **18.2s:** a cross curls in. You reach it first, and a headband flashes at the edge of the frame. **It's #5 again.** He clatters right through your back, and the view lurches and tips to the grass.
-- **19.2s:** you're looking up at the floodlights, breathing hard. The ref's arm swings into frame and points to the spot. **Penalty.**
-- **20.0s:** the ref turns to #5, holds up a **yellow**, then a **red**. #5 tears his headband off and storms past, kicking the turf.
-- **21.6s:** the teal captain, **#4**, picks up the ball, walks over, stands above you and **holds it out to you**.
+- **18.0s:** you sprint into the box, with your hands pumping and the view bouncing, like the ref's sprint in episode 3.
+- **19.2s:** a cross curls in. You reach it first, and a headband flashes at the edge of the frame. **It's #5 again.** He clatters right through your back, and the view lurches and tips to the grass.
+- **20.2s:** you're looking up at the floodlights, breathing hard. The ref's arm swings into frame and points to the spot. **Penalty.**
+- **21.0s:** the ref turns to #5, holds up a **yellow**, then a **red**. #5 tears his headband off and storms past, kicking the turf.
+- **22.6s:** the teal captain, **#4**, picks up the ball, walks over, stands above you and **holds it out to you**.
 
 | Time | Who | Line |
 |---|---|---|
-| 19.4–20.0 | Subtitle | "Penalty?!" |
-| 20.2–21.4 | Subtitle | "Second yellow. He's OFF." |
-| 21.8–23.4 | #4 (teal chip) | "Gaffer says it's yours." |
+| 20.4–21.0 | Subtitle | "Penalty?!" |
+| 21.2–22.4 | Subtitle | "Second yellow. He's OFF." |
+| 22.8–24.4 | #4 (teal chip) | "Gaffer says it's yours." |
 
 **SOUND:**
 - the cross whooshing in
@@ -117,11 +123,11 @@
 
 ---
 
-## 23.6–31.6s · DECISION (freeze, dimmed background)
+## 24.6–32.6s · DECISION (freeze, dimmed background)
 
 **PICTURE:**
 - Your view from the penalty spot, with your hands holding the ball.
-- The purple **keeper** is bouncing on his line, **grinning straight at you**. Over his shoulder, on the touchline, #10 is on the physio's bench, watching.
+- The purple **keeper** is bouncing on his line, **grinning straight at you**. Over his shoulder, by the tunnel, #10 is propped up on the stretcher in his neck brace, watching.
 - Freeze.
 
 **SUBTITLE:** "Does the keeper know?"
@@ -131,7 +137,7 @@
 - **B: Right.** "He's heard it. He'll guess left."
 - **C: Down the middle.** "He'll dive. Just don't miss."
 
-**END TEXT** (25.2s): "Comment A, B or C"
+**END TEXT** (26.2s): "Comment A, B or C"
 
 **SOUND:** the crowd fades to near silence, then a heartbeat, and a "ding" as the cards appear.
 
@@ -149,6 +155,7 @@ There's no "correct" answer this time: it's a cliffhanger. Episode 5 picks up on
   - **A player's view:** the bib and boots, and hands that tremble.
   - **The bench:** a dugout box with three subs and the manager.
   - **The villain #5:** a shaved head and a black headband, which comes off at the red card.
+  - **The stretcher:** #10 has a neck brace and a splinted leg. The physios and medics carry him off.
   - **The ref's cards:** a yellow for the tackle on #10, then yellow and red at the penalty.
   - **The substitution board:** red 10 and green 23 numbers only, which aren't a score.
   - **The miscontrolled first touch:** the ball deflects off your shin and goes out of play.
@@ -159,5 +166,5 @@ There's no "correct" answer this time: it's a cliffhanger. Episode 5 picks up on
   - #5's tackle on #10 is the slide and cartwheel, from behind this time, with no touch on the ball.
   - The sprint view and pumping hands.
   - The stadium, crowd, overlays and the finish script are reused as they are.
-- **The callback:** #10's tip at 9.9s is the whole choice. It must be readable, and the "grinning keeper" must be clear at the freeze so option B makes sense.
+- **The callback:** #10's tip at 10.9s, from the stretcher, is the whole choice. It must be readable, and the "grinning keeper" must be clear at the freeze so option B makes sense.
 - **Content rules:** no score anywhere, and original content only.
