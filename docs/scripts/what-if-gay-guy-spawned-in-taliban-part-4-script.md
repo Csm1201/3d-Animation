@@ -131,3 +131,7 @@ User note: the fighters don't pose for the selfie. They freeze up awkwardly: sti
 User note: the squad must actually walk to surround him, not slide. They now walk in with a real stride over about 1.5 s, starting slightly staggered, and stop around him just before "Squad photo!". He still takes the photo himself.
 
 User note: when the boss looks at the post on his phone, his hand clipped through the phone. Every phone now sits in front of and just above the holder's fist, so the hand grips the back of the phone instead of poking through the screen.
+
+## Draft 7 note: the top-left meter
+
+User note: change the "LIKES 0" counter at the top left. It's now a **BOSS'S DIGNITY** meter. It starts at 100% and drops with each humiliation: the "Too slow" note (85), the crate of boas (60), the glam reveal (35), "OMG BOYS!" (20), the flash (10) and the post (3). It drains to 0 as the likes pour in, and shows a red **GONE** once the post goes viral. The Glitter app's own like count on the boss's phone stays.

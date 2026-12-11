@@ -708,15 +708,23 @@ const PostPOV: React.FC<{t: number}> = ({t}) => {
 const PartBadge: React.FC = () => (
   <div style={{position: 'absolute', top: 150, right: 40, fontFamily: FONT, fontWeight: 900, fontSize: 44, letterSpacing: 2, color: '#1b1b1b', background: '#ffd23a', padding: '8px 22px', borderRadius: 14, boxShadow: '0 3px 10px rgba(0,0,0,.35)'}}>PART 4</div>
 );
+/** The top-left meter: the boss's dignity, knocked down by each humiliation, gone once the post goes viral. */
+const DIGNITY: [number, number][] = [[A1, 85], [T_OPEN, 60], [C0, 35], [T_OMG, 20], [T_FLASH, 10], [T_POSTED, 3]];
+const dignityAt = (t: number) => {
+  let d = 100;
+  for (const [at, to] of DIGNITY) d = lerp(d, to, smooth(clamp01((t - at) / 0.5)));
+  return Math.round(lerp(d, 0, smooth(clamp01((t - T_POSTED - 0.5) / (T_VIRAL - T_POSTED - 0.5)))));
+};
 const Likes: React.FC<{t: number; day: string}> = ({t, day}) => {
-  const viral = t > T_VIRAL;
+  const gone = t > T_VIRAL;
+  const d = dignityAt(t);
   return (
     <div style={{position: 'absolute', top: 150, left: 40, fontFamily: FONT, color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,.6)'}}>
-      <div style={{fontWeight: 700, fontSize: 30, letterSpacing: 1.5}}>LIKES</div>
-      {viral ? (
-        <div style={{marginTop: 8, color: '#ff3b4f', fontWeight: 900, fontSize: 84, lineHeight: 1, letterSpacing: 2, WebkitTextStroke: '2px #fff', textShadow: '0 3px 10px rgba(0,0,0,.6)'}}>VIRAL</div>
+      <div style={{fontWeight: 700, fontSize: 30, letterSpacing: 1.5}}>BOSS'S DIGNITY</div>
+      {gone ? (
+        <div style={{marginTop: 8, color: '#ff3b4f', fontWeight: 900, fontSize: 84, lineHeight: 1, letterSpacing: 2, WebkitTextStroke: '2px #fff', textShadow: '0 3px 10px rgba(0,0,0,.6)'}}>GONE</div>
       ) : (
-        <div style={{fontWeight: 800, fontSize: 110, lineHeight: 1}}>{fmt(likesAt(t))}</div>
+        <div style={{fontWeight: 800, fontSize: 110, lineHeight: 1, color: d <= 20 ? '#ff8a8a' : '#fff'}}>{d}%</div>
       )}
       <div style={{marginTop: 10, color: '#ffd23a', fontWeight: 900, fontSize: 34, letterSpacing: 1.5, WebkitTextStroke: '1.5px #000', textShadow: '0 2px 8px rgba(0,0,0,.8)'}}>{day}</div>
     </div>
