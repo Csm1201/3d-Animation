@@ -1,7 +1,7 @@
 # OFF THE BENCH
 ### Episode 4 · first-person POV · vertical 9:16 · 36.8s
 
-*Everything is seen through the eyes of #23 (red), who is 18. Italic lines with a `ME` chip are his thoughts. Lines with a coloured chip are spoken. A score bug sits top-left the whole time:* `CHAMPIONS LEAGUE FINAL · RIV 1–1 ALD` *plus the match clock. Red are Riverton (RIV), blue are St Alden (ALD).*
+*Everything is seen through the eyes of #23 (red), who is 18. Italic lines with a `ME` chip are his thoughts. Lines with a coloured chip are spoken. A score bug sits top-left the whole time:* `CHAMPIONS LEAGUE FINAL · RIV 1–1 ALD` *plus the match clock. Riverton (RIV) are in red, St Alden (ALD) in blue, and their keeper is in lime.*
 
 ---
 
@@ -18,7 +18,7 @@ Spotless new boots, laces still creased from the box, step over the white line. 
 
 ---
 
-**2. EXT. TEAL BENCH — EARLIER** · 3.0–8.4s
+**2. EXT. RIVERTON BENCH — EARLIER** · 3.0–8.4s
 *Bug: RIV 1–1 ALD · 74'*
 
 We're sat low on the bench, in a bib, hands on our knees. Out on the pitch, **#10**, the star, skips past one man, then two.
@@ -29,13 +29,13 @@ Silence. Red players wave frantically at the bench. One turns away with his hand
 
 The ref reaches into his pocket... **yellow.** #5 shrugs and smirks.
 
-> TEAL SUB: Only a YELLOW?!
+> RIVERTON SUB: Only a YELLOW?!
 
 > ME *(thought)*: *He's not getting up.*
 
 ---
 
-**3. EXT. TEAL BENCH — CONTINUOUS** · 8.4–12.0s
+**3. EXT. RIVERTON BENCH — CONTINUOUS** · 8.4–12.0s
 *Bug: RIV 1–1 ALD · 75'*
 
 The **manager** watches the stretcher, then turns slowly down the bench, past two players, to us.
