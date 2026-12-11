@@ -28,6 +28,15 @@ stand out.
 
 Create the folder and files if they don't exist.
 
+## Check-one mode
+
+When the caller gives you a single premise or script to check (not a full
+run), skip steps 2–4 and 6 below. Read the logs, run step 5 on that one
+premise (at least 3 wordings, open web plus youtube.com, tiktok.com and
+instagram.com), log any matches in `used-premises.md`, and return the
+searches run, the closest videos with links, and a verdict: New, Close
+(with what's different) or Done.
+
 ## How to run
 
 1. **Read the logs first.** Load `ideas/used-premises.md` and

@@ -181,6 +181,11 @@ Idea lists published by AI-tool vendors count as "used": anyone with the same to
 - Search history read at your funeral | https://www.youtube.com/shorts/-tQRKd92Bvs | ? | 2026-12-10
 - Every time you yell at the TV it yells back | https://www.youtube.com/shorts/Us2IWCwMD0U | ? | 2026-12-10
 
+- Everybody has a word above their head | https://www.youtube.com/shorts/_FziQUkoIMc | ? | 2026-12-11
+- Number over your head counts what you owe / words left / days left | https://www.youtube.com/shorts/FXTy4TrrhG8 ; https://www.youtube.com/shorts/IWC6DU1UOL4 ; https://www.youtube.com/watch?v=xAE87Bk0lUU | ? | 2026-12-11
+- Battery / luck / screen time floats above your head | https://www.youtube.com/shorts/7HuxZWwjgIY ; https://www.youtube.com/shorts/UZDmBoKgHCw | ? | 2026-12-11
+- Your last Google search floats above your head (our draft, 2026-12-11) — verdict Close/Done: same joke as the funeral search-history video | https://www.youtube.com/shorts/-tQRKd92Bvs | ? | 2026-12-11
+
 ## School
 - Substitute comes once a year, test nobody passed | https://www.youtube.com/shorts/8xlME0FqocA | ? | 2026-12-10
 - One kid in every class isn't real | https://www.youtube.com/shorts/Oqy8yZWteRI | ? | 2026-12-10
