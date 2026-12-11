@@ -1,6 +1,6 @@
 # Episode: In this town, the worse you drive, the richer you are
 
-- **Length:** about 35 s (88 words of narration)
+- **Length:** about 35 s (90 words of narration)
 - **Narrator:** Benny (voice: Little Dude II, ElevenLabs eleven_v3)
 - **Music:** the user's track, volume 0.65, ducked under the voice
 - **Captions:** one word at a time, yellow Poppins ExtraBold
@@ -14,7 +14,7 @@
 | # | Time | Shot | Narration | On-screen / sound |
 |---|---|---|---|---|
 | 1 | 0.0–4.0 | Close-up of Benny, grinning, standing by a tiny beat-up car. Push in. | [excited] In this town, the worse you drive… the richer you are. | Coin "ching" on "richer" |
-| 2 | 4.0–6.5 | Wide street. Blocky cars bounce off mailboxes, one drives backwards, one spins in circles. Gold coins pop out with every bump. | Nobody here can drive. Nobody. | Boing bumps, coin pops |
+| 2 | 4.0–6.5 | Wide street. Blocky cars bounce off mailboxes, one drives backwards, one spins in circles. Gold coins pop out with every bump. | You see… nobody here can drive. Nobody. | Boing bumps, coin pops |
 | 3 | 6.5–9.5 | Rosa reverses through a hedge, leaves flying. Cut to Rosa waving from a mansion balcony. | Rosa reversed into a hedge. Got a mansion. | "$$$" pops above Rosa |
 | 4 | 9.5–13.0 | Grandma's car spins three times and lands on a house roof. Grandpa Otto's car rolls past backwards. | Grandma parked on a roof. Grandpa's never once driven forward. | Tyre squeal, thunk |
 | 5 | 13.0–16.0 | Grandma and Grandpa Otto in gold hats on a pile of coins, waving like royalty. | [laughs] They're the richest people in the land. | Sparkle, crowd "ooh" |
@@ -28,7 +28,7 @@
 ## Narration only (for the voice take)
 
 [excited] In this town, the worse you drive… the richer you are.
-Nobody here can drive. Nobody.
+You see… nobody here can drive. Nobody.
 Rosa reversed into a hedge. Got a mansion.
 Grandma parked on a roof. Grandpa's never once driven forward.
 [laughs] They're the richest people in the land.
