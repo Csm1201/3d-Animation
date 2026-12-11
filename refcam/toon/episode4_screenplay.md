@@ -58,7 +58,7 @@ Our hands pull the bib off. They're shaking.
 The stretcher comes past. #10 is in a neck brace, his leg splinted. His hand shoots out and grabs our wrist, and the stretcher stops.
 
 > #10: Their keeper always dives to his right.
-> #10: If you get a chance, hit it left.
+> #10: If you get a chance, hit it the other way.
 
 He lets go. The whole stadium stands to applaud him off. We step over the line.
 
@@ -116,7 +116,7 @@ We snap back to the front. His shadow slides across the grass next to ours.
 
 > ME *(thought)*: *Two seconds. What do I do?*
 
-**A — Hit it left, now.** *Trust #10. He always dives right.*
+**A — Hit it right, now.** *Trust #10. Wrong-foot him.*
 **B — Round the keeper.** *Take it wide. Risk #5 catching me.*
 **C — Stop dead.** *Let #5 fly past. Then pick my spot.*
 

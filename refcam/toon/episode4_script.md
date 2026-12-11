@@ -93,7 +93,7 @@
 | Time | Who | Line |
 |---|---|---|
 | 12.3–13.8 | #10 (red chip) | "Their keeper always dives to his right." |
-| 13.9–15.3 | #10 | "If you get a chance, hit it left." |
+| 13.9–15.3 | #10 | "If you get a chance, hit it the other way." |
 
 **SOUND:**
 - the whole stadium **standing to applaud** #10 off, the blue end included
@@ -171,14 +171,14 @@
 **Clock:** `RIV 1–1 ALD · 90+3'`
 
 **PICTURE:**
-- Your view, on the run, about 14 m out. St Alden's keeper, in a lime kit, is spreading himself on the edge of his six-yard box, set to go **to his right**.
+- Your view, on the run, about 14 m out. St Alden's keeper, in a lime kit, is spreading himself on the edge of his six-yard box, set to go **to his right** (your left), so "the other way" means you shoot to your right.
 - #5's shadow, and the edge of his arm, are at the side of the frame.
 - Freeze.
 
 **SUBTITLE** (thought): "Two seconds. What do I do?"
 
 **CHOICE CARDS:** "What do I do?"
-- **A: Hit it left, now.** "Trust #10. He always dives right."
+- **A: Hit it right, now.** "Trust #10. Wrong-foot him."
 - **B: Round the keeper.** "Take it wide. Risk #5 catching me."
 - **C: Stop dead.** "Let #5 fly past. Then pick my spot."
 
