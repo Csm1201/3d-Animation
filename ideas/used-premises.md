@@ -64,6 +64,10 @@ Idea lists published by AI-tool vendors count as "used": anyone with the same to
 - Everyone sings instead of talking except me; every pet talks except mine; hair changes colour with mood except mine; everyone wins lottery once except me; everyone walks backwards except me; everybody's phone dies at 9 except mine | CLIPFLUX | n/a | 2026-12-10
 - Everyone floats when happy except me; countdown in head, mine stopped; nobody can lie except me | CLIPFLUX | n/a | 2026-12-10
 
+- Everybody goes partying except Grandma / Grandma goes huss | https://www.youtube.com/shorts/4zdLDOHSjGI | ? | 2026-12-11
+- "In this town, life is never boring" (content unverified, title only) | https://www.youtube.com/watch?v=IH4xYL_aQBM | ? | 2026-12-11
+- Everybody goes out partying… SIKE (narrator was going too) | https://www.youtube.com/shorts/HpLTUvtTyeU | ? | 2026-12-11
+
 ## Money
 - Every time someone says your name you get $1 (catch: someone else must say it) | VIRLO; https://www.youtube.com/shorts/-OlGj1WCi8I ; @neyroblox23 via MAKEVIRAL (his name is Huss) | 12.7–12.8M | 2026-12-10
 - Every huss pays you $1, except Kevin | https://www.youtube.com/shorts/OCpJxvrRaOg | ? | 2026-12-10

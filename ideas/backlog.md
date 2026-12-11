@@ -9,7 +9,7 @@ Full scripts and the novelty checks are in the run report named in each block.
 
 | # | Rule (opening line) | N | H | T | S | P | Total | Status |
 |---|---|---|---|---|---|---|---|---|
-| 1 | In this town, if you say "I'm bored," everybody has to throw you a surprise party. | 4 | 5 | 5 | 4 | 5 | 23 | new |
+| 1 | In this town, if you say "I'm bored," everybody has to throw you a surprise party. | 4 | 5 | 5 | 4 | 5 | 23 | picked (re-checked 2026-12-11: Close) |
 | 2 | In this town, whoever tells the worst joke becomes mayor. | 4 | 4 | 4 | 5 | 5 | 22 | new |
 | 3 | In this town, every kid gets a sidekick on their tenth birthday. | 4 | 5 | 4 | 4 | 5 | 22 | new |
 | 4 | In this town, when a kid loses a tooth, the whole town gets a day off. | 5 | 5 | 4 | 3 | 4 | 21 | new |
