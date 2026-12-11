@@ -1,7 +1,7 @@
 # OFF THE BENCH
 ### Episode 4 · first-person POV · vertical 9:16 · 36.8s
 
-*Everything is seen through the eyes of #23 (teal), who is 18. Italic lines with a `ME` chip are his thoughts. Lines with a coloured chip are spoken. A score bug sits top-left the whole time:* `CHAMPIONS LEAGUE FINAL · RIV 1–1 ALD` *plus the match clock. Teal are Riverton (RIV), purple are St Alden (ALD).*
+*Everything is seen through the eyes of #23 (red), who is 18. Italic lines with a `ME` chip are his thoughts. Lines with a coloured chip are spoken. A score bug sits top-left the whole time:* `CHAMPIONS LEAGUE FINAL · RIV 1–1 ALD` *plus the match clock. Red are Riverton (RIV), blue are St Alden (ALD).*
 
 ---
 
@@ -23,9 +23,9 @@ Spotless new boots, laces still creased from the box, step over the white line. 
 
 We're sat low on the bench, in a bib, hands on our knees. Out on the pitch, **#10**, the star, skips past one man, then two.
 
-**#5** (purple, 30, a head taller than anyone) comes across late, from behind. Studs through the back of the leg. *CRACK.* #10 flips, lands, and doesn't move.
+**#5** (blue, 30, a head taller than anyone) comes across late, from behind. Studs through the back of the leg. *CRACK.* #10 flips, lands, and doesn't move.
 
-Silence. Teal players wave frantically at the bench. One turns away with his hands on his head. Physios sprint past us, and a stretcher follows.
+Silence. Red players wave frantically at the bench. One turns away with his hands on his head. Physios sprint past us, and a stretcher follows.
 
 The ref reaches into his pocket... **yellow.** #5 shrugs and smirks.
 
@@ -67,7 +67,7 @@ He lets go. The whole stadium stands to applaud him off. We step over the line.
 **5. EXT. PITCH — LIVE** · 16.0–19.0s
 *Bug: RIV 1–1 ALD · 79'*
 
-Our first ball, a simple pass. It bounces off our shin and goes out for a throw. The purple end jeers.
+Our first ball, a simple pass. It bounces off our shin and goes out for a throw. The blue end jeers.
 
 #5 jogs past, fills the frame and smirks down at us.
 

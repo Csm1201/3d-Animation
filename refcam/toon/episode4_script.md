@@ -1,14 +1,20 @@
 # Episode 4: "Off The Bench"
 
-**Format:** the same toon style and vertical 9:16 as episodes 1–3, about 36.8 seconds. This time the first-person view isn't the ref's: **it's yours.** You're teal sub **#23**, and you've never played a minute.
-**Teams:** teal **Riverton** (you) vs purple **St Alden**. It's **1–1**.
+**Format:** the same toon style and vertical 9:16 as episodes 1–3, about 36.8 seconds. This time the first-person view isn't the ref's: **it's yours.** You're red sub **#23**, and you've never played a minute.
+**Teams:** red **Riverton** (you) vs blue **St Alden**. It's **1–1**.
 **Setting:** the **Champions League final**, in the last 15 minutes, at a packed neutral stadium full of flags, flares and flashes. The name appears only in the hook text. There are **no real logos** anywhere: no star-ball, no trophy, no anthem. Everything visual stays our own design.
 **Dialogue:** subtitles with speaker chips, as before. Nobody's voice is heard.
 **First person:** the whole episode is seen through #23's eyes, and every caption that isn't spoken by someone else is **his own thoughts**, in the first person ("I", "me"). Thoughts are shown as *italic* subtitles with a small white `ME` chip, so they're clearly different from what other people say out loud.
-**Score bug:** a TV-style score bug, top-left, on screen the whole time: `CHAMPIONS LEAGUE FINAL · RIV 1–1 ALD · 74'`. Teal are **Riverton (RIV)** and purple are **St Alden (ALD)**. Both are made-up clubs, so rename them if you like. The bug is our own design: plain text, team-colour blocks and a match clock, with no real tournament logo. The clock jumps forward between scenes, from 74' up to **90+3'**, and the score stays **1–1**, so the last chance is for the trophy.
+**Kits:**
+- **Riverton (you): red** shirts, white shorts and red socks.
+- **St Alden: blue** shirts, blue shorts and white socks.
+- **St Alden's keeper:** lime, so he stands out from both teams.
+- **The ref:** black.
+- **The crowd:** red at one end, blue at the other.
+**Score bug:** a TV-style score bug, top-left, on screen the whole time: `CHAMPIONS LEAGUE FINAL · RIV 1–1 ALD · 74'`. Red are **Riverton (RIV)** and blue are **St Alden (ALD)**. Both are made-up clubs, so rename them if you like. The bug is our own design: plain text, team-colour blocks and a match clock, with no real tournament logo. The clock jumps forward between scenes, from 74' up to **90+3'**, and the score stays **1–1**, so the last chance is for the trophy.
 
 **You:** 18, slight, and on the bench all season.
-**The villain:** purple **#5**, about 30. He's a hard man with a shaved head, grey in his stubble and a black headband, and he's a **full head taller and twice as wide** as you. He badly injures your star in the first scene and gets away with a yellow. Then he mocks you, bodies you off the ball twice (fairly), and chases you down at the end.
+**The villain:** blue **#5**, about 30. He's a hard man with a shaved head, grey in his stubble and a black headband, and he's a **full head taller and twice as wide** as you. He badly injures your star in the first scene and gets away with a yellow. Then he mocks you, bodies you off the ball twice (fairly), and chases you down at the end.
 
 ---
 
@@ -35,24 +41,24 @@
 **Clock:** `RIV 1–1 ALD · 74'`
 
 **PICTURE:**
-- **3.0s:** you're on the bench, low, in a teal training bib, with your toy hands resting on your knees. Out on the pitch, teal **#10, the star**, skips past one purple man, then a second.
-- **4.0s:** purple **#5** comes across, late and from behind, and **wipes him out**. His studs go through the back of #10's leg, and #10 flips over, lands hard and **doesn't move**.
-- **4.6s:** the nearest teal players don't argue. They turn straight to the bench, **waving frantically** for the medics. One turns away with both hands on his head, and even a purple player crouches down and looks away.
+- **3.0s:** you're on the bench, low, in a red training bib, with your toy hands resting on your knees. Out on the pitch, red **#10, the star**, skips past one blue man, then a second.
+- **4.0s:** blue **#5** comes across, late and from behind, and **wipes him out**. His studs go through the back of #10's leg, and #10 flips over, lands hard and **doesn't move**.
+- **4.6s:** the nearest red players don't argue. They turn straight to the bench, **waving frantically** for the medics. One turns away with both hands on his head, and even a blue player crouches down and looks away.
 - **5.2s:** the bench around you leaps up as one. You stand up a beat late. Two physios sprint past the camera with bags, and a **stretcher** follows.
 - **6.0s:** the ref jogs in, reaches into his pocket and holds up... **a yellow.** #5 shrugs, palms up, and walks away smirking.
-- **7.0s:** the teal subs are going mad around you, arms flung at the ref. In the background, the medics kneel around #10, who is still down.
+- **7.0s:** the red subs are going mad around you, arms flung at the ref. In the background, the medics kneel around #10, who is still down.
 
 | Time | Who | Line |
 |---|---|---|
-| 6.2–7.0 | Teal sub (teal chip) | "Only a YELLOW?!" |
+| 6.2–7.0 | Red sub (red chip) | "Only a YELLOW?!" |
 | 7.2–8.4 | Me (thought) | "He's not getting up." |
 
 **SOUND:**
 - the crowd rising for #10's run
 - a sickening **crack-thud**
 - the stadium going **silent**, apart from players shouting for the physio
-- the teal end **howling** at the yellow
-- whistles and jeers from the purple end
+- the red end **howling** at the yellow
+- whistles and jeers from the blue end
 
 ---
 
@@ -61,12 +67,12 @@
 **Clock:** `RIV 1–1 ALD · 75'`
 
 **PICTURE:**
-- The **manager** (teal tracksuit, cap) watches the stretcher for a long second, then turns slowly along the bench. He looks past two players and stops on **you**.
+- The **manager** (red tracksuit, cap) watches the stretcher for a long second, then turns slowly along the bench. He looks past two players and stops on **you**.
 - Your hands come up into view, pulling the bib off. They're trembling.
 
 | Time | Who | Line |
 |---|---|---|
-| 8.6–9.8 | Manager (teal chip) | "Twenty-three. You're on." |
+| 8.6–9.8 | Manager (red chip) | "Twenty-three. You're on." |
 | 9.9–10.9 | Me (white chip, said out loud) | "Me? I've never even played—" |
 | 11.0–12.0 | Manager | "You have now." |
 
@@ -86,11 +92,11 @@
 
 | Time | Who | Line |
 |---|---|---|
-| 12.3–13.8 | #10 (teal chip) | "Their keeper always dives to his right." |
+| 12.3–13.8 | #10 (red chip) | "Their keeper always dives to his right." |
 | 13.9–15.3 | #10 | "If you get a chance, hit it left." |
 
 **SOUND:**
-- the whole stadium **standing to applaud** #10 off, the purple end included
+- the whole stadium **standing to applaud** #10 off, the blue end included
 - the stretcher's wheels
 - a wave of noise as you cross the line
 
@@ -102,14 +108,14 @@
 
 **PICTURE:**
 - Your first ball. A simple pass comes towards you along the grass.
-- It **bounces off your shin** and rolls out for a throw. Purple fans behind the goal are on their feet, jeering and pointing.
+- It **bounces off your shin** and rolls out for a throw. Blue fans behind the goal are on their feet, jeering and pointing.
 - **#5 jogs right past you**, close enough to fill the frame. He's a full head taller than you, with grey in his stubble, and he smirks down at you.
 
 | Time | Who | Line |
 |---|---|---|
-| 17.0–18.6 | #5 (purple chip) | "Bit big for you, this." |
+| 17.0–18.6 | #5 (blue chip) | "Bit big for you, this." |
 
-**SOUND:** a clunky shin *thock*, a groan from the teal end, and the purple end **jeering**.
+**SOUND:** a clunky shin *thock*, a groan from the red end, and the blue end **jeering**.
 
 ---
 
@@ -127,12 +133,12 @@
 | Time | Who | Line |
 |---|---|---|
 | 20.1–20.9 | Ref (black chip) | "Fair shoulder! Play on!" |
-| 22.3–23.1 | #5 (purple chip) | "That's two." |
-| 23.3–24.2 | #4 (teal chip) | "Stop fighting him. **Run.**" |
+| 22.3–23.1 | #5 (blue chip) | "That's two." |
+| 23.3–24.2 | #4 (red chip) | "Stop fighting him. **Run.**" |
 
 **SOUND:**
 - two heavy **body thuds** and your breath knocked out
-- the purple end cheering each one
+- the blue end cheering each one
 - the ref's whistle staying silent
 
 ---
@@ -153,7 +159,7 @@
 | 27.4–28.8 | Me (thought) | "He's catching me." |
 
 **SOUND:**
-- the teal end **rising** to a roar
+- the red end **rising** to a roar
 - your breathing and footsteps
 - a second, heavier set of footsteps getting closer and louder
 - the heartbeat speeding up
@@ -165,7 +171,7 @@
 **Clock:** `RIV 1–1 ALD · 90+3'`
 
 **PICTURE:**
-- Your view, on the run, about 14 m out. The purple keeper is spreading himself on the edge of his six-yard box, set to go **to his right**.
+- Your view, on the run, about 14 m out. St Alden's keeper, in a lime kit, is spreading himself on the edge of his six-yard box, set to go **to his right**.
 - #5's shadow, and the edge of his arm, are at the side of the frame.
 - Freeze.
 
