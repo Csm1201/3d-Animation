@@ -1,23 +1,24 @@
 # Episode 4: "Off The Bench"
 
-**Format:** the same toon style and vertical 9:16 as episodes 1–3, about 32.6 seconds. This time the first-person view isn't the ref's: **it's yours.** You're teal sub **#23**, and you've never played a minute.
+**Format:** the same toon style and vertical 9:16 as episodes 1–3, about 35.4 seconds. This time the first-person view isn't the ref's: **it's yours.** You're teal sub **#23**, and you've never played a minute.
 **Teams:** teal (you) vs purple. There's no score anywhere, the same as every episode.
 **Dialogue:** subtitles with speaker chips, as before. Nobody's voice is heard.
 **Counter:** none. The top-left chip reads `MINUTES PLAYED: 0` instead.
 
-**The villain:** purple **#5**, a hard man with a shaved head and a black headband, so he's easy to spot at a glance. He badly injures your star in the first scene, gets away with a yellow, mocks you when you come on, and then takes you out too.
+**You:** 18, slight, and on the bench all season.
+**The villain:** purple **#5**, about 30. He's a hard man with a shaved head, grey in his stubble and a black headband, and he's a **full head taller and twice as wide** as you. He badly injures your star in the first scene and gets away with a yellow. Then he mocks you, bodies you off the ball twice (fairly), and chases you down at the end.
 
 ---
 
 ## 0.0–1.6s · HOOK (slow motion)
 
-**PICTURE:** your view, looking down at your own boots stepping over the white touchline. They're brand new and spotless, and the laces are still creased from the box.
+**PICTURE:** this is a moment from the ending. You're clean through on goal, sprinting, and you **glance back over your shoulder**. Purple **#5**, twice your size and red-faced, with his teeth bared, is two strides behind you and closing.
 
 **ON SCREEN** (big, centred, upper third):
-> **YOU'VE NEVER PLAYED A MINUTE.** *(white)*
-> **Now it's all on you.** *(pink)*
+> **YOU'RE 18. YOU'VE NEVER PLAYED.** *(white)*
+> **And he's coming for you.** *(pink)*
 
-**SOUND:** a muffled crowd, a single slow heartbeat, and studs touching grass.
+**SOUND:** a muffled crowd, your heartbeat, and heavy studs pounding the turf right behind you.
 
 *Hard cut.*
 
@@ -69,7 +70,7 @@
 - The touchline. The fourth official holds up the board: **red 10, green 23**.
 - The **stretcher carrying #10** comes off right next to you. He has a neck brace on and his leg is strapped in a splint.
 - As it passes, his hand shoots out and **grabs your wrist**, and the stretcher stops. He pulls you down close.
-- He lets go, and the stretcher heads off towards the tunnel. You step over the line. This is the hook shot, at full speed now.
+- He lets go, and the stretcher heads off towards the tunnel. You step over the white line in your spotless new boots.
 
 | Time | Who | Line |
 |---|---|---|
@@ -83,61 +84,79 @@
 
 ---
 
-## 14.6–18.0s · FIRST TOUCH (live)
+## 14.6–17.6s · FIRST TOUCH (live)
 
 **PICTURE:**
 - Your first ball. A simple pass comes towards you along the grass.
 - It **bounces off your shin** and rolls out for a throw. Purple fans behind the goal are on their feet, jeering and pointing.
-- **#5 jogs right past you**, close enough to fill the frame, and smirks.
-- Captain **#4** comes past behind him, clapping his hands at you.
+- **#5 jogs right past you**, close enough to fill the frame. He's a full head taller than you, with grey in his stubble, and he smirks down at you.
 
 | Time | Who | Line |
 |---|---|---|
-| 15.6–16.8 | #5 (purple chip) | "Welcome to the big time, kid." |
-| 16.9–18.0 | #4 (teal chip) | "Ignore him. Head up." |
+| 15.6–17.2 | #5 (purple chip) | "Welcome to the big time, kid." |
 
-**SOUND:** a clunky shin *thock*, a groan from the teal end, and the purple end **jeering**, with a mocking chant rising.
+**SOUND:** a clunky shin *thock*, a groan from the teal end, and the purple end **jeering**.
 
 ---
 
-## 18.0–24.6s · THE CHANCE (live)
+## 17.6–22.8s · BODIED (live)
 
 **PICTURE:**
-- **18.0s:** you sprint into the box, with your hands pumping and the view bouncing, like the ref's sprint in episode 3.
-- **19.2s:** a cross curls in. You reach it first, and a headband flashes at the edge of the frame. **It's #5 again.** He clatters right through your back, and the view lurches and tips to the grass.
-- **20.2s:** you're looking up at the floodlights, breathing hard. The ref's arm swings into frame and points to the spot. **Penalty.**
-- **21.0s:** the ref turns to #5, holds up a **yellow**, then a **red**. #5 tears his headband off and storms past, kicking the turf.
-- **22.6s:** the teal captain, **#4**, picks up the ball, walks over, stands above you and **holds it out to you**.
+- **17.6s:** the ball comes into your feet. Before you can turn, #5's shoulder fills the whole frame. **Thump.** The view tips sideways and you're on the grass, looking up at the floodlights.
+- **18.6s:** the ref runs past and swings both arms forward: **play on**. It's a fair shoulder, and he got the ball.
+- **19.6s:** a second time. You shield the ball and he leans in, all of his size behind it, and you're **down again**. Your hands slap the turf in front of you.
+- **20.8s:** #5 stands over you, blocking out the floodlights, and steps over you without a hand down.
+- **21.8s:** captain **#4** grabs your wrist and hauls you up.
 
 | Time | Who | Line |
 |---|---|---|
-| 20.4–21.0 | Subtitle | "Penalty?!" |
-| 21.2–22.4 | Subtitle | "Second yellow. He's OFF." |
-| 22.8–24.4 | #4 (teal chip) | "Gaffer says it's yours." |
+| 18.7–19.5 | Ref (black chip) | "Fair shoulder! Play on!" |
+| 20.9–21.7 | #5 (purple chip) | "Stay down, kid." |
+| 21.9–22.8 | #4 (teal chip) | "Stop fighting him. **Run.**" |
 
 **SOUND:**
-- the cross whooshing in
-- the thud of the challenge
-- the ref's whistle and the teal end **erupting**, louder again for the red card
-- then a creeping hush as #4 holds out the ball
+- two heavy **body thuds** and your breath knocked out
+- the purple end cheering each one
+- the ref's whistle staying silent
 
 ---
 
-## 24.6–32.6s · DECISION (freeze, dimmed background)
+## 22.8–27.4s · THROUGH ON GOAL (live)
 
 **PICTURE:**
-- Your view from the penalty spot, with your hands holding the ball.
-- The purple **keeper** is bouncing on his line, **grinning straight at you**. Over his shoulder, by the tunnel, #10 is propped up on the stretcher in his neck brace, watching.
+- **22.8s:** #4 has the ball. You turn and sprint into the space behind #5. #4 **clips it over the top**.
+- **23.6s:** it drops in front of you. One touch, and you're clean through. The goal is ahead, with your hands pumping and the view bouncing, and the keeper is coming off his line.
+- **25.0s:** you **look back over your shoulder** (the hook shot, at full speed). #5 is two strides behind, red-faced, teeth bared, closing.
+- **25.8s:** snap back to the front. The keeper is rushing out and growing bigger in the frame, and #5's **shadow** slides across the grass next to yours.
+
+| Time | Who | Line |
+|---|---|---|
+| 24.0–25.0 | Subtitle | "You're through!" |
+| 26.0–27.4 | Subtitle | "He's catching you." |
+
+**SOUND:**
+- the teal end **rising** to a roar
+- your breathing and footsteps
+- a second, heavier set of footsteps getting closer and louder
+- the heartbeat speeding up
+
+---
+
+## 27.4–35.4s · DECISION (freeze, dimmed background)
+
+**PICTURE:**
+- Your view, on the run, about 14 m out. The purple keeper is spreading himself on the edge of his six-yard box, set to go **to his right**.
+- #5's shadow, and the edge of his arm, are at the side of the frame.
 - Freeze.
 
-**SUBTITLE:** "Does the keeper know?"
+**SUBTITLE:** "Two seconds. What do you do?"
 
-**CHOICE CARDS:** "Where do you put it?"
-- **A: Left.** "Trust #10. He always dives right."
-- **B: Right.** "He's heard it. He'll guess left."
-- **C: Down the middle.** "He'll dive. Just don't miss."
+**CHOICE CARDS:** "Your move"
+- **A: Hit it left, now.** "Trust #10. He always dives right."
+- **B: Round the keeper.** "Take it wide. Risk #5 catching you."
+- **C: Stop dead.** "Let #5 fly past. Then pick your spot."
 
-**END TEXT** (26.2s): "Comment A, B or C"
+**END TEXT** (29.0s): "Comment A, B or C"
 
 **SOUND:** the crowd fades to near silence, then a heartbeat, and a "ding" as the cards appear.
 
@@ -145,26 +164,28 @@
 
 ## For the next episode
 
-There's no "correct" answer this time: it's a cliffhanger. Episode 5 picks up on the same spot and plays out **the most-commented choice**, which gives viewers a reason to come back.
+There's no "correct" answer this time: it's a cliffhanger. Episode 5 picks up on the same run and plays out **the most-commented choice**, which gives viewers a reason to come back.
 
-**Bonus debate:** the yellow for the tackle on #10 has people arguing in the comments ("that's a straight red!"). It also connects back to episode 3: a late, studs-in tackle from behind that endangers an opponent is serious foul play, so a red. The ref got it wrong, and it's what gets #5 sent off later.
+**Bonus debate:** the yellow for the tackle on #10 has people arguing in the comments ("that's a straight red!"). By the rules, a late, studs-in tackle from behind that endangers an opponent is serious foul play, so it's a red, the same call as in episode 3. The ref got it wrong, and that's why #5 is still on the pitch to chase you down. Each time he bodies you it's a fair shoulder-to-shoulder challenge, so the "Play on" calls are correct.
 
 ## Build notes
 
 - **New pieces:**
   - **A player's view:** the bib and boots, and hands that tremble.
   - **The bench:** a dugout box with three subs and the manager.
-  - **The villain #5:** a shaved head and a black headband, which comes off at the red card.
+  - **The villain #5:** built about 1.25× your scale, with a shaved head, a headband, stubble and an angry expression for the chase.
   - **The stretcher:** #10 has a neck brace and a splinted leg. The physios and medics carry him off.
-  - **The ref's cards:** a yellow for the tackle on #10, then yellow and red at the penalty.
+  - **The ref:** shows a yellow for the tackle on #10, and gives a "play on" arm signal.
   - **The substitution board:** red 10 and green 23 numbers only, which aren't a score.
   - **The miscontrolled first touch:** the ball deflects off your shin and goes out of play.
-  - **Your fall:** the view tips to the grass and looks up at the floodlights.
-  - **The keeper:** bouncing on his line.
+  - **Getting bodied twice:** the view tips over to the floodlights, then #5 stands over you.
+  - **The look back over your shoulder:** a quick camera whip to the rear and back to the front.
+  - **#5's shadow:** it moves alongside yours.
   - **The top-left chip:** `MINUTES PLAYED: 0`.
 - **Reuse from episode 3:**
   - #5's tackle on #10 is the slide and cartwheel, from behind this time, with no touch on the ball.
   - The sprint view and pumping hands.
   - The stadium, crowd, overlays and the finish script are reused as they are.
-- **The callback:** #10's tip at 10.9s, from the stretcher, is the whole choice. It must be readable, and the "grinning keeper" must be clear at the freeze so option B makes sense.
+- **The hook:** made from the look-back frames, the same way earlier episodes reused replay frames.
+- **The callback:** #10's tip at 10.9s, from the stretcher, makes option A tempting. The keeper leaning to his right at the freeze has to read clearly.
 - **Content rules:** no score anywhere, and original content only.
