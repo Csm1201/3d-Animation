@@ -657,7 +657,7 @@ const haze = (() => {
 })();
 function updateHaze(t, stopAt) {
   const { geo, P, N } = haze;
-  const thin = lerp(1, 0.08, sseg(t, 25.3, 26.3)); // just faint wisps in the final shot, so Gaz stays solid
+  const thin = lerp(1, 0.08, sseg(t, 24.95, 25.34)); // just faint wisps in the final shot, so Gaz stays solid
   const pos = geo.attributes.position.array, size = geo.attributes.size.array, alpha = geo.attributes.alpha.array;
   for (let i = 0; i < N; i++) {
     const p = P[i], a = t - p.tb;
@@ -742,7 +742,9 @@ const crowd = (() => {
     people.push({ r, x, z, yaw, kind, cup, ph: R() * 10, talk: R(), ...extra });
   };
   const groups = [[-5.2, -4.6, 3], [4.6, -6.2, 4], [-9.2, -1.2, 3], [9.8, 2.8, 3], [12.5, -3.2, 2], [-2.6, -10.5, 4], [6.2, -12, 3],
-    [-12, -7.5, 3], [15.5, 6.5, 3], [2.4, -8.0, 2], [18.5, -0.5, 3], [-7.5, -15, 3], [11, -16, 4], [-16, -2.5, 2], [21, 9, 3]];
+    [-12, -7.5, 3], [15.5, 6.5, 3], [2.4, -8.0, 2], [18.5, -0.5, 3], [-7.5, -15, 3], [11, -16, 4], [-16, -2.5, 2], [21, 9, 3],
+    // behind Gaz, so the stench close-up sees festival-goers too
+    [3.5, 8.5, 3], [7, 12, 4], [0.5, 12.5, 3], [10, 9.5, 3]];
   for (const [cx, cz, n] of groups) for (let i = 0; i < n; i++) {
     const a = (i / n) * 2 * PI + R(), rr = 0.55 + R() * 0.25;
     const x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
