@@ -107,7 +107,7 @@
 
 | Time | Who | Line |
 |---|---|---|
-| 17.0–18.6 | #5 (purple chip) | "Welcome to the big time, kid." |
+| 17.0–18.6 | #5 (purple chip) | "Bit big for you, this." |
 
 **SOUND:** a clunky shin *thock*, a groan from the teal end, and the purple end **jeering**.
 
@@ -127,7 +127,7 @@
 | Time | Who | Line |
 |---|---|---|
 | 20.1–20.9 | Ref (black chip) | "Fair shoulder! Play on!" |
-| 22.3–23.1 | #5 (purple chip) | "Stay down, kid." |
+| 22.3–23.1 | #5 (purple chip) | "That's two." |
 | 23.3–24.2 | #4 (teal chip) | "Stop fighting him. **Run.**" |
 
 **SOUND:**

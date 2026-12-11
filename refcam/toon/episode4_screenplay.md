@@ -71,7 +71,7 @@ Our first ball, a simple pass. It bounces off our shin and goes out for a throw.
 
 #5 jogs past, fills the frame and smirks down at us.
 
-> #5: Welcome to the big time, kid.
+> #5: Bit big for you, this.
 
 ---
 
@@ -84,7 +84,7 @@ The ball comes to our feet, and #5's shoulder fills the frame. *THUMP.* The worl
 
 Again. We shield it, he leans in, and we're down. Our hands slap the turf. #5 stands over us, blocking out the light.
 
-> #5: Stay down, kid.
+> #5: That's two.
 
 Captain **#4** hauls us up by the wrist.
 
