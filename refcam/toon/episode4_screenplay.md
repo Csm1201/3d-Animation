@@ -1,11 +1,12 @@
 # OFF THE BENCH
 ### Episode 4 · first-person POV · vertical 9:16 · 36.8s
 
-*Everything is seen through the eyes of #23 (teal), who is 18. Italic lines with a `ME` chip are his thoughts. Lines with a coloured chip are spoken. The top-left chip reads* `MINUTES PLAYED: 0`.
+*Everything is seen through the eyes of #23 (teal), who is 18. Italic lines with a `ME` chip are his thoughts. Lines with a coloured chip are spoken. A score bug sits top-left the whole time:* `CHAMPIONS LEAGUE FINAL · RIV 1–1 ALD` *plus the match clock. Teal are Riverton (RIV), purple are St Alden (ALD).*
 
 ---
 
 **1. EXT. TOUCHLINE — NIGHT (SLOW MOTION)** · 0.0–3.0s
+*Bug: RIV 1–1 ALD · 76'*
 
 Spotless new boots, laces still creased from the box, step over the white line. The board beside us glows: red **10**, green **23**. We look up at sixty thousand people, flags and flashes, a wall of noise.
 
@@ -18,6 +19,7 @@ Spotless new boots, laces still creased from the box, step over the white line. 
 ---
 
 **2. EXT. TEAL BENCH — EARLIER** · 3.0–8.4s
+*Bug: RIV 1–1 ALD · 74'*
 
 We're sat low on the bench, in a bib, hands on our knees. Out on the pitch, **#10**, the star, skips past one man, then two.
 
@@ -34,6 +36,7 @@ The ref reaches into his pocket... **yellow.** #5 shrugs and smirks.
 ---
 
 **3. EXT. TEAL BENCH — CONTINUOUS** · 8.4–12.0s
+*Bug: RIV 1–1 ALD · 75'*
 
 The **manager** watches the stretcher, then turns slowly down the bench, past two players, to us.
 
@@ -50,6 +53,7 @@ Our hands pull the bib off. They're shaking.
 ---
 
 **4. EXT. TOUCHLINE — CONTINUOUS** · 12.0–16.0s
+*Bug: RIV 1–1 ALD · 76'*
 
 The stretcher comes past. #10 is in a neck brace, his leg splinted. His hand shoots out and grabs our wrist, and the stretcher stops.
 
@@ -61,6 +65,7 @@ He lets go. The whole stadium stands to applaud him off. We step over the line.
 ---
 
 **5. EXT. PITCH — LIVE** · 16.0–19.0s
+*Bug: RIV 1–1 ALD · 79'*
 
 Our first ball, a simple pass. It bounces off our shin and goes out for a throw. The purple end jeers.
 
@@ -71,6 +76,7 @@ Our first ball, a simple pass. It bounces off our shin and goes out for a throw.
 ---
 
 **6. EXT. PITCH — LIVE** · 19.0–24.2s
+*Bug: RIV 1–1 ALD · 86'*
 
 The ball comes to our feet, and #5's shoulder fills the frame. *THUMP.* The world tips over: grass, then floodlights.
 
@@ -87,6 +93,7 @@ Captain **#4** hauls us up by the wrist.
 ---
 
 **7. EXT. PITCH — LIVE** · 24.2–28.8s
+*Bug: RIV 1–1 ALD · 90+3'*
 
 We turn and sprint. #4 clips it over the top. One touch, and we're clean through. Our hands are pumping, the goal is growing, the keeper is coming out.
 
@@ -103,8 +110,9 @@ We snap back to the front. His shadow slides across the grass next to ours.
 ---
 
 **8. FREEZE** · 28.8–36.8s
+*Bug: RIV 1–1 ALD · 90+3'*
 
-Fourteen metres out. The keeper is spread wide, leaning to his right. #5's arm is at the edge of the frame. Everything stops.
+1–1, ninety-three minutes gone, Champions League final. Fourteen metres out. The keeper is spread wide, leaning to his right. #5's arm is at the edge of the frame. Everything stops.
 
 > ME *(thought)*: *Two seconds. What do I do?*
 

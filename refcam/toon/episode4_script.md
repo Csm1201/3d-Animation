@@ -1,11 +1,11 @@
 # Episode 4: "Off The Bench"
 
 **Format:** the same toon style and vertical 9:16 as episodes 1–3, about 36.8 seconds. This time the first-person view isn't the ref's: **it's yours.** You're teal sub **#23**, and you've never played a minute.
-**Teams:** teal (you) vs purple. There's no score anywhere, the same as every episode.
+**Teams:** teal **Riverton** (you) vs purple **St Alden**. It's **1–1**.
 **Setting:** the **Champions League final**, in the last 15 minutes, at a packed neutral stadium full of flags, flares and flashes. The name appears only in the hook text. There are **no real logos** anywhere: no star-ball, no trophy, no anthem. Everything visual stays our own design.
 **Dialogue:** subtitles with speaker chips, as before. Nobody's voice is heard.
 **First person:** the whole episode is seen through #23's eyes, and every caption that isn't spoken by someone else is **his own thoughts**, in the first person ("I", "me"). Thoughts are shown as *italic* subtitles with a small white `ME` chip, so they're clearly different from what other people say out loud.
-**Counter:** none. The top-left chip reads `MINUTES PLAYED: 0` instead.
+**Score bug:** a TV-style score bug, top-left, on screen the whole time: `CHAMPIONS LEAGUE FINAL · RIV 1–1 ALD · 74'`. Teal are **Riverton (RIV)** and purple are **St Alden (ALD)**. Both are made-up clubs, so rename them if you like. The bug is our own design: plain text, team-colour blocks and a match clock, with no real tournament logo. The clock jumps forward between scenes, from 74' up to **90+3'**, and the score stays **1–1**, so the last chance is for the trophy.
 
 **You:** 18, slight, and on the bench all season.
 **The villain:** purple **#5**, about 30. He's a hard man with a shaved head, grey in his stubble and a black headband, and he's a **full head taller and twice as wide** as you. He badly injures your star in the first scene and gets away with a yellow. Then he mocks you, bodies you off the ball twice (fairly), and chases you down at the end.
@@ -21,6 +21,7 @@
 
 **ON SCREEN:**
 > **CHAMPIONS LEAGUE FINAL.** *(white, big, centred, upper third)*
+> Score bug top-left: `RIV 1–1 ALD · 76'`
 > *"I'm 18, I've never played, and I'm being subbed on."* *(white `ME` chip, italic thought, lower third, from 0.5s)*
 
 **SOUND:** a muffled roar from 60,000 people, a single slow heartbeat, and studs touching grass.
@@ -30,6 +31,8 @@
 ---
 
 ## 3.0–8.4s · THE BENCH
+
+**Clock:** `RIV 1–1 ALD · 74'`
 
 **PICTURE:**
 - **3.0s:** you're on the bench, low, in a teal training bib, with your toy hands resting on your knees. Out on the pitch, teal **#10, the star**, skips past one purple man, then a second.
@@ -55,6 +58,8 @@
 
 ## 8.4–12.0s · THE CALL
 
+**Clock:** `RIV 1–1 ALD · 75'`
+
 **PICTURE:**
 - The **manager** (teal tracksuit, cap) watches the stretcher for a long second, then turns slowly along the bench. He looks past two players and stops on **you**.
 - Your hands come up into view, pulling the bib off. They're trembling.
@@ -70,6 +75,8 @@
 ---
 
 ## 12.0–16.0s · THE HANDOVER
+
+**Clock:** `RIV 1–1 ALD · 76'`
 
 **PICTURE:**
 - The touchline. The fourth official holds up the board: **red 10, green 23**.
@@ -91,6 +98,8 @@
 
 ## 16.0–19.0s · FIRST TOUCH (live)
 
+**Clock:** `RIV 1–1 ALD · 79'`
+
 **PICTURE:**
 - Your first ball. A simple pass comes towards you along the grass.
 - It **bounces off your shin** and rolls out for a throw. Purple fans behind the goal are on their feet, jeering and pointing.
@@ -105,6 +114,8 @@
 ---
 
 ## 19.0–24.2s · BODIED (live)
+
+**Clock:** `RIV 1–1 ALD · 86'`
 
 **PICTURE:**
 - **19.0s:** the ball comes into your feet. Before you can turn, #5's shoulder fills the whole frame. **Thump.** The view tips sideways and you're on the grass, looking up at the floodlights.
@@ -128,6 +139,8 @@
 
 ## 24.2–28.8s · THROUGH ON GOAL (live)
 
+**Clock:** `RIV 1–1 ALD · 90+3'`
+
 **PICTURE:**
 - **24.2s:** #4 has the ball. You turn and sprint into the space behind #5. #4 **clips it over the top**.
 - **25.0s:** it drops in front of you. One touch, and you're clean through. The goal is ahead, with your hands pumping and the view bouncing, and the keeper is coming off his line.
@@ -148,6 +161,8 @@
 ---
 
 ## 28.8–36.8s · DECISION (freeze, dimmed background)
+
+**Clock:** `RIV 1–1 ALD · 90+3'`
 
 **PICTURE:**
 - Your view, on the run, about 14 m out. The purple keeper is spreading himself on the edge of his six-yard box, set to go **to his right**.
@@ -181,16 +196,16 @@ There's no "correct" answer this time: it's a cliffhanger. Episode 5 picks up on
   - **The villain #5:** built about 1.25× your scale, with a shaved head, a headband, stubble and an angry expression for the chase.
   - **The stretcher:** #10 has a neck brace and a splinted leg. The physios and medics carry him off.
   - **The ref:** shows a yellow for the tackle on #10, and gives a "play on" arm signal.
-  - **The substitution board:** red 10 and green 23 numbers only, which aren't a score.
+  - **The substitution board:** red 10 and green 23.
   - **The miscontrolled first touch:** the ball deflects off your shin and goes out of play.
   - **Getting bodied twice:** the view tips over to the floodlights, then #5 stands over you.
   - **The look back over your shoulder:** a quick camera whip to the rear and back to the front.
   - **#5's shadow:** it moves alongside yours.
-  - **The top-left chip:** `MINUTES PLAYED: 0`.
+  - **The score bug:** `CHAMPIONS LEAGUE FINAL · RIV 1–1 ALD`, with a clock that changes per scene.
 - **Reuse from episode 3:**
   - #5's tackle on #10 is the slide and cartwheel, from behind this time, with no touch on the ball.
   - The sprint view and pumping hands.
   - The stadium, crowd, overlays and the finish script are reused as they are.
 - **The hook:** the touchline step from the handover, in slow motion: the boots, the board, then a look up at the crowd.
 - **The callback:** #10's tip at 12.3s, from the stretcher, makes option A tempting. The keeper leaning to his right at the freeze has to read clearly.
-- **Content rules:** no score anywhere, and original content only.
+- **Content rules:** original content only. The score bug is our own plain design, with no real tournament or club branding.
