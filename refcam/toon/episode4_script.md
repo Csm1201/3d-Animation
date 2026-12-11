@@ -3,6 +3,7 @@
 **Format:** the same toon style and vertical 9:16 as episodes 1–3, about 35.4 seconds. This time the first-person view isn't the ref's: **it's yours.** You're teal sub **#23**, and you've never played a minute.
 **Teams:** teal (you) vs purple. There's no score anywhere, the same as every episode.
 **Dialogue:** subtitles with speaker chips, as before. Nobody's voice is heard.
+**First person:** the whole episode is seen through #23's eyes, and every caption that isn't spoken by someone else is **his own thoughts**, in the first person ("I", "me"). Thoughts are shown as *italic* subtitles with a small white `ME` chip, so they're clearly different from what other people say out loud.
 **Counter:** none. The top-left chip reads `MINUTES PLAYED: 0` instead.
 
 **You:** 18, slight, and on the bench all season.
@@ -15,8 +16,8 @@
 **PICTURE:** this is a moment from the ending. You're clean through on goal, sprinting, and you **glance back over your shoulder**. Purple **#5**, twice your size and red-faced, with his teeth bared, is two strides behind you and closing.
 
 **ON SCREEN** (big, centred, upper third):
-> **YOU'RE 18. YOU'VE NEVER PLAYED.** *(white)*
-> **And he's coming for you.** *(pink)*
+> **I'M 18. I'VE NEVER PLAYED.** *(white)*
+> **And he's coming for me.** *(pink)*
 
 **SOUND:** a muffled crowd, your heartbeat, and heavy studs pounding the turf right behind you.
 
@@ -37,7 +38,7 @@
 | Time | Who | Line |
 |---|---|---|
 | 4.8–5.6 | Teal sub (teal chip) | "Only a YELLOW?!" |
-| 5.8–7.0 | Subtitle | "He's not getting up." |
+| 5.8–7.0 | Me (thought) | "He's not getting up." |
 
 **SOUND:**
 - the crowd rising for #10's run
@@ -57,7 +58,7 @@
 | Time | Who | Line |
 |---|---|---|
 | 7.2–8.4 | Manager (teal chip) | "Twenty-three. You're on." |
-| 8.5–9.5 | You (white chip) | "Me? I've never even played—" |
+| 8.5–9.5 | Me (white chip, said out loud) | "Me? I've never even played—" |
 | 9.6–10.6 | Manager | "You have now." |
 
 **SOUND:** the crowd dropping away, and your heartbeat getting louder and faster.
@@ -131,8 +132,8 @@
 
 | Time | Who | Line |
 |---|---|---|
-| 24.0–25.0 | Subtitle | "You're through!" |
-| 26.0–27.4 | Subtitle | "He's catching you." |
+| 24.0–25.0 | Me (thought) | "I'm through. I'm actually through." |
+| 26.0–27.4 | Me (thought) | "He's catching me." |
 
 **SOUND:**
 - the teal end **rising** to a roar
@@ -149,12 +150,12 @@
 - #5's shadow, and the edge of his arm, are at the side of the frame.
 - Freeze.
 
-**SUBTITLE:** "Two seconds. What do you do?"
+**SUBTITLE** (thought): "Two seconds. What do I do?"
 
-**CHOICE CARDS:** "Your move"
+**CHOICE CARDS:** "What do I do?"
 - **A: Hit it left, now.** "Trust #10. He always dives right."
-- **B: Round the keeper.** "Take it wide. Risk #5 catching you."
-- **C: Stop dead.** "Let #5 fly past. Then pick your spot."
+- **B: Round the keeper.** "Take it wide. Risk #5 catching me."
+- **C: Stop dead.** "Let #5 fly past. Then pick my spot."
 
 **END TEXT** (29.0s): "Comment A, B or C"
 
