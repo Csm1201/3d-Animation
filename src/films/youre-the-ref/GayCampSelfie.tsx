@@ -93,11 +93,15 @@ const PLAIN: Style[] = MEN.map((m) => m.st);
 
 // ---------------------------------------------------------------- props
 /** A phone in the hand: pink case (his) or black; the glowing screen faces the holder (-x). */
+// The phone sits just in front of the fist (toward the holder) and a little above it, so the fist grips its
+// back and lower edge instead of poking through the screen.
 const Phone: React.FC<{pink?: boolean; glow?: number}> = ({pink, glow = 1.2}) => (
   <group rotation={[0, 0, 0.25]}>
+   <group position={[-0.062, 0.045, 0]}>
     <mesh geometry={boxG(0.016, 0.16, 0.08)} material={flat(pink ? '#ff5fb7' : '#16161a', 0.35, 0.2)} castShadow />
     <mesh geometry={boxG(0.004, 0.145, 0.068)} material={glowM('#ffd6ef', glow)} position={[-0.009, 0, 0]} />
     <mesh geometry={cylG(0.009, 0.009, 0.004, 10)} material={flat('#0a0a0a', 0.2)} position={[0.009, 0.055, 0.022]} rotation={[0, 0, Math.PI / 2]} />
+   </group>
   </group>
 );
 /** A loose feather boa in the hand, hanging down. */
@@ -363,7 +367,7 @@ const poseFor = (w: Who, t: number, k: number): BodySpec => {
   if (w.i === 2) return {...base, lean: 4, headTilt: 6, nearArm: [58 + 6 * Math.sin(t * 9), 72], farArm: [5, 6]};
   return {...base, lean: 8, headTilt: 12, nearArm: [20, 82], farArm: [20, 82]};
 };
-const Squad: React.FC<{t: number; frame: number; where: (k: number) => [number, number]; posed: number; facing: (k: number, x: number, z: number) => number; phones?: number; lift?: boolean}> = ({t, frame, where, posed, facing, phones = 0, lift = false}) => (
+const Squad: React.FC<{t: number; frame: number; where: (k: number) => [number, number]; posed: number; facing: (k: number, x: number, z: number) => number; phones?: number; lift?: boolean; walk?: (k: number) => BodySpec | null}> = ({t, frame, where, posed, facing, phones = 0, lift = false, walk}) => (
   <>
     {SQUAD.map((w, k) => {
       const [x, z] = where(k);
@@ -371,7 +375,8 @@ const Squad: React.FC<{t: number; frame: number; where: (k: number) => [number, 
       const p = poseFor(w, t, k);
       const pose: BodySpec = posed > 0 ? {...idle, lean: lerp(idle.lean ?? 0, p.lean ?? 0, posed), headTilt: lerp(0, p.headTilt ?? 0, posed), nearArm: [lerp(12, p.nearArm[0], posed), lerp(14, p.nearArm[1], posed)], farArm: [lerp(12, p.farArm[0], posed), lerp(14, p.farArm[1], posed)]} : idle;
       const phoneUp = phones > 0 && (w.boss ? t > T_PING : w.i < 2 && t > F0 + 0.6 + w.i * 0.3);
-      const spec: BodySpec = phoneUp ? {...pose, nearArm: PHONE_LOOK, headTilt: 14} : pose;
+      const walking = walk ? walk(k) : null;
+      const spec: BodySpec = walking ?? (phoneUp ? {...pose, nearArm: PHONE_LOOK, headTilt: 14} : pose);
       return (
         <React.Fragment key={k}>
         {lift && LIFT[k] > 0 ? <Crate x={x} z={z} /> : null}
@@ -431,12 +436,24 @@ const ShotArrive: React.FC = () => {
 const ShotPhoto: React.FC<{from?: number; still?: boolean}> = ({from, still}) => {
   const frame = useCurrentFrame();
   const t = still ? T_FLASH + 0.25 : frame / SF_FPS + (from ?? E0);
-  const close = smooth(clamp01((t - E0) / 1.0));
+  // They walk in from the line and close in round him (a real walk cycle, staggered starts).
+  const WALK_T = 1.45;
+  const closeAt = (k: number, tt: number) => smooth(clamp01((tt - E0 - k * 0.06) / WALK_T));
   const posed = smooth(clamp01((t - (E1 + 0.05)) / 0.25));
   const selfie = t >= E1;
   const sending = t > T_SEND - 0.15;
   const cam: Cam = selfie ? {position: v3(0.02, 1.7, 5.2), target: v3(0.02, 1.15, 0), fov: 60} : {position: v3(0.35, 1.7, 6.6), target: v3(0.2, 1.0, 0.1), fov: 52};
-  const where = (i: number): [number, number] => (selfie ? CLUSTER[i] : [lerp(LINE[i][0] - 0.35, CLUSTER[i][0], close), lerp(LINE[i][1], CLUSTER[i][1], close)]);
+  const path = (i: number) => (tt: number) => ({x: lerp(LINE[i][0] - 0.35, CLUSTER[i][0], closeAt(i, tt)), z: lerp(LINE[i][1], CLUSTER[i][1], closeAt(i, tt))});
+  const where = (i: number): [number, number] => {
+    if (selfie) return CLUSTER[i];
+    const q = path(i)(t);
+    return [q.x, q.z];
+  };
+  const walk = (i: number): BodySpec | null => {
+    if (selfie || closeAt(i, t) >= 0.985) return null;
+    const r = runAlong(path(i), t, 0.18, i * 0.37);
+    return r.spec;
+  };
   const meSpec: BodySpec = sending
     ? {...idleSpec(frame, 0.2), lean: 6, headTilt: 14, nearArm: PHONE_LOOK, farArm: [26, 58]}
     : t > T_SQUAD - 0.1
@@ -444,7 +461,7 @@ const ShotPhoto: React.FC<{from?: number; still?: boolean}> = ({from, still}) =>
       : {...idleSpec(frame, 0.2), lean: 0, nearArm: [120, 150], farArm: [120, 150]};
   return (
     <Shot cam={cam} sky="#a9cbe6" fog={[25, 110]} set={<Village t={t} />}>
-      <Squad t={t} frame={frame} where={where} posed={posed} lift={selfie} facing={(i, x, z) => (selfie ? yawTo(-x * 0.6, 5.2 - z) + ([0, 0.45, 0, 0, -0.4][i] ?? 0) : yawTo(ME_AT.x - x, ME_AT.z - z))} />
+      <Squad t={t} frame={frame} where={where} posed={posed} lift={selfie} walk={walk} facing={(i, x, z) => (selfie ? yawTo(-x * 0.6, 5.2 - z) + ([0, 0.45, 0, 0, -0.4][i] ?? 0) : yawTo(ME_AT.x - x, ME_AT.z - z))} />
       <Actor
         style={ME(true)}
         x={ME_AT.x}
