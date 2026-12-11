@@ -91,7 +91,13 @@ Idea lists published by AI-tool vendors count as "used": anyone with the same to
 - Being poor is illegal | https://www.youtube.com/shorts/gyMrphUktcE | ? | 2026-12-11
 - Everyone rich, so I pretended to be poor | https://www.youtube.com/watch?v=OpC7YOMvA6g | ? | 2026-12-11
 - Every time someone says your name you get $1 | https://www.youtube.com/shorts/DhSyWQ_gIxs | ? | 2026-12-11
-- Worse driver = more wealth; only I can drive (user's idea, checked 2026-12-11, verdict New) | — | — | 2026-12-11
+- Worse driver = more wealth; only I can drive (user's idea, checked twice 2026-12-11, 9 searches, verdict New) | — | — | 2026-12-11
+
+- Sing in your car and it sings back louder | https://www.youtube.com/shorts/0LEcu65bp5w | ? | 2026-12-11
+- Every huss gives you $1 | https://www.youtube.com/shorts/EnOxoNOlYGw | ? | 2026-12-11
+- Every chore grows money leaves on your head | https://www.youtube.com/watch?v=Oi_jyiONtwk | ? | 2026-12-11
+- Download any skill | https://www.youtube.com/shorts/3LbDdPWFYlg | ? | 2026-12-11
+- Your grades are your money (FORTUNAUTS playlist) | https://www.youtube.com/playlist?list=PLd_IhiER7kE0 | ? | 2026-12-11
 
 ## Birthdays and age
 - Sell a year of your life at the birthday fair | search summary (birthday query), YouTube | ? | 2026-12-10
