@@ -61,6 +61,8 @@ As built. All shots are POV (the NPC's eyes). "Lower frame" = his arms: right ha
 
 ## Sound effects
 
+Times below are the writer's plan. In the build, everything after 5.3 s runs later (hit at 9.90, landing at 11.55, gunshot at 17.20); the shot list and dialogue tables above carry the as-built times.
+
 | Time | Sound |
 |---|---|
 | 0.00–2.00 | Slowed engine roar, slowed glass shatter, a low boom on frame 1 |
