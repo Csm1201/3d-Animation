@@ -85,6 +85,14 @@ Idea lists published by AI-tool vendors count as "used": anyone with the same to
 - Every kid gets a superpower if they can pay (machine broke) | https://www.youtube.com/shorts/ESaI7w5U4gQ | ? | 2026-12-10
 - Everyone owes the thing under the bridge | https://www.youtube.com/watch?v=HIew03FNG_k | ? | 2026-12-10
 
+- Everyone turns into a car except me | https://www.youtube.com/shorts/0uLlLq4Kgho | ? | 2026-12-11
+- Rich get poorer, poor get richer | https://www.youtube.com/watch?v=wf67LJn8TNs | ? | 2026-12-11
+- Sleeping makes you rich / paid to sleep | https://www.youtube.com/shorts/-dUE7-JEE-M ; https://www.youtube.com/shorts/hRjMY40d5Nw | ? | 2026-12-11
+- Being poor is illegal | https://www.youtube.com/shorts/gyMrphUktcE | ? | 2026-12-11
+- Everyone rich, so I pretended to be poor | https://www.youtube.com/watch?v=OpC7YOMvA6g | ? | 2026-12-11
+- Every time someone says your name you get $1 | https://www.youtube.com/shorts/DhSyWQ_gIxs | ? | 2026-12-11
+- Worse driver = more wealth; only I can drive (user's idea, checked 2026-12-11, verdict New) | — | — | 2026-12-11
+
 ## Birthdays and age
 - Sell a year of your life at the birthday fair | search summary (birthday query), YouTube | ? | 2026-12-10
 - Dropper on your 10th birthday | search summary, YouTube | ? | 2026-12-10
