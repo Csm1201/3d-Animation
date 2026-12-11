@@ -657,7 +657,7 @@ const haze = (() => {
 })();
 function updateHaze(t, stopAt) {
   const { geo, P, N } = haze;
-  const thin = lerp(1, 0.25, sseg(t, 25.3, 26.3)); // just wisps in the final shot
+  const thin = lerp(1, 0.08, sseg(t, 25.3, 26.3)); // just faint wisps in the final shot, so Gaz stays solid
   const pos = geo.attributes.position.array, size = geo.attributes.size.array, alpha = geo.attributes.alpha.array;
   for (let i = 0; i < N; i++) {
     const p = P[i], a = t - p.tb;
@@ -682,7 +682,7 @@ function updateHaze(t, stopAt) {
   geo.attributes.position.needsUpdate = true; geo.attributes.size.needsUpdate = true; geo.attributes.alpha.needsUpdate = true;
 }
 
-const gaz = makePerson({ skin: 0xf2a98a, top: 0xf4f4ef, bottom: 0xb3a27a, shoe: 0xf2f2f2, hair: 0x3a2a1c, bareShins: true, socks: true, shades: true, chain: true, tears: true, lips: 0x9a4a42 });
+const gaz = makePerson({ skin: 0xf2a98a, top: 0xf4f4ef, bottom: 0xb3a27a, shoe: 0xf2f2f2, hair: 0x3a2a1c, bareShins: true, socks: true, shades: true, tears: true, lips: 0x9a4a42 });
 const granny = makePerson({ skin: 0xf0cfb8, top: 0xb9a3d6, bottom: 0xd9a3ad, skirt: 0xd9a3ad, shinColor: 0xc9a27e, shoe: 0x151515, hair: 0xf2f0ec, hairStyle: 'perm', glasses: true, pearls: true, handbag: true, hanky: true, sleeves: true, lips: 0xb5656a, scale: 0.75 });
 scene.add(gaz.root, granny.root);
 
@@ -1065,7 +1065,10 @@ export function renderAt(film) {
   gaz.tears.forEach((d, i) => {
     const tw = seg(t, 22.15 + i * 0.12, 22.6 + i * 0.12), roll = seg(t, 22.6 + i * 0.12, 23.6 + i * 0.12);
     d.visible = t > 22.15 && t < 32; d.scale.setScalar(0.4 + 0.8 * tw);
-    d.position.set((i ? 1 : -1) * 0.05, 0.12 - 0.075 * roll, 0.13 + 0.005 * roll);
+    // stay on the skin: z follows the head ellipsoid (centre y 0.12, radii 0.12 / 0.13 / 0.122)
+    const tx = (i ? 1 : -1) * 0.05, ty = 0.115 - 0.055 * roll;
+    const tz = 0.1224 * Math.sqrt(Math.max(0, 1 - (tx / 0.12) ** 2 - ((ty - 0.12) / 0.1296) ** 2)) + 0.006;
+    d.position.set(tx, ty, tz);
     if (i === 0 && t > 26.35) d.visible = false; // wiped away
   });
   {

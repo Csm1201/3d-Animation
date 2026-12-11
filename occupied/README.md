@@ -1,6 +1,6 @@
 # Occupied — a 39-second 3D short
 
-At a country fair, Gaz is desperate for the only portable toilet and bullies whoever is taking so long in there.
+At a busy summer festival, Gaz is desperate for the only portable toilet and bullies whoever is taking so long in there.
 The door finally opens on a tiny, serene granny, and what follows her out changes his mind.
 
 * `SCRIPT.md`: the shooting script the animation follows.
