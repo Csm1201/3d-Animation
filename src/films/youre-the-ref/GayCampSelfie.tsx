@@ -61,7 +61,7 @@ const T_SHADES = 38.4; // fighter 3 lowers his star shades
 const T_MILLION = 40.5; // boss: "...Four million likes." (1.95)
 const T_JOKE = 42.65; // boss, phone lowered, flat: "My life... is a joke." (2.30)
 const I0 = 45.0; // the square is empty
-const T_DELETE = 45.4; // boss: "DELETE IT!" (1.22)
+const T_DELETE = 45.4; // boss: "Get him! NOW!!" (1.54, ElevenLabs Pharaoh)
 const J0 = 46.7; // the road: he walks off
 const T_FOLLOW = 47.0; // him: "Mwah! Don't forget to follow, boys!" (2.92)
 const T_TURN = 47.8;
@@ -588,7 +588,7 @@ const ShotEmpty: React.FC = () => {
         yaw={yawTo(0, 1)}
         spec={furious ? {...idleSpec(frame, 0.1), lean: 8, headTilt: -6, nearArm: [155, 15], farArm: [60 + 20 * Math.sin(t * 14), 40]} : {...idleSpec(frame, 0.1), lean: 0, headTilt: -4, nearArm: PHONE_LOOK, farArm: [22, 40]}}
         frame={frame}
-        look={furious ? {...SHOUT, ...mouth(t, talking(t, T_DELETE, 1.1), 11)} : {...STARE, brows: 0.6, browLift: 0.8, mouth: 'flat', pupils: 0.8}}
+        look={furious ? {...SHOUT, ...mouth(t, talking(t, T_DELETE, 1.45), 11)} : {...STARE, brows: 0.6, browLift: 0.8, mouth: 'flat', pupils: 0.8}}
       >
         {(pose) => (
           <>
@@ -737,7 +737,7 @@ const SUBS: [number, number, string][] = [
   [T_NOWW, 1.1, '...Now.'],
   [T_MILLION, 2.0, '...Four million likes.'],
   [T_JOKE, 2.4, 'My life... is a joke.'],
-  [T_DELETE, 1.3, 'DELETE IT!'],
+  [T_DELETE, 1.6, 'Get him! NOW!!'],
 ];
 const Subtitle: React.FC<{t: number}> = ({t}) => {
   const s = SUBS.find(([a, d]) => t >= a && t < a + d);
@@ -761,7 +761,7 @@ const PUNCH: [number, number, number, number, number][] = [
   [T_OMG, 1.2, 1.3, 25, 48], // "OMG BOYS!"
   [T_NOWW, 0.9, 1.3, 58, 42], // "...Now."
   [T_JOKE + 0.2, 2.2, 1.22, 40, 36], // "My life... is a joke."
-  [T_DELETE, 1.0, 1.25, 50, 40], // "DELETE IT!"
+  [T_DELETE, 1.3, 1.25, 50, 40], // "Get him! NOW!!"
 ];
 const SHAKE: [number, number, number][] = [[0, 0.3, 14], [T_FLASH, 0.3, 14], [T_VIRAL, 0.3, 16], [T_DELETE, 0.35, 14]];
 const WHIP = [A0, A1, B0, C0, D0, E0, E1, F0, G0, H0, I0, J0];
@@ -922,7 +922,7 @@ export const GayCampSelfie: React.FC = () => {
       {A('gaycamp5/famous.mp3', T_FAMOUS, 1.4)}
       {A('gaycamp5/million.mp3', T_MILLION, 1.5)}
       {A('gaycamp5/joke.mp3', T_JOKE, 1.6)}
-      {A('gaycamp5/delete.mp3', T_DELETE, 1.6)}
+      {A('gaycamp5/gethim.mp3', T_DELETE, 1.6)}
       {A('gaycamp5/follow.mp3', T_FOLLOW, 1.4)}
       {A('gaycamp/kiss.wav', T_TURN + 1.05, 0.5)}
       {A('gaycamp5/ping.wav', 47.4, 0.5)}
