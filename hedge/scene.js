@@ -747,7 +747,7 @@ const gerald = makePerson({ skin: 0xe8a08a, top: 0xd6a12c, cardigan: true, cardi
 const margaret = makePerson({ skin: 0xf0cfb8, top: 0xc3afd8, longSleeves: true, bottom: 0x9a9fb2, skirt: 0x9a9fb2, shinColor: 0xd9b89a, shoe: 0x2a2a2a,
   hair: 0xb9b8b4, hairStyle: 'bob', pearls: true, lips: 0xb5656a, scale: 0.9 });
 scene.add(jay.root, gerald.root, margaret.root);
-const GERALD_SKIN = new THREE.Color(0xe8a08a), GERALD_RED = new THREE.Color(0xd0584a), GERALD_PALE = new THREE.Color(0xf0d0c2);
+const GERALD_SKIN = new THREE.Color(0xe8a08a), GERALD_RED = new THREE.Color(0xe2685a), GERALD_PALE = new THREE.Color(0xf0d0c2);
 const geraldBrowY = gerald.brows.map((b) => b.position.y);
 // Jay's thumb (for the measure and the thumbs-up): sticks out along the hand's +z
 const jayThumb = mesh(jay.hand.R, capG(0.016, 0.035), std(0xf2c418, 0.45), [0, 0.0, 0.045], [PI / 2, 0, 0]);
@@ -1083,7 +1083,7 @@ function cameraAt(t, film) {
     const u = seg(t, 2.0, 5.0);
     pos = V3(-1.05 - 0.12 * u, 1.38, 4.25 + 0.08 * u); look = V3(-2.45, 1.1, 5.9); fov = 46;
   } else if (t < 9.9) { // 2: over Jay's shoulder to Gerald
-    pos = V3(-2.85, 1.72, 6.8); look = V3(0.45, 1.35, 4.6); fov = 40;
+    pos = V3(-3.05, 1.78, 6.95); look = V3(-0.45, 1.3, 5.05); fov = 46;
   } else if (t < 12.6) { // 3: Gerald close
     const u = seg(t, 9.9, 12.6);
     pos = V3(-0.85 + 0.15 * u, 1.55, 4.75); look = V3(0.45, 1.5, 4.62); fov = 34;
@@ -1107,9 +1107,9 @@ function cameraAt(t, film) {
     const u = sseg(t, 27.5, 31.2), lu = sseg(t, 27.3, 30.4);
     pos = V3(lerp(5.4, 9.0, u), lerp(1.72, 17.0, u), lerp(9.75, 13.0, u)); look = V3(lerp(4.5, 0.3, lu), lerp(1.62, 0, lu), lerp(9.5, 13.0, lu)); fov = lerp(40, 50, u);
   } else if (t < 35.9) { // 11: over Gerald's shoulder to Jay at the fence
-    pos = V3(2.5, 1.4, 5.75); look = V3(-0.5, 1.45, 4.3); fov = 36;
+    pos = V3(1.5, 1.72, 5.25); look = V3(-0.5, 1.4, 4.3); fov = 40;
   } else if (t < 38.6) { // 12: from the hedge's head at the conservatory
-    pos = V3(1.85, 1.42, 4.95); look = V3(1.85, 1.12, 2.3); fov = 30;
+    pos = V3(1.85, 1.42, 4.95); look = V3(1.85, 1.2, 2.25); fov = 22;
   } else { // 13: Gerald close
     pos = V3(3.4, 1.55, 9.2); look = V3(4.5, 1.64, 9.5); fov = 32;
   }
@@ -1520,8 +1520,8 @@ function makeSynth(ctx, out, voiceBufs = {}) {
       S.clunk(t + d, { v: 0.15 });
     },
     smash(t) { // bright crack of china, tinkles
-      const n = noise(), f = hp(1800), g = gain(0); chain(n, f, g, out); n.start(t); n.stop(t + 0.4); env(g, t, 0.001, 0.02, 0.25, 0.9);
-      const n2 = noise(), f2 = bp(5000, 2), g2 = gain(0); chain(n2, f2, g2, out); n2.start(t); n2.stop(t + 0.5); env(g2, t, 0.001, 0.05, 0.35, 0.5);
+      const n = noise(), f = hp(1800), g = gain(0); chain(n, f, g, out); n.start(t); n.stop(t + 0.4); env(g, t, 0.001, 0.02, 0.25, 0.4);
+      const n2 = noise(), f2 = bp(5000, 2), g2 = gain(0); chain(n2, f2, g2, out); n2.start(t); n2.stop(t + 0.5); env(g2, t, 0.001, 0.05, 0.35, 0.25);
       const R = rng(5);
       for (let i = 0; i < 11; i++) {
         const s = t + 0.04 + R() * 0.55, o = osc('sine', 3000 + R() * 4500), og = gain(0); chain(o, og, out); o.start(s); o.stop(s + 0.12); env(og, s, 0.001, 0.005, 0.08, 0.07);
