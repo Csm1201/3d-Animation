@@ -162,6 +162,15 @@ All are ElevenLabs stock voices (model eleven_v4), the same voices as Part 4. 13
   - Every line is clear over the music, and every subtitle matches its line.
   - Audio is in sync from start to end; check the lag at the start, middle and end.
 
+## As built
+
+- **Runtime:** 58.2 s (1746 frames at 30 fps). Composition `GayCampPart5` in `src/films/youre-the-ref/GayCampDance.tsx`.
+- **Hook:** opens on the big synced move (39.4 s + 1.05 s, the payoff), with only the word "SERVE!" (cut from the full "And... SERVE!" take), a crowd roar and a whack on frame 0.
+- **Actual line timings (s):** 2.4 "He cannot say no... to a competition.", 5.95 "Boss... can you dance?", 8.4 "I can do... anything.", 10.7 "Five, six, seven, EIGHT!", 15.0 "...It still itches.", 19.5 "A dance-off? Babe. You should NOT have.", 28.5 "Beat THAT.", 32.0 "Boss... my FEET.", 39.4 "And... SERVE!", 42.1 "Boss... you lost.", 45.2 "...Rules are rules.", 48.6 "Sorry, boss. He has... rhythm.", 52.2 "...Come back.", 55.1 "Bye, boss! Practise!"
+- **Defections** land at 32.0, 34.0, 36.0 and 38.0 s (fighters 3, 1, 2, 4), each a 1.3 s walk.
+- **Voices:** ElevenLabs stock voices (Pharaoh for the boss, William for him, Rayan and Ahmed for the fighters), about 1,230 credits. No imitations of real people.
+- **Music:** original, synthesised by `tools/gaycamp6_music.py` (no samples).
+
 ## Alternative premises
 
 **A. The Live Stream (draft 1).** The boss goes live on Glitter to lure him into the comments. @notgary joins and coaches instead: "babe the LIGHTING", "chin UP", "now the TWIRL 💅". The boss follows every tip to keep him talking, the live hits 1M, and @notgary leaves for the next village. "Boss... you are enjoying this." "...No." (ping) "...Maybe." Hook: the boss mid-boa-twirl on the live, with the viewer count flying past 900K. Text: "Part 5. Who's **really** running this?"
