@@ -891,9 +891,9 @@ const SMASH = 37.99; // hand at y 1.244 when she lets go: sqrt(2 * 1.19 / 9.8) =
 const VOICE = [
   { name: 'gerald-disgrace', t: 5.3, d: 4.15, who: 'gerald' },
   { name: 'gerald-lower', t: 10.1, d: 2.48, who: 'gerald' },
-  { name: 'gerald-deaf', t: 15.7, d: 1.59, who: 'gerald', gain: 1.1 },
+  { name: 'gerald-deaf', t: 15.7, d: 1.59, who: 'gerald', gain: 1.25 },
   { name: 'jay-exactly', t: 33.0, d: 2.77, who: 'jay' },
-  { name: 'gerald-goodgod', t: 38.75, d: 1.62, who: 'gerald', gain: 1.25 },
+  { name: 'gerald-goodgod', t: 38.75, d: 1.62, who: 'gerald', gain: 1.5 },
 ];
 const talking = (who, t) => VOICE.some((v) => v.who === who && t >= v.t && t <= v.t + v.d);
 const pulse = (t, at, w = 0.12) => Math.max(0, 1 - Math.abs(t - at) / w);
@@ -1313,7 +1313,7 @@ function buildEvents() {
   ev.push({ t: 12.95, type: 'clunk', v: 0.35 }, { t: 18.6, type: 'clunk', v: 0.5 });
   ev.push({ t: TRIM_ON, type: 'click' }, { t: TRIM_OFF, type: 'click' });
   ev.push({ t: TRIM_ON + 0.02, type: 'trimmer', d: TRIM_OFF - TRIM_ON });
-  ev.push({ t: 15.9, type: 'teaRattle', d: 1.3, v: 1 }, { t: 38.75, type: 'teaRattle', d: 1.8, v: 0.45 });
+  ev.push({ t: 17.3, type: 'teaRattle', d: 0.7, v: 0.5 }, { t: 38.75, type: 'teaRattle', d: 1.8, v: 0.2 });
   ev.push({ t: 19.15, type: 'muffs' });
   ev.push({ t: YANK1, type: 'pullFail' }, { t: YANK2, type: 'cord' });
   ev.push({ t: YANK2 + 0.06, type: 'flutter' });
@@ -1349,6 +1349,7 @@ function buildEvents() {
   for (const [base, gap] of [[2800, 1.1], [3500, 1.5], [4300, 0.9]]) {
     for (let t = 2.0 + R() * gap; t < YANK2; t += gap * (0.6 + R() * 0.8)) {
       if (t > 13.3 && t < 17.5 && R() < 0.5) continue;
+      if (VOICE.some((v) => v.who === 'gerald' && t > v.t - 0.1 && t < v.t + v.d)) continue;
       ev.push({ t, type: 'chirp', f: base * (0.85 + R() * 0.3), n: 2 + Math.floor(R() * 4) });
     }
   }
@@ -1445,7 +1446,12 @@ function makeSynth(ctx, out, voiceBufs = {}) {
       for (const x of [o, o2, w, n]) { x.start(t); x.stop(t + d + 0.3); }
       o.frequency.setValueAtTime(40, t); o.frequency.exponentialRampToValueAtTime(118, t + 0.18); o.frequency.setValueAtTime(118, t + d); o.frequency.exponentialRampToValueAtTime(30, t + d + 0.25);
       o2.frequency.setValueAtTime(80, t); o2.frequency.exponentialRampToValueAtTime(236, t + 0.18); o2.frequency.setValueAtTime(236, t + d); o2.frequency.exponentialRampToValueAtTime(60, t + d + 0.25);
-      for (const [gg, v] of [[g, 0.16], [g2, 0.05], [ng, 0.08]]) { gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(v, t + 0.12); gg.gain.setValueAtTime(v, t + d); gg.gain.linearRampToValueAtTime(0, t + d + 0.25); }
+      const dk0 = t + (15.6 - TRIM_ON), dk1 = t + (17.35 - TRIM_ON); // duck under "Are you DEAF, boy?!"
+      for (const [gg, v] of [[g, 0.16], [g2, 0.05], [ng, 0.08]]) {
+        gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(v, t + 0.12);
+        gg.gain.setValueAtTime(v, dk0); gg.gain.linearRampToValueAtTime(v * 0.2, dk0 + 0.1); gg.gain.setValueAtTime(v * 0.2, dk1); gg.gain.linearRampToValueAtTime(v, dk1 + 0.1);
+        gg.gain.setValueAtTime(v, t + d); gg.gain.linearRampToValueAtTime(0, t + d + 0.25);
+      }
     },
     teaRattle(t, { d, v = 1 }) {
       const R = rng(Math.floor(t * 100));
