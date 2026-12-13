@@ -6,3 +6,4 @@ sfx/
 out_fk/
 out_tk/
 out_b4/
+__pycache__/
