@@ -950,8 +950,8 @@ function jayState(t) {
     if (t < 18.5) mix(p, 1, { aRX: -0.55, eRX: -0.8 });
     // ear defenders: left hand reaches down to them, both hands put them on
     mix(p, Math.sin(seg(t, 18.7, 19.0) * PI), { aLX: -0.6, eLX: -0.3, aLZ: 0.35, spineX: 0.2 });
-    const on = Math.sin(seg(t, 18.95, 19.6) * PI);
-    mix(p, on, { aLX: -1.0, aLZ: 1.0, eLX: -2.0, aRX: -1.0, aRZ: -1.0, eRX: -2.0, headX: 0.05 });
+    const on = sseg(t, 18.95, 19.15) * (1 - sseg(t, 19.45, 19.7));
+    mix(p, on, { aLX: -1.0, aLZ: 1.0, eLX: -2.0, aRX: -0.9, aRZ: -0.55, eRX: -2.3, headX: 0.05 });
     // lift the cutter (left hand), hold it in front
     mix(p, Math.sin(seg(t, 19.55, 19.85) * PI), { aLX: -0.65, eLX: -0.25, aLZ: 0.4, spineX: 0.22 });
     const hold = sseg(t, 19.75, 19.95);
@@ -987,6 +987,7 @@ function jayState(t) {
     if (toE >= 1 || t > 33.0) yaw = lerp(yawTo(JWAIT, JEND), yawTo(JEND, GRET) + 2 * PI * 0, sseg(t, 33.0, 33.35));
     if ((toW > 0 && toW < 1) || (toE > 0 && toE < 1)) { phase = (t - 26.2) * 10; const w = P.walk(phase, 0.4, 0.5); for (const k of ['lLX', 'lRX', 'kL', 'kR', 'hipDrop', 'aRX']) p[k] = w[k]; }
     mix(p, 1 - sseg(t, 33.0, 33.3), { aLX: 0.0, eLX: -0.2, aLZ: 0.12 });
+    mix(p, Math.sin(seg(t, 33.1, 33.55) * PI), { aLX: -0.5, eLX: -0.2, aLZ: -0.25, spineX: 0.15 }); // leans the cutter on the fence
     const up = sseg(t, 33.25, 33.55);
     mix(p, up, { aRX: -1.25, eRX: -1.35, aRZ: 0.2, aRY: 0.3 });
     p.headY = 0;
@@ -1153,7 +1154,7 @@ function placeProps(t) {
   else if (t < 19.85) cM = lerpM(M_CUT_TAB, cutHand, sseg(t, 19.62, 19.85), _mB);
   else if (t < 26.0) cM = cutHand;
   else if (t < 33.0) cM = lerpM(cutHand, cutCarry, sseg(t, 26.0, 26.4), _mB);
-  else cM = lerpM(cutCarry, M_CUT_FENCE, sseg(t, 33.0, 33.3), _mB);
+  else cM = lerpM(cutCarry, M_CUT_FENCE, sseg(t, 33.15, 33.5), _mB);
   setM(cutter.g, cM);
   // ear defenders: on the cutter → on his head → round his neck
   const mCut = onParent(cutter.g, M_MUFFS_CUT, new THREE.Matrix4());
@@ -1162,7 +1163,7 @@ function placeProps(t) {
   let muM;
   if (t < 18.8) muM = mCut;
   else if (t < 19.0) muM = lerpM(mCut, mHandL, sseg(t, 18.8, 19.0), _mB);
-  else if (t < 19.45) muM = lerpM(mHandL, mHead, sseg(t, 19.0, 19.45), _mB);
+  else if (t < 19.4) muM = lerpM(mHandL, mHead, sseg(t, 19.05, 19.4), _mB);
   else if (t < 26.6) muM = mHead;
   else muM = mNeck;
   if (!jay.muffs.parent) scene.add(jay.muffs);

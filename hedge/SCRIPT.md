@@ -38,7 +38,7 @@
 ## HOOK
 
 **0. FLASH-FORWARD. INT. CONSERVATORY, FLOOR-LEVEL CLOSE-UP (0:00–0:02.0, slow motion, 0.2×)**
-Camera on the terracotta tiles, looking up past the leg of a wicker chair. **A floral teacup tumbles toward the lens in extreme slow motion**, turning over as a ribbon of tea curls out of it. Behind it, through the glass, the garden is a soft out-of-focus **wall of green**. Just before the cup hits the tiles:
+Camera low on the terracotta tiles beside Margaret (only her skirt and arm in frame), looking up. **A floral teacup slips from her fingers and tumbles down past the lens in extreme slow motion**, turning over as droplets of tea spill out of it. Just before the cup hits the tiles:
 **HARD CUT** on a sharp *SNIP* (the shears, scene 1). No smash yet.
 SFX: one long, wobbly, slowed-down bird tweet, then the snip.
 
@@ -49,7 +49,7 @@ Jay stands at JAY'S MARK and **clips the near end of the hedge with hand shears*
 SFX: birdsong, the distant lawnmower and Jay's soft tuneless whistle.
 
 **2. EXT. BOUNDARY, OVER JAY'S SHOULDER (0:05.0–0:09.9)**
-Jay's cap and shoulder in the foreground left, with the hedge's near end filling the left of frame. Across the low fence, **Gerald rises into view** at GERALD'S LEAN with his cup and saucer and sets his forearms on the fence.
+Jay's cap and shoulder in the foreground, with the hedge's near end filling the right of frame. Across the low fence, **Gerald steps out** of his conservatory to GERALD'S LEAN with his cup and saucer and rests his forearm on the fence.
 > **GERALD** *(clipped, plummy, a pleasant tone with contempt underneath)*: That hedge is a disgrace. Eight feet, not an inch more.
 
 Jay stops clipping. He looks at Gerald, then **up at the hedge**. He **holds his thumb up at arm's length and squints along it**, sizing the hedge like a painter. *(This sets up the thumbs-up.)* He gives a small, thoughtful nod and doesn't clip.
@@ -103,7 +103,7 @@ Low on Gerald's patio, looking across the low fence. **Jay strolls out of the se
 > **JAY** *(friendly, matter-of-fact, South London)*: Eight foot. Exactly, mate.
 
 **12. EXT. CONSERVATORY, FROM THE HEDGE'S HEAD (0:37.2–0:39.9)**
-The camera sits just in front of the hedge's head, looking at the conservatory 3 m away, with a fringe of fresh-cut privet in the foreground. **The white roller blinds rise** with a cheerful *zzzip*. **Margaret** stands there with her floral teacup, smiling out at a lovely morning. Then her smile fails. **Her eyes go wide and her jaw drops.** **Her fingers open and the cup drops out of frame below the sill** (this is the hook's slow-motion cup, now at normal speed).
+The camera sits just in front of the hedge's head, looking into the conservatory 3 m away. **The white roller blinds rise** with a cheerful *zzzip*. **Margaret** stands there with her floral teacup, looking out at a lovely morning. Then her face falls. **Her eyes go wide and her jaw drops.** **Her fingers open and the cup drops out of frame below the sill** (this is the hook's slow-motion cup, now at normal speed).
 **SMASH.** A bright crack of china and a tinkle of pieces.
 
 **13. EXT. GERALD'S LAWN, CLOSE-UP ON GERALD (0:39.9–0:41.9)**
