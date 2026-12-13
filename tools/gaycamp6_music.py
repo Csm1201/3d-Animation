@@ -229,7 +229,7 @@ def conga(a, b, bpm=120, g=1.0):
 
 # 0-1.5 HOOK: the drop, the big move, a crowd roar
 house(0, 1.45, 120)
-put(0, hit((53, 57, 60, 65), 0.75))
+put(0, hit((53, 57, 60, 65), 0.45))
 put(1.3, riser(0.2, 0.5))
 # 1.9-10.4 Day 12, the plan: scheming pizzicato, a slap on the poster, a stab on "competition"
 put(2.0, stab([49, 52, 55], 0.3, 0.45))
@@ -254,10 +254,11 @@ put(31.0, hit((53, 57, 60, 65), 0.7))
 house(31.0, 33.0, 120, 0.9, hats=False, bassl=False, arps=False)
 house(33.0, 35.0, 120, 0.9, hats=True, bassl=False, arps=False)
 house(35.0, 37.0, 120, 0.95, hats=True, bassl=True, arps=False)
-house(37.0, 40.4, 120, 1.0)
-put(38.45, riser(2.0, 0.55))
-put(40.45, hit((53, 57, 60, 65), 0.85))
-house(40.45, 41.55, 120, 1.0)
+house(37.0, 40.1, 120, 1.0)
+put(38.1, riser(2.0, 0.55))
+# stop-down: the music drops out so "SERVE!" lands alone, then the drop hits right after the word
+put(40.95, hit((53, 57, 60, 65), 0.6))
+house(40.95, 41.7, 120, 1.0)
 # 41.8-47.6 the verdict: near silence, a low pad, the sad trombone after "Rules are rules."
 put(41.9, pad([41, 48, 53], 3.0, 0.1))
 put(44.1, stab([49, 52, 55], 0.4, 0.4))

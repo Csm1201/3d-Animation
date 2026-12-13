@@ -198,7 +198,7 @@ const CONGA_ORDER = [2, 0, 1, 3];
 const congaPath = (tt: number) => {
   const q = clamp01((tt - G0 - 0.3) / 3.6);
   const a = Math.PI * 0.55 * q;
-  return {x: ME_AT.x + 1.6 * Math.sin(a) + 2.2 * q * q, z: ME_AT.z - 2.6 * (1 - Math.cos(a)) - 0.4 * q};
+  return {x: ME_AT.x + 0.8 * Math.sin(a) + 0.45 * q * q, z: ME_AT.z - 3.0 * (1 - Math.cos(a)) - 1.0 * q};
 };
 const congaAt = (k: number, tt: number) => congaPath(tt - 0.55 * k);
 const congaSpec = (t: number, k: number, sp: BodySpec): BodySpec => {
@@ -363,7 +363,7 @@ const ShotSquare: React.FC<{start: number; cam?: typeof WIDE; hideMe?: boolean; 
 };
 
 // ---------------------------------------------------------------- A: the plan, at the camp
-const POS_PLAN: [number, number][] = [[-0.25, 0.6], [0.45, 0.85], [1.15, 0.85], [1.85, 0.6]];
+const POS_PLAN: [number, number][] = [[0.0, 0.35], [0.65, 0.65], [1.3, 0.65], [1.95, 0.35]];
 const ShotPlan: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / DC_FPS + A0;
@@ -371,7 +371,7 @@ const ShotPlan: React.FC = () => {
   const bossTalk = talking(t, T_COMP, 3.3) || talking(t, T_ANY, 1.7);
   const slap = t > T_SLAP - 0.3 && t < T_SLAP + 0.4;
   return (
-    <Shot cam={{position: v3(0.3, 1.65, 6.6), target: v3(0.1, 1.05, -0.2), fov: 52}} sky="#f0b47a" fog={[20, 90]} set={<Camp t={t} />}>
+    <Shot cam={{position: v3(0.35, 1.65, 6.8), target: v3(0.35, 1.05, -0.2), fov: 54}} sky="#f0b47a" fog={[20, 90]} set={<Camp t={t} />}>
       <DancePost x={-0.75} z={-0.7} up={up} />
       <Actor
         scale={BOSS_SCALE}
@@ -602,6 +602,7 @@ const editFx = (t: number) => {
 
 /** Cameras for the square shots. */
 const CAM_BOSS = {position: [-0.5, 1.6, 5.6] as [number, number, number], target: [-0.85, 1.1, 0.5] as [number, number, number], fov: 50};
+const CAM_CONGA = {position: [0.1, 1.75, 8.6] as [number, number, number], target: [0.1, 1.0, 0.2] as [number, number, number], fov: 55};
 const CAM_ALONE = {position: [-1.2, 1.55, 5.2] as [number, number, number], target: [-1.45, 1.1, 1.2] as [number, number, number], fov: 50};
 
 export const GayCampDance: React.FC = () => {
@@ -664,7 +665,7 @@ export const GayCampDance: React.FC = () => {
               <ShotSquare start={T_POSTER} cam={CAM_BOSS} />
             </Sequence>
             <Sequence from={F(G0)} durationInFrames={F(H0) - F(G0)}>
-              <ShotSquare start={G0} />
+              <ShotSquare start={G0} cam={CAM_CONGA} />
             </Sequence>
             <Sequence from={F(H0)} durationInFrames={F(I0) - F(H0)}>
               <ShotSquare start={H0} cam={CAM_ALONE} hideMe hideSquad />
@@ -684,8 +685,8 @@ export const GayCampDance: React.FC = () => {
       <Subtitle t={t} />
       {/* score + sound */}
       <Audio src={staticFile('gaycamp6/music.wav')} volume={0.55} />
-      {A('gaycamp6/serve_hook.mp3', 0.1, 1.6)}
-      {A('ep4/crowd-roar.wav', 0, 0.35, {dur: 1.4})}
+      {A('gaycamp6/serve_hook.mp3', 0.1, 1.3)}
+      {A('ep4/crowd-roar.wav', 1.1, 0.35, {dur: 0.8})}
       {A('ep4/whack.wav', 0, 0.35)}
       {A('gaycamp/scratch.wav', T_D12 - 0.15, 0.5)}
       {A('gaycamp/wind.wav', T_D12, 0.5, {dur: 0.5})}
@@ -702,8 +703,8 @@ export const GayCampDance: React.FC = () => {
       {A('gaycamp2/crickets.wav', T_CRICKET, 0.5, {dur: 0.6})}
       {A('gaycamp6/snap.wav', T_SNAP, 0.9)}
       {A('gaycamp6/feet.mp3', T_FEET, 1.5)}
-      {A('gaycamp6/serve.mp3', T_SERVE, 1.6)}
-      {A('ep4/crowd-roar.wav', T_BIG, 0.3, {dur: 1.4})}
+      {A('gaycamp6/serve.mp3', T_SERVE, 0.9)}
+      {A('ep4/crowd-roar.wav', T_BIG + 0.7, 0.3, {dur: 1.3})}
       {A('gaycamp6/lost.mp3', T_LOST, 1.5)}
       {A('gaycamp6/rules.mp3', T_RULES, 1.6)}
       {A('gaycamp6/rhythm.mp3', T_RHYTHM, 1.5)}
