@@ -70,11 +70,11 @@ const HOOK_T = T_FLASH - 0.03; // the hook plays the selfie from the flash
 
 // ---------------------------------------------------------------- cast
 /** Him, in his own look: pink shades, pink boa, the cream robe with the pink trim. */
-const ME = (shades = true): Style => ({...HIM(shades), kit: {...HIM(true).kit!, shirt: '#f3ede2', trim: '#ff4fa8'}, hat: {kind: 'turban', color: '#1a1a1c', band: '#ff4fa8'}});
+export const ME = (shades = true): Style => ({...HIM(shades), kit: {...HIM(true).kit!, shirt: '#f3ede2', trim: '#ff4fa8'}, hat: {kind: 'turban', color: '#1a1a1c', band: '#ff4fa8'}});
 /** The boss in his usual black and gold, with the salon beard from Part 3. */
 const BOSS_PLAIN: Style = BOSS('glam');
 /** The boss in glam: gold sequins, a pink boa, pink shades (the hearts are a prop). */
-const BOSS_GLAM: Style = BOSS('glam', {
+export const BOSS_GLAM: Style = BOSS('glam', {
   kit: {shirt: '#e0a91c', shorts: '#e0a91c', socks: '#0d0d0f', trim: '#ffd23a', longSleeves: true, trousers: true, robe: true, pattern: 'sequin'},
   boa: '#ff6ec7',
   shades: true,
@@ -83,7 +83,7 @@ const BOSS_GLAM: Style = BOSS('glam', {
 });
 const fighterKit = (i: number) => MEN[i].st.kit!;
 /** The four fighters in glam. */
-const GLAM: Style[] = [
+export const GLAM: Style[] = [
   {...MEN[0].st, kit: {...fighterKit(0), shirt: '#ff2f9a', trim: '#ff2f9a', pattern: 'sequin'}},
   {...MEN[1].st, kit: {...fighterKit(1), shirt: '#b98cff', trim: '#f4f0ff'}, boa: '#ffffff'},
   {...MEN[2].st, kit: {...fighterKit(2), shirt: '#d9a520', trim: '#ffd23a', pattern: 'sequin'}, shades: true, shadesColor: '#f4f4f4', shadesShape: 'star'},
