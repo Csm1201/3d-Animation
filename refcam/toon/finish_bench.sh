@@ -5,8 +5,9 @@ set -e
 cd "$(dirname "$0")"
 python3 make_overlays.py bench
 DUR=$(python3 -c "print(len(__import__('glob').glob('out_b4/t_*.png'))/30)")
+FZ=$(python3 -c "import bench_timing; print(round(bench_timing.FREEZE_AT,3))")
 IN=(-framerate 30 -i out_b4/t_%04d.png)
-FC="[0:v]scale=1080:1920:flags=lanczos,eq=saturation=0.8:brightness=-0.02:enable='lt(t,3.0)',eq=saturation=0.65:brightness=-0.06:enable='gte(t,28.8)',vignette=PI/7[v0];"
+FC="[0:v]scale=1080:1920:flags=lanczos,eq=saturation=0.8:brightness=-0.02:enable='lt(t,3.0)',eq=saturation=0.65:brightness=-0.06:enable='gte(t,$FZ)',vignette=PI/7[v0];"
 i=1; last=v0
 while read -r name a b; do
   IN+=(-loop 1 -t "$DUR" -i "overlays_bench/$name.png")

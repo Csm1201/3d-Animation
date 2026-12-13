@@ -312,7 +312,18 @@ def build_bench():
     # episode 4, one track in output time (36.8s): hook 0-3 (story 15.15-16.0 at 0.28x), then story == output time,
     # freeze from 28.8. Bench 3-8.4 (tackle 4.0, yellow 6.0), the call 8.4-12, handover 12-16, first touch 16.75,
     # bodied 19.35 / 21.3, through on goal 24.2-28.8 (lob 24.48, #5 closing).
-    D = 36.8; N = int(D * SR)
+    # written on the old timeline (story == output); bench_timing.W re-times every event to the paced cut
+    import bench_timing as bt
+    W = bt.W; g = globals()
+    def curve(keys, n): return g["curve"]([(W(t_), v) for t_, v in keys], n)
+    def at(buf, sig, t_, gain=1.0): return g["at"](buf, sig, W(t_), gain)
+    def voices(*a, glide=None, onset=None, **k):
+        return g["voices"](*a, glide=None if glide is None else (W(glide[0]), W(glide[1]), glide[2]),
+                           onset=None if onset is None else (W(onset[0]), onset[1]), **k)
+    def claps(dur, times, *a, **k): return g["claps"](dur, [W(t_) for t_ in times], *a, **k)
+    def fan_whistles(dur, t0, t1, count=14): return g["fan_whistles"](dur, W(t0), W(t1), count)
+    def breathing(dur, t0, t1, *a): return g["breathing"](dur, W(t0), W(t1), *a)
+    D = bt.D; N = int(D * SR)
     print("crowd layers...", flush=True)
     chatter = voices(110, D, "ah", syll=(3, 6)) + voices(90, D, "eh", syll=(3, 6), f0=(160, 300)) + voices(70, D, "oh", syll=(2, 5))
     build = voices(140, D, "oh", sustain=0.85, glide=(3.0, 4.0, 1.35))                      # #10's run

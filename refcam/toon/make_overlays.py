@@ -180,13 +180,13 @@ def big_title(text, y=430):
         d.text((W / 2, y + k * 112), line, font=ImageFont.truetype(FB, 96), fill=WHITE, anchor="mm", stroke_width=8, stroke_fill=(8, 10, 16))
     return im
 
-EPISODES["bench"] = [   # output seconds: hook 0-3 (slow motion), story == output from 3.0, freeze from 28.8
+EPISODES["bench"] = [   # story seconds (hook 0-3, story 3-28.8, freeze from 28.8); bench_timing.W maps them to output
     ("bug76h", score_bug("76'"), 0.0, 3.0),
     ("title", big_title("CHAMPIONS LEAGUE\nFINAL."), 0.15, 3.0),
     ("t0", thought("I'm 18, I've never played,\nand I'm being subbed on."), 0.5, 3.0),
     ("bug74", score_bug("74'"), 3.0, 8.4),
-    ("s1", subtitle("Only a YELLOW?!", "RED SUB", RED), 6.2, 7.0),
-    ("t1", thought("He's not getting up."), 7.2, 8.4),
+    ("s1", subtitle("Only a YELLOW?!", "RED SUB", RED), 6.1, 7.2),
+    ("t1", thought("He's not getting up."), 7.3, 8.4),
     ("bug75", score_bug("75'"), 8.4, 12.0),
     ("s2", subtitle("Twenty-three. You're on.", "MANAGER", RED), 8.6, 9.8),
     ("t2", thought("Me? I've never even played—", said=True), 9.9, 10.9),
@@ -197,12 +197,12 @@ EPISODES["bench"] = [   # output seconds: hook 0-3 (slow motion), story == outpu
     ("bug79", score_bug("79'"), 16.0, 19.0),
     ("s6", subtitle("I've won three of these.\nYou ain't winning this one, kid.", "#5", BLUE), 16.6, 18.8),
     ("bug86", score_bug("86'"), 19.0, 24.2),
-    ("s7", subtitle("Fair shoulder! Play on!", "REF", BLACK), 20.1, 20.9),
-    ("s8", subtitle("That's two.", "#5", BLUE), 22.3, 23.1),
+    ("s7", subtitle("Fair shoulder! Play on!", "REF", BLACK), 20.05, 21.4),
+    ("s8", subtitle("That's two.", "#5", BLUE), 22.1, 23.1),
     ("s9", subtitle("Stop fighting him. Run.", "#4", RED), 23.3, 24.2),
     ("bug93", score_bug("90+3'"), 24.2, 99),
-    ("t3", thought("I'm through.\nI'm actually through."), 25.4, 26.4),
-    ("t4", thought("He's catching me."), 27.4, 28.8),
+    ("t3", thought("I'm through.\nI'm actually through."), 25.3, 26.7),
+    ("t4", thought("He's catching me."), 27.1, 28.8),
     ("t5", thought("Two seconds. What do I do?", y=1560), 28.9, 30.2),
     ("opts", choices([("A", "Hit it right, now", "Trust #10. Wrong-foot him.", (40, 160, 80)),
                       ("B", "Round the keeper", "Take it wide. Risk #5 catching me.", (220, 160, 20)),
@@ -210,6 +210,9 @@ EPISODES["bench"] = [   # output seconds: hook 0-3 (slow motion), story == outpu
     ("end", subtitle("Comment A, B or C", y=1640, size=60), 31.2, 99),
 ]
 ITEMS = EPISODES[EP]
+if EP == "bench":
+    import bench_timing
+    ITEMS = [(nm, im, round(bench_timing.W(a), 3), round(bench_timing.W(b), 3)) for nm, im, a, b in ITEMS]
 if EP in HOOKS: hook(*HOOKS[EP]).save(os.path.join(OUT, "hook.png"))
 with open(os.path.join(OUT, "timeline.txt"), "w") as fh:
     for name, im, a, b in ITEMS:
