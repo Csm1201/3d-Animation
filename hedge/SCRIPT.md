@@ -1,5 +1,5 @@
 # THE HEDGE
-*A 3D animated short. Running time 41.2 s. Spoken dialogue (voice files in `audio/`), SFX and ambience. No title card, no end card, no on-screen text or speech bubbles. It opens on a 2.0 s flash-forward hook, hard-cuts into the story, and cuts out on the final line. Look: a hot, bright Saturday around 11 am in the suburbs, a high sun, short crisp shadows, a saturated blue sky, a few cotton-wool clouds and stripes in the lawn. Shooting script, revision 1. All timecodes are film time.*
+*A 3D animated short. Running time 41.9 s. Spoken dialogue (voice files in `audio/`), SFX and ambience. No title card, no end card, no on-screen text or speech bubbles. It opens on a 2.0 s flash-forward hook, hard-cuts into the story, and cuts out on the final line. Look: a hot, bright Saturday around 11 am in the suburbs, a high sun, short crisp shadows, a saturated blue sky, a few cotton-wool clouds and stripes in the lawn. Shooting script, revision 1. All timecodes are film time.*
 
 ## Characters
 - **JAY** (20s, the lad): 1.78 m (scale 1.0), slim, loose-limbed. Medium-brown skin (#9c6a48), short black hair under a **black cap worn forward**, a thin silver chain. **White tee**, **grey tracksuit bottoms** with two white side stripes, cuffed at the ankle, and chunky white trainers. Yellow rubber gardening gloves. He chews gum the whole time (a slow jaw bob). His eyes stay half-lidded. **He never frowns, never raises his voice and never argues.** His only expressions are a small nod and, at the end, a cheerful grin.
@@ -27,17 +27,17 @@
 - **BACKGROUND LIFE**: sparrows on the bird bath (they flee at the petrol roar), a **distant lawnmower** droning a few gardens away, a white jet contrail high up, and the Peeker in the crane shot.
 
 ### Blocking (so nobody walks through anything)
-- **JAY'S MARK**: (−1.9, 6.6), facing +x into the hedge's near end (the future head), on his side. The table is behind him at (−2.5, 5.0). For the petrol cut he exits along the hedge toward +z, and the cloud hides him.
+- **JAY'S MARK**: (−2.35, 6.3), facing +x into the hedge's near end (the future head), on his side. The table is behind him at (−2.5, 5.0). For the petrol cut he exits along the hedge toward +z, and the cloud hides him.
 - **GERALD'S LEAN**: (+0.45, 4.6) on his patio between the conservatory front (z = 3.0) and the hedge start (z = 6.0). His forearms rest on the low fence and he faces −x toward Jay.
 - **GERALD'S RETREAT**: in scene 8 he backs off the patio onto his lawn to (+4.5, 9.5) and stays there, facing the hedge (−x), for the rest of the film.
-- **JAY AT THE END**: he walks out of the cloud on his side, back to the low fence at (−0.5, 5.4), and rests his forearms on it beside the head of the hedge. The cutter is on his shoulder and the ear defenders are round his neck.
-- **MARGARET**: inside the conservatory at (+1.4, 2.2), facing the blinds (+z).
+- **JAY AT THE END**: he walks out of the cloud on his side, back to the low fence at (−0.5, 4.3), just in front of the head of the hedge (so Gerald can see him past it). He leans the cutter against the fence, and the ear defenders are round his neck.
+- **MARGARET**: inside the conservatory at (+1.9, 2.2) (centred in the second bay, clear of the mullions), facing the blinds (+z).
 
 ---
 
 ## HOOK
 
-**0. FLASH-FORWARD. INT. CONSERVATORY, FLOOR-LEVEL CLOSE-UP (0:00–0:02.0, slow motion, about 0.3×)**
+**0. FLASH-FORWARD. INT. CONSERVATORY, FLOOR-LEVEL CLOSE-UP (0:00–0:02.0, slow motion, 0.2×)**
 Camera on the terracotta tiles, looking up past the leg of a wicker chair. **A floral teacup tumbles toward the lens in extreme slow motion**, turning over as a ribbon of tea curls out of it. Behind it, through the glass, the garden is a soft out-of-focus **wall of green**. Just before the cup hits the tiles:
 **HARD CUT** on a sharp *SNIP* (the shears, scene 1). No smash yet.
 SFX: one long, wobbly, slowed-down bird tweet, then the snip.
@@ -48,27 +48,27 @@ SFX: one long, wobbly, slowed-down bird tweet, then the snip.
 Jay stands at JAY'S MARK and **clips the near end of the hedge with hand shears**, slowly and neatly. *Snip. Snip.* A few leaves fall. He's chewing gum and nodding slightly to a tune only he can hear. The hedge towers a metre above his cap, shaggy and dark. **On the teak table behind him: the yellow trimmer and the red petrol cutter, with the orange ear defenders hanging off it** (in clear focus, held for a beat).
 SFX: birdsong, the distant lawnmower and Jay's soft tuneless whistle.
 
-**2. EXT. BOUNDARY, OVER JAY'S SHOULDER (0:05.0–0:09.4)**
+**2. EXT. BOUNDARY, OVER JAY'S SHOULDER (0:05.0–0:09.9)**
 Jay's cap and shoulder in the foreground left, with the hedge's near end filling the left of frame. Across the low fence, **Gerald rises into view** at GERALD'S LEAN with his cup and saucer and sets his forearms on the fence.
 > **GERALD** *(clipped, plummy, a pleasant tone with contempt underneath)*: That hedge is a disgrace. Eight feet, not an inch more.
 
 Jay stops clipping. He looks at Gerald, then **up at the hedge**. He **holds his thumb up at arm's length and squints along it**, sizing the hedge like a painter. *(This sets up the thumbs-up.)* He gives a small, thoughtful nod and doesn't clip.
 
-**3. EXT. GERALD'S PATIO, CLOSE-UP ON GERALD (0:09.4–0:12.0)**
+**3. EXT. GERALD'S PATIO, CLOSE-UP ON GERALD (0:09.9–0:12.6)**
 Gerald, pinker now. His eyebrows drop and he jabs a finger down at the fence top. The tea slops into the saucer.
 > **GERALD** *(sharper, a schoolmaster)*: Did I say you could stop? **Lower!**
 
-**4. EXT. JAY'S GARDEN, TIGHT ON THE TABLE AND TOOL (0:12.0–0:15.0)**
+**4. EXT. JAY'S GARDEN, TIGHT ON THE TABLE AND TOOL (0:12.6–0:15.4)**
 Jay's gloved hand **lays the shears on the table** and picks up the **yellow electric trimmer**. *Click.* **BZZZZZZ.** The camera tilts up with it as he raises it into the hedge's near end, and **twigs and leaves spray at the lens**. Keep it tight: tool, gloves, leaves and Jay's calm chewing face. The hedge reads only as texture.
 SFX: the trimmer's high, angry-wasp buzz.
 
-**5. EXT. BOUNDARY, LOW PROFILE TWO-SHOT (0:15.0–0:18.0)**
+**5. EXT. BOUNDARY, LOW PROFILE TWO-SHOT (0:15.4–0:18.2)**
 Camera low on the boundary line, looking along the low fence. Jay is on the left with the buzzing trimmer and Gerald is on the right, leaning in, **red now**, with veins showing and the saucer rattling.
 > **GERALD** *(full bellow over the buzz, voice cracking on DEAF)*: Are you **DEAF**, boy?!
 
 Jay **switches the trimmer off.** Sudden silence, just birdsong. He turns his head and looks at Gerald with a long, flat stare. Beat.
 
-**6. EXT. JAY'S GARDEN, CLOSE-UP ON JAY (0:18.0–0:21.6)**
+**6. EXT. JAY'S GARDEN, CLOSE-UP ON JAY (0:18.2–0:21.8)**
 Gerald is soft-focus in the background, his outrage faltering into confusion. Jay sets the trimmer down out of frame. Without hurrying, he **lifts the orange ear defenders off the petrol cutter and puts them on**, one cup and then the other. *(This is his only answer to "Are you deaf?")* He hefts the red cutter into frame and grips the pull cord.
 **Yank 1**: *put-put-ptt*. It dies, with a puff of blue smoke.
 **Yank 2**: **BRRRAAAAAAAAANNG.** It roars into life. The ear defenders mean Jay doesn't even blink.
@@ -76,11 +76,11 @@ SFX: the birds on the bird bath scatter (a quick flutter heard off screen).
 
 ## ACT TWO: THE STORM
 
-**7. EXT. HEDGE, LOW TRACKING CLOSE-UP ON THE BLADE (0:21.6–0:23.0)**
+**7. EXT. HEDGE, LOW TRACKING CLOSE-UP ON THE BLADE (0:21.8–0:23.2)**
 The roaring blade bar bites into the hedge and **the camera rushes along beside it**, low and fast. A firehose of leaves and twigs blasts past the lens, with Jay's grinning, chewing face strobing through the green. **No wide**, and no read of the hedge line.
 SFX: the engine screams up in pitch, plus a woody shredding crackle.
 
-**8. EXT. GERALD'S LAWN, GROUND-LEVEL WIDE ALONG THE HEDGE (0:23.0–0:26.0)**
+**8. EXT. GERALD'S LAWN, GROUND-LEVEL WIDE ALONG THE HEDGE (0:23.2–0:26.0)**
 Camera low at the lawn's near corner, looking down the length of the hedge, which is foreshortened into a lumpy green wall. **A huge leaf cloud erupts from the near end and races away down the hedge** at cartoon speed, tall and boiling, and swallows it end to end. The roar Dopplers away into the distance, then **comes tearing back**. Leaves rain across the lawn.
 In the foreground, **Gerald backs off his patio onto the lawn** to GERALD'S RETREAT, holding his cup high and shielding it with his saucer like a man in a hailstorm. His hair is blown flat.
 The hedge itself is never visible through the cloud.
@@ -98,15 +98,15 @@ The shot starts tight on the back of Gerald's leaf-covered head, at ground level
 Hold the frame. In the next garden beyond Jay's, at the far fence, **the Peeker's sunhat rises over the fence**. Her mouth drops open, she lowers her sunglasses, and **she sinks slowly back out of sight.**
 SFX: silence, then one wood pigeon coos twice, slowly.
 
-**11. EXT. BOUNDARY, LOW TWO-SHOT FROM GERALD'S LAWN (0:33.6–0:36.2)**
-Gerald's leafy shoulder is in the foreground right. Beyond him, at the low fence, **Jay strolls out of the settling haze** and leans on the fence. The ear defenders are round his neck and the petrol cutter rests on his shoulder, ticking as it cools. **The head of the hedge looms right beside him.** He gives Gerald a **big cheerful thumbs-up** and a grin. *(This pays off the thumb measure in scene 2.)*
+**11. EXT. BOUNDARY, LOW TWO-SHOT FROM GERALD'S LAWN (0:33.6–0:37.2)**
+Low on Gerald's patio, looking across the low fence. **Jay strolls out of the settling haze** to the fence. The ear defenders are round his neck and he leans the petrol cutter against the fence, where it ticks as it cools. **The head of the hedge looms at the left of frame.** He gives Gerald a **big cheerful thumbs-up** and a grin. *(This pays off the thumb measure in scene 2.)*
 > **JAY** *(friendly, matter-of-fact, South London)*: Eight foot. Exactly, mate.
 
-**12. EXT. CONSERVATORY, FROM THE HEDGE'S HEAD (0:36.2–0:39.0)**
+**12. EXT. CONSERVATORY, FROM THE HEDGE'S HEAD (0:37.2–0:39.9)**
 The camera sits just in front of the hedge's head, looking at the conservatory 3 m away, with a fringe of fresh-cut privet in the foreground. **The white roller blinds rise** with a cheerful *zzzip*. **Margaret** stands there with her floral teacup, smiling out at a lovely morning. Then her smile fails. **Her eyes go wide and her jaw drops.** **Her fingers open and the cup drops out of frame below the sill** (this is the hook's slow-motion cup, now at normal speed).
 **SMASH.** A bright crack of china and a tinkle of pieces.
 
-**13. EXT. GERALD'S LAWN, CLOSE-UP ON GERALD (0:39.0–0:41.2)**
+**13. EXT. GERALD'S LAWN, CLOSE-UP ON GERALD (0:39.9–0:41.9)**
 Gerald's leafy face, with the eyebrows at their highest. His teacup trembles on its saucer with a tiny rattle. A small, broken voice:
 > **GERALD** *(barely audible, horrified)*: …Oh, good God.
 
@@ -153,7 +153,7 @@ The film reads without them: the rising redness of Gerald's face, the three tool
 - **Margaret rig**: `makePerson` at scale 0.9 with a grey bob, a twinset and pearls, and a floral cup in her right hand. The face takes her from smile to shock (eyes wide, mouth open). The cup detaches and falls on a parabola with spin (the hook reuses the same fall seen from floor level).
 - **Peeker**: head, hat (a wide flat cylinder plus a crown), sunglasses and two hand spheres on the fence top. It rises and sinks on y during scene 10 and isn't rigged.
 - **Birds**: two sparrows on the bird bath (small body spheres) that flap off at the roar in scene 6, and one wood pigeon sound in scene 10 (no mesh needed).
-- **WARP**: the hook is a **flash-forward** (`TEASE`-style remap as in `road-rage`): film 0–2.0 shows story time from scene 12's cup drop at about 0.3×. After that, story runs linearly from scene 1. Run scene 9 at about 0.5× (leaves settling, the plip). Everything else is at normal speed so the voice lines sit naturally. Cut at 41.2 s with no end card. No `addBubble`, no title.
+- **WARP**: the hook is a **flash-forward** (`TEASE`-style remap as in `road-rage`): film 0–2.0 shows story time from scene 12's cup drop at about 0.3×. After that, story runs linearly from scene 1. Run scene 9 at about 0.5× (leaves settling, the plip). Everything else is at normal speed so the voice lines sit naturally. Cut at 41.9 s with no end card. No `addBubble`, no title.
 - **Camera list (`cameraAt`)**:
   - 0: floor-level close-up in the conservatory.
   - 1: medium on Jay's side.
@@ -166,8 +166,8 @@ The film reads without them: the rising redness of Gerald's face, the three tool
   - 8: ground-level wide from (7.5, 0.5, 6.5) toward (0, 2, 16).
   - 9: close-up on Gerald.
   - 10: crane from (6.3, 1.7, 9.9) behind Gerald's head up to about (9, 17, 13) looking at (0.3, 0, 13), ease-in-out with the tilt leading the rise. Screen-right is −z, so the head (and the conservatory) sit frame right and the balls frame left.
-  - 11: low two-shot from (5.6, 1.3, 9.0) toward the fence at (−0.5, 1.4, 5.4).
-  - 12: from (0.9, 1.6, 5.6) looking at the blinds (1.4, 1.5, 3.0).
+  - 11: from (2.5, 1.4, 5.75) across the low fence to Jay at (−0.5, 1.45, 4.3).
+  - 12: from (1.85, 1.42, 4.95) looking at Margaret through the blinds (1.85, 1.12, 2.3).
   - 13: close-up on Gerald.
   - **Rule: before scene 10, no camera may sit above 1.8 m or show the hedge's plan.**
 - **New SFX in `makeSynth`**:
