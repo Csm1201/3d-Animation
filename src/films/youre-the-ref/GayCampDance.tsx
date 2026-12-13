@@ -42,33 +42,37 @@ const D0 = 23.7; // the boss's routine
 const T_ROUTINE = 23.9;
 const T_POINT = 28.3; // final pose: the boss points at him
 const T_BEAT = 28.5; // boss: "Beat THAT." (1.36)
-const T_CRICKET = 30.0;
-const E0 = 30.6; // his turn
-const T_SNAP = 30.9; // he snaps
-const T_DROP = 31.0; // his beat drops (120 bpm: a beat every 0.5 s, a bar every 2 s)
+const T_GETHIM = 29.95; // boss, to the fighters: "Get him! NOW!!" (1.54, the Part 4 take)
+const E0 = 31.3; // his turn: the first fighter charges
+const T_SNAP = 31.55; // he snaps
+const T_DROP = 32.0; // his beat drops on the first missed grab (120 bpm: a beat every 0.5 s, a bar every 2 s)
 const BEAT = 0.5;
-/** Each fighter's walk across the square (start, on a downbeat), in defection order: fighter 3, 1, 2, then 4. */
-const CROSS: number[] = [34.0, 36.0, 32.0, 38.0]; // indexed by fighter (0 pink, 1 lilac, 2 gold, 3 turquoise)
-const WALK = 1.3;
-const T_FEET = 32.0; // fighter 3: "Boss... my FEET." (1.99, Rayan)
-const T_ITCHY = 37.0; // fighter 4's boa itch makes him wiggle
-const T_SERVE = 39.4; // him: "And... SERVE!" (1.99; "SERVE" lands 1.05 s in)
+/**
+ * Each fighter charges him to grab him (start time), in order: fighter 3, 1, 2, then 4. He spins out of the way on a
+ * beat (half-way through the charge), the fighter grabs air, stumbles on into the space behind him... and dances.
+ */
+const CROSS = [34.5, 36.5, 31.5, 38.5]; // indexed by fighter (0 pink, 1 lilac, 2 gold, 3 turquoise)
+const WALK = 1.0;
+const MISS = (i: number) => CROSS[i] + WALK / 2; // the moment he slips out of fighter i's grab
+const T_FEET = 33.0; // fighter 3: "Boss... my FEET." (1.99, Rayan)
+const T_ITCHY = 38.0; // fighter 4's boa itch makes him wiggle before his dive
+const T_SERVE = 40.4; // him: "And... SERVE!" (1.99; "SERVE" lands 1.05 s in)
 const T_BIG = T_SERVE + 1.05; // the big synced move
-const F0 = 41.8; // the verdict (music cuts at 41.6)
-const T_LOST = 42.1; // fighter 1: "Boss... you lost." (1.93, Rayan)
-const T_POSTER = 44.1; // the boss looks at the poster
-const T_RULES = 45.2; // boss: "...Rules are rules." (1.80)
-const T_ASIDE = 46.2; // he steps aside and gestures down the road
-const G0 = 47.6; // the conga
-const T_RHYTHM = 48.6; // fighter 4: "Sorry, boss. He has... rhythm." (3.03, Ahmed)
-const H0 = 51.8; // the boss, alone
-const T_BACK = 52.2; // boss, very quietly: "...Come back." (1.04)
-const T_SWAY = 53.3; // one tiny hip sway
-const I0 = 54.1; // the road
-const T_TURN = 55.0;
-const T_BYE = 55.1; // him: "Bye, boss! Practise!" (2.12)
-const T_KISS = 57.3;
-export const DC_FRAMES = F(58.2);
+const F0 = 42.8; // the verdict (music cuts at 42.7)
+const T_LOST = 43.1; // fighter 1: "Boss... you lost." (1.93, Rayan)
+const T_POSTER = 45.1; // the boss looks at the poster
+const T_RULES = 46.2; // boss: "...Rules are rules." (1.80)
+const T_ASIDE = 47.2; // he steps aside and gestures down the road
+const G0 = 48.6; // the conga
+const T_RHYTHM = 49.6; // fighter 4: "Sorry, boss. He has... rhythm." (3.03, Ahmed)
+const H0 = 52.8; // the boss, alone
+const T_BACK = 53.2; // boss, very quietly: "...Come back." (1.04)
+const T_SWAY = 54.3; // one tiny hip sway
+const I0 = 55.1; // the road
+const T_TURN = 56.0;
+const T_BYE = 56.1; // him: "Bye, boss! Practise!" (2.12)
+const T_KISS = 58.3;
+export const DC_FRAMES = F(59.2);
 const HOOK_T = T_BIG - 0.15; // the hook plays the big move
 
 // ---------------------------------------------------------------- props
@@ -186,13 +190,39 @@ const ME_AT = {x: 1.05, z: 1.3};
 const ROW_BOSS: [number, number][] = [[-1.75, 0.35], [-1.35, -0.15], [-0.95, 0.35], [-0.55, -0.15]];
 const ROW_ME: [number, number][] = [[0.85, -0.15], [1.25, 0.35], [0.45, 0.35], [1.65, -0.15]];
 const POSTER_AT = {x: -0.25, z: -0.75};
-/** A defector's path across the square: an arc in front of the boss's row, behind the boss. */
+/**
+ * A fighter's charge: from the boss's row straight through the spot where he stands (reached half-way, at MISS),
+ * then on, stumbling, into the space behind him. A quadratic curve whose midpoint is his spot.
+ */
 const crossPath = (i: number) => (tt: number) => {
-  const q = smooth(clamp01((tt - CROSS[i]) / WALK));
+  const u = clamp01((tt - CROSS[i]) / WALK);
   const [x0, z0] = ROW_BOSS[i];
   const [x1, z1] = ROW_ME[i];
-  return {x: lerp(x0, x1, q), z: lerp(z0, z1, q) + 0.45 * Math.sin(Math.PI * q)};
+  const cx = 2 * ME_AT.x - (x0 + x1) / 2;
+  const cz = 2 * ME_AT.z - (z0 + z1) / 2;
+  const a = (1 - u) * (1 - u);
+  const b = 2 * u * (1 - u);
+  const c = u * u;
+  return {x: a * x0 + b * cx + c * x1, z: a * z0 + b * cz + c * z1};
 };
+/** His dodge: as each fighter lunges, he spins back out of reach (away from the camera, so the lunge passes in view). */
+const dodgeAt = (t: number) => {
+  let dz = 0;
+  let dx = 0;
+  let spin = 0;
+  let w = 0;
+  for (let i = 0; i < 4; i++) {
+    const u = (t - (MISS(i) - 0.3)) / 0.85;
+    if (u <= 0 || u >= 1) continue;
+    const k = Math.sin(Math.PI * u);
+    dz -= 0.62 * k;
+    dx += 0.12 * k;
+    spin += 2 * Math.PI * smooth(u);
+    w = Math.max(w, k);
+  }
+  return {dz, dx, spin, w};
+};
+
 /** The conga line: he leads off to the right and away; each fighter follows 0.55 s behind the one in front. */
 const CONGA_ORDER = [2, 0, 1, 3];
 const congaPath = (tt: number) => {
@@ -233,28 +263,38 @@ const fighterAt = (i: number, t: number, frame: number): {x: number; z: number} 
     return {x: mx, z: mz, ...g, look: {...JOY, mouthOpen: 0.35 + 0.2 * big}};
   }
   if (crossing) {
-    const w = runAlong(crossPath(i), t, 0.18, i * 0.37);
+    // the charge: arms out to grab him, a lunge; after the miss, a stumble and a "wait, what?" face
+    const w = runAlong(crossPath(i), t, 0.15, i * 0.37);
     const p = crossPath(i)(t);
-    return {x: p.x, z: p.z, spec: w.spec, yaw: w.yaw, dy: 0, look: {...STARE, brows: 0.8, browLift: 0.8, mouth: 'open', mouthOpen: 0.3, pupils: 0.6}};
+    const u = clamp01((t - CROSS[i]) / WALK);
+    const after = clamp01((u - 0.5) / 0.5);
+    const trip = Math.sin(Math.PI * after);
+    const grab: [number, number] = [lerp(100, 150, trip), lerp(4, 60, trip)];
+    const flail: [number, number] = [lerp(100, 40, trip), lerp(4, 100, trip)];
+    return {
+      x: p.x,
+      z: p.z,
+      spec: {...w.spec, lean: u < 0.5 ? lerp(8, 22, u * 2) : lerp(22, 30, trip) * (1 - after) + 4 * after, headTilt: u < 0.5 ? -6 : 10 * trip, nearArm: grab, farArm: u < 0.5 ? grab : flail},
+      yaw: w.yaw,
+      dy: 0,
+      look: u < 0.5 ? {...SHOUT, brows: -0.9, mouthOpen: 0.5} : {...STARE, brows: 0.9, browLift: 0.9, mouth: 'open', mouthOpen: 0.45, pupils: 0.5},
+    };
   }
   // waiting in the boss's row
   if (t >= T_ROUTINE && t < T_POINT + 0.2) {
     const r = robot(t, i + 1, 0.5); // half a beat late
     return {x: bx, z: bz, ...r, yaw: r.yaw + [0.3, -0.4, 0.2, -0.25][i], look: {...stern, brows: 0.5, browLift: 0.5}};
   }
-  if (t >= T_DROP) {
-    // the itch (fighter 4) and the tapping foot (fighter 3) give them away before they go
+  if (t >= T_GETHIM + 0.6) {
+    // the order is given: crouched, arms out, eyes on him, waiting for their turn to pounce
+    const toMe = yawTo(ME_AT.x - bx, ME_AT.z - bz);
     if (i === 3 && t >= T_ITCHY) {
+      // fighter 4's boa itch makes him wiggle before his dive
       const w = Math.sin((t - T_ITCHY) * 22);
-      return {x: bx, z: bz, spec: {...idle, lean: 8 * w, headTilt: 10 * w, nearArm: [140, 145], farArm: [20, 30]}, yaw: FRONT + 0.15 * w, dy: 0, look: {...STARE, brows: -0.6, browLift: 0.2, mouth: 'flat'}};
+      return {x: bx, z: bz, spec: {...idle, lean: 8 * w, headTilt: 10 * w, nearArm: [140, 145], farArm: [20, 30]}, yaw: toMe + 0.15 * w, dy: 0, look: {...STARE, brows: -0.6, browLift: 0.2, mouth: 'flat'}};
     }
-    if (i === 2 && t >= T_DROP) {
-      const b = beatOf(t);
-      const tap = Math.max(0, Math.sin(Math.PI * b));
-      return {x: bx, z: bz, spec: {...idle, headTilt: 24, near: {thigh: 8 + 10 * tap, knee: 10 + 30 * tap}}, yaw: FRONT, dy: 0, look: {...STARE, brows: 0.9, browLift: 0.9, mouth: 'open', mouthOpen: 0.3, pupils: 0.5}};
-    }
-    const arms: [number, number] = [30, 120];
-    return {x: bx, z: bz, spec: {...idle, nearArm: arms, farArm: arms}, yaw: FRONT, dy: 0, look: {...stern, brows: -0.2}};
+    const sway = Math.sin(t * 5 + i);
+    return {x: bx, z: bz, spec: {...idle, lean: 12, headTilt: -4, near: {thigh: 24, knee: 40}, far: {thigh: 10, knee: 40}, nearArm: [70 + 6 * sway, 20], farArm: [60 - 6 * sway, 30]}, yaw: toMe, dy: -0.06, look: {...stern, brows: -0.9}};
   }
   return {x: bx, z: bz, spec: idle, yaw: FRONT + 0.25, dy: 0, look: stern};
 };
@@ -282,10 +322,22 @@ const bossAt = (t: number, frame: number): {x: number; z: number} & Move & {look
     const atPoster = smooth(clamp01((t - T_POSTER) / 0.4)) * (1 - smooth(clamp01((t - (T_RULES - 0.2)) / 0.35)));
     return {...BOSS_AT, spec: {...idle, headTilt: -6}, yaw: lerp(FRONT + (t > T_RULES - 0.2 ? 0.35 : 0), yawTo(POSTER_AT.x - BOSS_AT.x, POSTER_AT.z - BOSS_AT.z), atPoster), dy: 0, look: {...glare, ...mouth(t, talking(t, T_RULES, 1.7), 8)}};
   }
-  if (t >= T_SNAP) {
+  if (t >= MISS(3) + 0.6) {
     // frozen mid-robot, staring
     const r = robot(T_POINT - 0.3, 0);
     return {...BOSS_AT, spec: {...r.spec, near: {thigh: 4, knee: 6}, far: {thigh: -4, knee: 6}}, yaw: lerp(FRONT, yawTo(ME_AT.x - BOSS_AT.x, ME_AT.z - BOSS_AT.z), 0.5), dy: 0, look: {...STARE, brows: 0.8, browLift: 0.9, mouth: 'open', mouthOpen: 0.25, pupils: 0.55}};
+  }
+  if (t >= T_GETHIM) {
+    // "Get him! NOW!!": a turn to the squad and a point at him; then a fist pumping them on, charge after charge
+    const order = t < T_GETHIM + 1.6;
+    const pump = Math.abs(Math.sin((t - T_GETHIM) * Math.PI * 2));
+    return {
+      ...BOSS_AT,
+      spec: {...idle, lean: order ? -8 : 6, headTilt: order ? -8 : 4, nearArm: order ? [100, 0] : [lerp(70, 160, pump), 40], farArm: order ? [40, 80] : [26, 58]},
+      yaw: order ? yawTo(-0.4, -1) : yawTo(ME_AT.x - BOSS_AT.x, ME_AT.z - BOSS_AT.z),
+      dy: 0,
+      look: order ? {...SHOUT, ...mouth(t, talking(t, T_GETHIM, 1.5), 12)} : {...SHOUT, mouthOpen: 0.35},
+    };
   }
   if (t >= T_POINT) {
     return {...BOSS_AT, spec: {...idle, lean: -6, nearArm: [95, 0], headTilt: -6}, yaw: yawTo(ME_AT.x - BOSS_AT.x + 0.3, ME_AT.z - BOSS_AT.z + 1.2), dy: 0, look: {...SHOUT, mouthOpen: 0.3, ...mouth(t, talking(t, T_BEAT, 1.3), 8)}};
@@ -305,13 +357,17 @@ const meAt = (t: number, frame: number): {x: number; z: number; shades: boolean}
     const g = groove(T_BIG + 0.3, 0, 1);
     return {...ME_AT, spec: g.spec, yaw: lerp(FRONT, yawTo(BOSS_AT.x - ME_AT.x, BOSS_AT.z - ME_AT.z), 0.4), dy: 0.06, shades: true, look: SMUG};
   }
+  const dg = dodgeAt(t);
+  const dodge = (mv: Move): Move => (dg.w > 0 ? {spec: {...mv.spec, lean: lerp(mv.spec.lean, -10, dg.w), nearArm: [lerp(mv.spec.nearArm[0], 165, dg.w), 15], farArm: [lerp(mv.spec.farArm[0], 120, dg.w), 40]}, yaw: mv.yaw + dg.spin, dy: mv.dy + 0.05 * dg.w} : mv);
+  const at = {x: ME_AT.x + dg.dx, z: ME_AT.z + dg.dz};
   if (t >= T_DROP) {
     const big = smooth(clamp01((t - (T_BIG - 0.25)) / 0.25)) * (t < T_BIG + 1.2 ? 1 : smooth(clamp01((T_BIG + 1.5 - t) / 0.3)));
     const m = t < T_SERVE - 0.5 ? vogue(t) : groove(t, 0, big);
-    return {...ME_AT, ...m, shades: true, look: {...JOY, mouthOpen: 0.5, ...mouth(t, talking(t, T_SERVE, 1.9), 12)}};
+    return {...at, ...dodge(m), shades: true, look: {...JOY, mouthOpen: 0.5, ...mouth(t, talking(t, T_SERVE, 1.9), 12)}};
   }
   if (t >= T_SNAP - 0.25) {
-    return {...ME_AT, spec: {...idleSpec(frame, 0.2), lean: -4, nearArm: [120, 60], farArm: [-20, 110]}, yaw: FRONT, dy: 0, shades: true, look: SMUG};
+    const m = dodge({spec: {...idleSpec(frame, 0.2), lean: -4, nearArm: [120, 60], farArm: [-20, 110]}, yaw: FRONT, dy: 0});
+    return {...at, ...m, shades: true, look: SMUG};
   }
   if (t >= D0) {
     // watching the boss's routine, unimpressed: arms folded
@@ -501,7 +557,7 @@ const dignityAt = (t: number): number | null => {
   let d = lerp(0, 10, smooth(clamp01((t - B0 - 0.5) / 1.5)));
   d = lerp(d, 20, smooth(clamp01((t - C0) / 0.6)));
   d = lerp(d, 35, smooth(clamp01((t - T_POINT) / 0.5)));
-  const drops: [number, number][] = [[CROSS[2], 20], [CROSS[0], 10], [CROSS[1], 5], [CROSS[3], 0]];
+  const drops: [number, number][] = [[MISS(2), 20], [MISS(0), 10], [MISS(1), 5], [MISS(3), 0]];
   for (const [at, to] of drops) d = lerp(d, to, smooth(clamp01((t - at) / 0.4)));
   return Math.round(d);
 };
@@ -527,6 +583,7 @@ const SUBS: [number, number, string][] = [
   [T_ITCH, 1.4, '...It still itches.'],
   [T_DANCEOFF, 3.9, 'A dance-off? Babe.\nYou should NOT have.'],
   [T_BEAT, 1.4, 'Beat THAT.'],
+  [T_GETHIM, 1.6, 'Get him! NOW!!'],
   [T_FEET, 2.0, 'Boss... my FEET.'],
   [T_SERVE, 2.0, 'And... SERVE!'],
   [T_LOST, 1.95, 'Boss... you lost.'],
@@ -549,6 +606,7 @@ const PUNCH: [number, number, number, number, number][] = [
   [T_TANGLE, 1.9, 1.35, 78, 48], // fighter 4 tangled
   [T_DANCEOFF + 1.4, 1.4, 1.3, 75, 50], // "Babe."
   [T_BEAT, 1.2, 1.3, 28, 48], // "Beat THAT."
+  [T_GETHIM + 0.7, 0.8, 1.2, 28, 48], // "NOW!!"
   [T_FEET, 1.9, 1.3, 30, 50], // "Boss... my FEET."
   [T_BIG - 0.05, 1.0, 1.12, 60, 50], // SERVE
   [T_POSTER, 1.0, 1.45, 47, 38], // "LOSER SURRENDERS"
@@ -700,7 +758,8 @@ export const GayCampDance: React.FC = () => {
       {A('gaycamp/strut.wav', C0, 0.4, {dur: T_STOP - C0})}
       {A('gaycamp6/danceoff.mp3', T_DANCEOFF, 1.5)}
       {A('gaycamp6/beat.mp3', T_BEAT, 1.6)}
-      {A('gaycamp2/crickets.wav', T_CRICKET, 0.5, {dur: 0.6})}
+      {A('gaycamp6/gethim.mp3', T_GETHIM, 1.6)}
+      {Array.from({length: 4}, (_, i) => A('ep4/whoosh.wav', CROSS[i] + WALK / 2 - 0.12, 0.45))}
       {A('gaycamp6/snap.wav', T_SNAP, 0.9)}
       {A('gaycamp6/feet.mp3', T_FEET, 1.5)}
       {A('gaycamp6/serve.mp3', T_SERVE, 0.9)}

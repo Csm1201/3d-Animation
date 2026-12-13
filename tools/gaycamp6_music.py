@@ -5,7 +5,7 @@ import wave
 import numpy as np
 
 SR = 44100
-TOTAL = 58.2
+TOTAL = 59.2
 rng = np.random.default_rng(7)
 N = int(TOTAL * SR)
 
@@ -246,37 +246,42 @@ sneak(17.0, 19.3, 0.6, 104)
 put(19.4, stab([62, 66, 69, 74], 0.4, 0.45))
 for k, at in grid(20.9, 23.5, 120):
     put(at, pluck([74, 78, 81, 86][k % 4], 0.18, 0.18))
-# 23.7-30.6 the boss's routine: the clunky machine, a stab on the point, silence, a cricket
+# 23.7-31.3 the boss's routine: the clunky machine, a stab on the point, then the order
 machine(23.9, 28.25, 90, 1.0)
 put(28.3, hit((38, 45, 50, 57), 0.45))
-# 30.6-41.6 his turn: the snap, the drop, layers build as each fighter crosses over
-put(31.0, hit((53, 57, 60, 65), 0.7))
-house(31.0, 33.0, 120, 0.9, hats=False, bassl=False, arps=False)
-house(33.0, 35.0, 120, 0.9, hats=True, bassl=False, arps=False)
-house(35.0, 37.0, 120, 0.95, hats=True, bassl=True, arps=False)
-house(37.0, 40.1, 120, 1.0)
-put(38.1, riser(2.0, 0.55))
+# 29.95 "Get him! NOW!!": a stab under the order, then a tom run as the first fighter charges
+put(29.95, stab([49, 52, 55, 58], 0.35, 0.45))
+put(31.25, tom(45, 0.5))
+put(31.5, tom(50, 0.55))
+put(31.75, tom(57, 0.6))
+# 31.3-42.6 his turn: the snap, the drop on the first missed grab, layers build as each fighter misses and joins
+put(32, hit((53, 57, 60, 65), 0.7))
+house(32, 34, 120, 0.9, hats=False, bassl=False, arps=False)
+house(34, 36, 120, 0.9, hats=True, bassl=False, arps=False)
+house(36, 38, 120, 0.95, hats=True, bassl=True, arps=False)
+house(38, 41.1, 120, 1.0)
+put(39.1, riser(2.0, 0.55))
 # stop-down: the music drops out so "SERVE!" lands alone, then the drop hits right after the word
-put(40.95, hit((53, 57, 60, 65), 0.6))
-house(40.95, 41.7, 120, 1.0)
-# 41.8-47.6 the verdict: near silence, a low pad, the sad trombone after "Rules are rules."
-put(41.9, pad([41, 48, 53], 3.0, 0.1))
-put(44.1, stab([49, 52, 55], 0.4, 0.4))
-put(45.0, pad([40, 47, 52], 2.4, 0.08))
-put(47.05, trombone([55, 54, 53, 52], 0.4))
-# 47.6-51.8 the conga
-conga(47.6, 51.7, 120, 0.9)
-# 51.8-54.1 the boss alone: a thin pad, a tiny pluck on the hip sway
-put(51.9, pad([53, 57, 60], 2.1, 0.07))
-put(53.3, pluck(77, 0.3, 0.25))
-put(53.55, pluck(81, 0.3, 0.2))
-# 54.1-58.2 the road: the house groove again, light, a final hit
-house(54.1, 57.8, 120, 0.55, hats=True, bassl=True, arps=True)
-put(57.9, hit((53, 57, 60, 65), 0.6))
+put(41.95, hit((53, 57, 60, 65), 0.6))
+house(41.95, 42.7, 120, 1.0)
+# 42.8-48.6 the verdict: near silence, a low pad, the sad trombone after "Rules are rules."
+put(42.9, pad([41, 48, 53], 3.0, 0.1))
+put(45.1, stab([49, 52, 55], 0.4, 0.4))
+put(46, pad([40, 47, 52], 2.4, 0.08))
+put(48.05, trombone([55, 54, 53, 52], 0.4))
+# 48.6-52.8 the conga
+conga(48.6, 52.7, 120, 0.9)
+# 52.8-55.1 the boss alone: a thin pad, a tiny pluck on the hip sway
+put(52.9, pad([53, 57, 60], 2.1, 0.07))
+put(54.3, pluck(77, 0.3, 0.25))
+put(54.55, pluck(81, 0.3, 0.2))
+# 55.1-59.2 the road: the house groove again, light, a final hit
+house(55.1, 58.8, 120, 0.55, hats=True, bassl=True, arps=True)
+put(58.9, hit((53, 57, 60, 65), 0.6))
 
 # ---------------------------------------------------------------- duck under dialogue
-LINES = [(0.1, 1.2), (2.4, 5.75), (5.95, 8.3), (8.4, 10.2), (10.7, 12.8), (15.0, 16.4), (19.5, 23.4), (28.5, 29.9),
-         (32.0, 34.0), (39.4, 41.4), (42.1, 44.05), (45.2, 47.0), (48.6, 51.65), (52.2, 53.3), (55.1, 57.25)]
+LINES = [(0.1, 1.2), (2.4, 5.75), (5.95, 8.3), (8.4, 10.2), (10.7, 12.8), (15.0, 16.4), (19.5, 23.4), (28.5, 29.9), (29.95, 31.5),
+         (33.0, 35.0), (40.4, 42.4), (43.1, 45.05), (46.2, 48.0), (49.6, 52.65), (53.2, 54.3), (56.1, 58.25)]
 duck = np.ones(N)
 tt = np.arange(N) / SR
 for a, b in LINES:

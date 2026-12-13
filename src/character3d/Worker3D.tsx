@@ -716,12 +716,71 @@ const keepMat = (k: string, make: () => MeshStandardMaterial) => {
 const glossHair = (c: string) => keepMat('gloss' + c, () => new MeshStandardMaterial({color: c, roughness: 0.18, metalness: 0.15}));
 const pinkBead = new MeshStandardMaterial({color: '#ff4fa8', roughness: 0.2, metalness: 0.3, emissive: '#ff4fa8', emissiveIntensity: 0.4});
 const robeGeo = new CylinderGeometry(0.17, 0.27, 1, 10, 1, true);
-/** Long robe skirt from the waist to the shins. */
+/**
+ * Long robe skirt from the waist to the shins. The hem flares toward whichever leg reaches out (a step, a kick, a
+ * dance move), so the legs stay inside the cloth instead of poking through it. The legs only move in the body's
+ * x-y plane, so only the front and back of the hem need to widen.
+ */
+const ROBE_R0 = 0.17;
+const ROBE_RB = 0.27;
+/** Side to side the hem keeps its full width: narrower, it lets the legs show at the sides. */
+const ROBE_RZ = 0.27;
+const ROBE_MAX = 0.78;
+const robeBase = (() => {
+  const g = robeGeo.clone();
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) if (pos.getY(i) < 0) pos.setZ(i, pos.getZ(i) * (ROBE_RZ / ROBE_RB));
+  g.computeVertexNormals();
+  return g;
+})();
+const robeHem = (pose: Pose, cx: number, top: number, bottom: number) => {
+  let front = ROBE_RB;
+  let back = ROBE_RB;
+  for (const L of [pose.nearLeg, pose.farLeg]) {
+    const h = to3(L.hip, 0);
+    const k = to3(L.knee, 0);
+    const a = to3(L.foot.ankle, 0);
+    for (const [u, w] of [[h, k], [k, a]] as const) {
+      for (let i = 0; i <= 10; i++) {
+        const q = u.clone().lerp(w, i / 10);
+        if (q.y >= top || q.y <= bottom) continue;
+        const f = (top - q.y) / (top - bottom);
+        const rz = ROBE_R0 + (ROBE_RZ - ROBE_R0) * f; // the robe's side-to-side radius here (never widened)
+        // the leg sits 0.095 off the centre line, where an ellipse is narrower; the 10-sided cone's flat faces sit
+        // inside its radius (cos 18 deg); plus the leg's half-thickness and some slack
+        const need = (Math.abs(q.x - cx) + 0.11) / Math.sqrt(Math.max(0.2, 1 - (0.095 / rz) ** 2)) / 0.95;
+        if (need <= ROBE_R0 + (ROBE_RB - ROBE_R0) * f) continue;
+        const R = Math.min(ROBE_MAX, ROBE_R0 + (need - ROBE_R0) / Math.max(f, 0.2));
+        if (q.x > cx) front = Math.max(front, R);
+        else back = Math.max(back, R);
+      }
+    }
+  }
+  return [Math.round(front * 100) / 100, Math.round(back * 100) / 100] as const;
+};
 const Robe: React.FC<{pose: Pose; M: Mats}> = ({pose, M}) => {
   const p = to3(pose.pelvis, 0);
   const top = p.y + 0.12;
   const bottom = 0.22;
-  return <mesh geometry={robeGeo} material={M.shirt} position={[p.x + 0.01, (top + bottom) / 2, 0]} scale={[1, top - bottom, 1]} castShadow />;
+  const cx = p.x + 0.01;
+  const [front, back] = robeHem(pose, cx, top, bottom);
+  const geo = React.useMemo(() => {
+    if (front === ROBE_RB && back === ROBE_RB) return robeBase;
+    const g = robeBase.clone();
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      if (pos.getY(i) > 0) continue; // the waist ring stays put
+      const x = pos.getX(i);
+      pos.setX(i, x * ((x > 0 ? front : back) / ROBE_RB));
+    }
+    pos.needsUpdate = true;
+    g.computeVertexNormals();
+    return g;
+  }, [front, back]);
+  React.useEffect(() => () => {
+    if (geo !== robeBase) geo.dispose();
+  }, [geo]);
+  return <mesh geometry={geo} material={M.shirt} position={[cx, (top + bottom) / 2, 0]} scale={[1, top - bottom, 1]} castShadow />;
 };
 const boaPuff = new SphereGeometry(0.05, 6, 5);
 /** Feather boa: a ring of fluffy puffs round the neck, two tails hanging down the front. */
@@ -757,7 +816,7 @@ const Torso: React.FC<{pose: Pose; st: Style; M: Mats}> = ({pose, st, M}) => {
   );
   return (
     <group position={p} rotation={[0, 0, -pose.lean * DEG]}>
-      <mesh geometry={pelvisGeo} material={M.trousers} position={[0, 0.0, 0]} scale={st.kit?.fat ? [1.0, 0.78, 1.32] : [0.8, 0.7, 1.12]} castShadow />
+      <mesh geometry={pelvisGeo} material={st.kit?.robe ? M.shirt : M.trousers} position={[0, 0.0, 0]} scale={st.kit?.fat ? [1.0, 0.78, 1.32] : [0.8, 0.7, 1.12]} castShadow />
       {st.outfit === 'kit' ? (
         <>
           {/* football shirt with a contrast collar and numbers on the back and chest */}
@@ -865,7 +924,9 @@ const Arm: React.FC<{pose: Pose; far?: boolean; carry: Carry; st: Style; M: Mats
   const arm = far ? pose.farArm : pose.nearArm;
   const z = far ? -ARM_Z : ARM_Z;
   const zs = far ? -0.21 : 0.22;
-  const wz = !far && st.nearHandZ !== undefined ? st.nearHandZ : z;
+  // In a robe, a hand that hangs below the waist swings out a little so the fist clears the cloth.
+  const robeOut = st.kit?.robe ? Math.min(1, Math.max(0, (to3(pose.pelvis, 0).y + 0.12 - to3(arm.wrist, 0).y) / 0.15)) * 0.07 : 0;
+  const wz = !far && st.nearHandZ !== undefined ? st.nearHandZ : z + (far ? -robeOut : robeOut);
   const s = to3(arm.shoulder, zs);
   const e = to3(arm.elbow, (z + wz) / 2 + (wz === z ? 0 : 0.03));
   const w = to3(arm.wrist, wz);
