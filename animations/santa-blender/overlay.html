@@ -110,9 +110,9 @@ function overlays(t) {
   if (t < T.hookEnd) {
     octx.save();
     const pulse = 1 + .025 * Math.max(0, Math.sin(t * 9));
-    octx.translate(W / 2, 1420); octx.scale(pulse, pulse);
-    bold('SANTA,', 0, 0, 150, '#fff');
-    sticker('1,700 YEARS INTO THE JOB', 0, 150, 84, '#d21f2b', '#fff', -.03);
+    octx.translate(W / 2, 118); octx.scale(pulse, pulse);
+    bold('SANTA,', 0, 0, 132, '#fff');
+    sticker('1,700 YEARS INTO THE JOB', 0, 132, 80, '#d21f2b', '#fff', -.03);
     octx.restore();
   }
   for (const [a, b, lines] of CARDS) if (t >= a && t < b) satCard(t, a, b, lines);

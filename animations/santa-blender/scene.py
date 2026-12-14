@@ -898,7 +898,7 @@ def set_camera(t, SM0):
     sl = SM0.to_translation()
     if t < T['hook']:                                        # low on the street, looking up past house 1's chimney at the sleigh and the moon
         k = t / T['hook']
-        pos, look = aim((-4.15, 6.9, lerp(6.3, 5.9, k)), (-4.15, 8.25, -.3), 52)
+        pos, look = aim((-3.7, 6.9, lerp(6.3, 5.9, k)), (-3.7, 8.1, -.3), 61)
         moon_behind(pos, (sl.x - .9, sl.y + 2.0, sl.z), r=38); snow(look, (5, 5, 4), (.02, -.05), t, .022)
     elif t < T['a'] or (T['clip'] <= t < T['stamp'] and not INS[0] <= t < INS[1]):   # front on, from over the reindeer
         pos, look = aim(Lp(-.12, 1.4, 3.1), Lp(-.12, .86, 0), 38)
