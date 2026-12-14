@@ -1,10 +1,11 @@
-# Sins of the Ring — a 60-second 3D short
+# Sins of the Ring — a 73-second 3D short
 
 A title fight: Osama bin Laden vs Johnny Sins. The joke is the Johnny Sins meme, the man who has done every
 job. The ring announcer turns out to be Johnny Sins. So do the referee, the cornerman, the ring-card guy and
-the ringside doctor. When the house lights come on, every face in the crowd is Johnny Sins too. Osama runs
-for it, dives into a taxi, and the driver is Johnny Sins. Then Osama pulls off his beard and turban: he was
-Johnny Sins all along.
+the ringside doctor, the timekeeper and the three judges (an astronaut, a chef and a pilot, who score the knockout 10, 10, 10). When the house lights come on, every face in the crowd is Johnny Sins too. Osama runs
+for it past a Johnny janitor (and slips on his wet floor), a Johnny security guard, a Johnny firefighter and a
+Johnny traffic cop, dives into a taxi, and the driver is Johnny Sins. Then Osama pulls off his beard and turban: he was
+Johnny Sins all along. The end credits list every part, and every one is played by Johnny Sins.
 
 The film opens on the knockout punch in slow motion, then goes back to the start of the night.
 
@@ -25,5 +26,5 @@ lines is generated in code: the arena, the ring and its ropes (which bow when Os
 crowd of 250 instanced Johnnys whose heads all turn at once, the car park, the taxi, and the sound effects
 (crowd, boos, bells, punches, wolf whistles, the drone, the engine). There are no external assets.
 
-This is satire about a meme. Osama is shown in his well-known look (turban, long beard, camo jacket); the film
+This is satire about a meme. Osama is shown in his well-known look (olive-brown skin, turban, long beard, camo jacket); the film
 doesn't joke about religion.
