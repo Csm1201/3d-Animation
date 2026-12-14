@@ -689,13 +689,16 @@ function addHelmet(r, color, gold) {
   const hR = 0.12;
   const g = new THREE.Group(); g.position.set(0, hR + 0.01, -0.005); r.head.add(g);
   const shell = gold ? new THREE.MeshStandardMaterial({ color, roughness: 0.18, metalness: 0.85 }) : new THREE.MeshPhysicalMaterial({ color, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
-  // shell: a full crown, and a lower band with the face opening cut out at the front (+z is phi = PI/2)
-  mesh(g, new THREE.SphereGeometry(0.165, 26, 10, 0, 2 * PI, 0, PI * 0.34), shell, [0, 0, 0], [0, 0, 0], [1, 1.04, 1.1]);
-  mesh(g, new THREE.SphereGeometry(0.165, 26, 10, PI / 2 + 0.95, 2 * PI - 1.9, PI * 0.34, PI * 0.38), new THREE.MeshPhysicalMaterial({ color, roughness: 0.25, clearcoat: 1, side: THREE.DoubleSide, metalness: gold ? 0.85 : 0 }), [0, 0, 0], [0, 0, 0], [1, 1.04, 1.1]);
-  mesh(g, new THREE.TorusGeometry(0.15, 0.018, 8, 26), std(0x151515, 0.6), [0, -0.1, -0.01], [PI / 2 + 0.25, 0, 0], [1, 1.1, 1]);
-  const visor = new THREE.Group(); visor.position.set(0, 0.06, 0); g.add(visor);
+  // shell: snug over the head (head radius 0.12): a full crown, and a lower band with the face opening cut out at the front (+z is phi = PI/2)
+  const HS = 0.14, SC = [1, 1.04, 1.08];
+  mesh(g, new THREE.SphereGeometry(HS, 26, 10, 0, 2 * PI, 0, PI * 0.34), shell, [0, 0, 0], [0, 0, 0], SC);
+  mesh(g, new THREE.SphereGeometry(HS, 26, 10, PI / 2 + 0.95, 2 * PI - 1.9, PI * 0.34, PI * 0.38), new THREE.MeshPhysicalMaterial({ color, roughness: 0.25, clearcoat: 1, side: THREE.DoubleSide, metalness: gold ? 0.85 : 0 }), [0, 0, 0], [0, 0, 0], SC);
+  // padded rim round the bottom edge of the shell
+  mesh(g, new THREE.TorusGeometry(HS * Math.sin(PI * 0.72), 0.014, 8, 26), std(0x151515, 0.6), [0, HS * Math.cos(PI * 0.72) * 1.04, -0.008], [PI / 2 + 0.45, 0, 0], [1, 1.12, 1]);
+  // visor pivots about the shell's centre, so flipping it up slides it over the crown instead of lifting it off
+  const visor = new THREE.Group(); g.add(visor);
   const vm = new THREE.MeshPhysicalMaterial({ color: 0x0c0e12, roughness: 0.05, metalness: 0.3, transparent: true, opacity: gold ? 0.92 : 0.75, clearcoat: 1 });
-  mesh(visor, new THREE.SphereGeometry(0.172, 20, 12, PI / 2 - 0.95, 1.9, PI * 0.36, PI * 0.3), vm, [0, -0.06, 0.008], [0, 0, 0], [1, 1.04, 1.1]).castShadow = false;
+  mesh(visor, new THREE.SphereGeometry(HS + 0.006, 20, 12, PI / 2 - 0.95, 1.9, PI * 0.36, PI * 0.3), vm, [0, 0, 0.004], [0, 0, 0], SC).castShadow = false;
   r.helmet = g; r.visor = visor; r.visorMat = vm;
   return g;
 }
@@ -1047,15 +1050,29 @@ const phone = (() => {
   mesh(g, new THREE.PlaneGeometry(0.066, 0.13), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x9ac8ff, emissiveIntensity: 0.9 }), [0, 0, -0.007], [0, PI, 0]).castShadow = false;
   return g;
 })();
+// a bottle of champagne: dark green glass, gold foil, cream label, a mushroom cork that pops off at the spray
 const bottle = (() => {
   const g = new THREE.Group(); scene.add(g);
-  const pl = new THREE.MeshPhysicalMaterial({ color: 0xff8a1a, roughness: 0.1, transmission: 0, transparent: true, opacity: 0.88, clearcoat: 1 });
-  mesh(g, new THREE.CylinderGeometry(0.045, 0.045, 0.2, 14), pl, [0, 0.1, 0]);
-  mesh(g, new THREE.CylinderGeometry(0.018, 0.045, 0.08, 14), pl, [0, 0.24, 0]);
-  mesh(g, new THREE.CylinderGeometry(0.019, 0.019, 0.025, 10), std(0x1f8fe0, 0.4), [0, 0.29, 0]);
-  mesh(g, new THREE.CylinderGeometry(0.046, 0.046, 0.07, 14), std(0xf4f4f4, 0.5), [0, 0.1, 0]); // label
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x0f3a1c, roughness: 0.08, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 });
+  const prof = [[0, 0], [0.036, 0], [0.043, 0.008], [0.044, 0.17], [0.04, 0.2], [0.028, 0.225], [0.017, 0.245], [0.0155, 0.29], [0.0175, 0.295], [0.0175, 0.302], [0, 0.302]];
+  mesh(g, new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 28), glass);
+  const foil = new THREE.MeshStandardMaterial({ color: 0xd9b04a, roughness: 0.28, metalness: 1 });
+  mesh(g, new THREE.CylinderGeometry(0.0185, 0.022, 0.07, 20, 1, true), foil, [0, 0.27, 0]);                 // foil over the neck
+  mesh(g, new THREE.CylinderGeometry(0.03, 0.035, 0.018, 20, 1, true), foil, [0, 0.231, 0]);                  // foil collar on the shoulder
+  mesh(g, new THREE.CylinderGeometry(0.0451, 0.0451, 0.075, 28, 1, true, -1.1, 2.2), std(0xf3ead2, 0.5), [0, 0.1, 0]); // label
+  mesh(g, new THREE.CylinderGeometry(0.0453, 0.0453, 0.01, 28, 1, true, -1.1, 2.2), foil, [0, 0.135, 0]);    // gold band on the label
+  mesh(g, new THREE.CylinderGeometry(0.0453, 0.0453, 0.01, 28, 1, true, -1.1, 2.2), foil, [0, 0.065, 0]);
+  mesh(g, sphG(0.011, 12, 8), new THREE.MeshStandardMaterial({ color: 0xb0122a, roughness: 0.4 }), [0, 0.1, 0.044], [0, 0, 0], [1, 1, 0.35]); // red seal on the label
+  const corkM = std(0xc9a070, 0.85);
+  const cork = new THREE.Group(); cork.position.set(0, 0.302, 0); g.add(cork);
+  mesh(cork, new THREE.CylinderGeometry(0.014, 0.014, 0.02, 12), corkM, [0, 0.01, 0]);
+  mesh(cork, sphG(0.02, 14, 8), corkM, [0, 0.026, 0], [0, 0, 0], [1, 0.7, 1]);
+  mesh(cork, new THREE.CylinderGeometry(0.021, 0.021, 0.004, 14), foil, [0, 0.022, 0]);                       // the wire cage cap
+  g.cork = cork;
   return g;
 })();
+// the cork once it pops: flies up and out on a ballistic arc
+const flyCork = (() => { const c = bottle.cork.clone(); scene.add(c); c.visible = false; return c; })();
 const cake = (() => {
   const g = new THREE.Group(); scene.add(g);
   mesh(g, new THREE.CylinderGeometry(0.2, 0.2, 0.025, 24), std(0xf0f0f0, 0.3, 0.4), [0, 0.0, 0]);
@@ -1072,8 +1089,8 @@ const cake = (() => {
   return { g, flames, light };
 })();
 // pop spray: instanced droplets, each on a ballistic path from where the bottle was when it left
-const SPRAY0 = 43.8, SPRAY1 = 45.25, NSPRAY = 200;
-const spray = new THREE.InstancedMesh(sphG(0.016, 6, 5), new THREE.MeshStandardMaterial({ color: 0xffe2b0, emissive: 0x402000, roughness: 0.1, transparent: true, opacity: 0.85 }), NSPRAY);
+const SPRAY0 = 43.8, SPRAY1 = 45.25, NSPRAY = 720;
+const spray = new THREE.InstancedMesh(sphG(0.02, 7, 5), new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0x3a3010, roughness: 0.1, transparent: true, opacity: 0.8 }), NSPRAY); // champagne foam
 spray.castShadow = false; spray.frustumCulled = false; scene.add(spray);
 const SPRAY_TAB = []; // [t, mouth xyz, dir xyz], filled on the first frame by posing Daz
 // Daz's helmet comes off: reparent to the scene and drive it by matrix
@@ -1780,6 +1797,14 @@ function placeProps(t) {
   bottle.visible = bMai || bDaz;
   if (bMai) { maisie.hand.R.getWorldPosition(_hp); setM(bottle, WM(_hp.x, _hp.y - 0.12, _hp.z + 0.02, 0, 0, 0)); }
   if (bDaz) setM(bottle, bottleOnDaz(t));
+  // the cork: on the bottle until the pop, then flying
+  bottle.cork.visible = t < SPRAY0;
+  flyCork.visible = t >= SPRAY0 && t < SPRAY0 + 1.6 && SPRAY_TAB.length > 0;
+  if (flyCork.visible) {
+    const [ox, oy, oz, dx, dy, dz] = SPRAY_TAB[0], a = t - SPRAY0, v = 7;
+    flyCork.position.set(ox + dx * v * a, Math.max(0.02, oy + 0.02 + dy * v * a + 2.5 * a - 4.9 * a * a), oz + dz * v * a);
+    flyCork.rotation.set(a * 23, 0, a * 17);
+  }
   // the spray
   let n = 0;
   for (let i = 0; i < NSPRAY; i++) {
@@ -1787,10 +1812,10 @@ function placeProps(t) {
     if (a < 0 || a > 0.9) continue;
     const e = SPRAY_TAB[Math.min(SPRAY_TAB.length - 1, Math.round((te - SPRAY0) * 60))];
     const j1 = Math.sin(i * 12.9898) * 0.5, j2 = Math.sin(i * 78.233) * 0.5, sp = 6.2 + 1.6 * Math.sin(i * 3.1);
-    const vx = (e[3] + j1 * 0.22) * sp, vy = (e[4] + j2 * 0.22) * sp, vz = (e[5] + j1 * j2 * 0.3) * sp;
+    const j3 = Math.sin(i * 45.164) * 0.5, vx = (e[3] + j1 * 0.3) * sp, vy = (e[4] + j2 * 0.3) * sp, vz = (e[5] + j3 * 0.3) * sp;
     const y = e[1] + vy * a - 4.9 * a * a;
     if (y < 0.02) continue;
-    _mA.makeScale(1, 1.6, 1).setPosition(e[0] + vx * a, y, e[2] + vz * a);
+    const g = 0.8 + 1.6 * a; _mA.makeScale(g, g * 1.5, g).setPosition(e[0] + vx * a, y, e[2] + vz * a); // foam swells as it flies
     spray.setMatrixAt(n++, _mA);
   }
   spray.count = n; spray.instanceMatrix.needsUpdate = true;
