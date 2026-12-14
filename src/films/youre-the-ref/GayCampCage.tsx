@@ -580,7 +580,7 @@ const ShotInside: React.FC<{start: number}> = ({start}) => {
         x={IN_ME.x}
         z={IN_ME.z}
         yaw={payoff ? lerpYaw(toBoss, FRONT, 0.35) : lerpYaw(toBoss, FRONT, 0.6)}
-        spec={payoff ? {...idle(frame), lean: 6, headTilt: 4, nearArm: [100 + 8 * stroke, 40 + 10 * stroke], farArm: [40, 110]} : {...idle(frame), lean: -2, headTilt: zipped ? -6 : 4, nearArm: zipped ? [75, 60] : [70, 100], farArm: [70, 100]}}
+        spec={payoff ? {...idle(frame), lean: 6, headTilt: 4, nearArm: [100 + 8 * stroke, 40 + 10 * stroke], farArm: [40, 110]} : {...idle(frame), lean: -2, headTilt: zipped ? -6 : 4, nearArm: zipped ? [28, 95] : [22, 100], farArm: [70, 100]}}
         frame={frame}
         look={talkMe ? {...JOY, ...mouth(t, true, 12)} : payoff ? {...SMUG, brows: -0.3, browLift: 0.2, mouth: 'smile'} : {...SMUG, brows: 0.2, browLift: 0.6}}
       >

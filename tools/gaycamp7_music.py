@@ -331,7 +331,7 @@ for k, at in grid(30.1, 33.8, 96):
     put(at, pluck([57, 60, 64, 67][k % 4], 0.16, 0.16))
 put(33.9, hit((38, 45, 50, 57), 0.55))
 put(36.8, pad([41, 48, 53], 3.8, 0.07))
-put(40.9, trombone([58, 57, 56, 55], 0.6))
+put(40.9, trombone([58, 57, 56, 55], 1.4))
 # 42.3-47.0 he takes charge: a low build, a riser to the zip, the hook's hit on "hold STILL."
 put(42.5, pad([45, 52, 57], 2.5, 0.08))
 put(44.2, riser(1.2, 0.45))
