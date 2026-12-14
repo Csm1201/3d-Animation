@@ -154,6 +154,17 @@ All are ElevenLabs stock voices (model eleven_v4), the same voices as Parts 4 an
 - **Original music only.**
 - **Lines and sync:** every line is clear over the music, especially "...Key." and "key sold separately", which need near-silence. Every subtitle matches its line.
 
+## As built
+
+- **Runtime:** 58.8 s (1764 frames at 30 fps). Composition `GayCampPart6` in `src/films/youre-the-ref/GayCampCage.tsx`; `GayCampPart6Still` renders the post's photo (`public/gaycamp7/cage.png`).
+- **Hook:** opens on the payoff two-shot (47.0 s + 1.0 s): the boss half glittered against the back bars, him with a brush, the squad pressed to the bars. A clang on frame 0; "Hold STILL." on frame 0 once the voices are in.
+- **Line slots (s):** 2.2 "No more chasing. No more dancing.", 6.5 "This time... he comes to ME.", 11.4 "Boss... it is pink.", 13.5 "It is... STRONG.", 18.7 "Is that... a RING light?", 25.9 "FINALLY.", 27.3 "Babe, the lighting in here is AMAZING.", 31.9 "Who is laughing now?", 35.6 "...Key.", 36.8 "Boss... key sold separately.", 39.3 "Three to five days.", 42.7 "Three to five days? Babe...", 45.5 "...hold STILL.", 47.9 "...Boss. The eyebrows.", 50.0 "Do NOT post this.", 55.3 "Day one of three to five, boys. Like and FOLLOW!"
+- **Voices: not recorded yet.** ElevenLabs was out of credit (resets about 22 Dec), so the picture is built to the slots above and the voices are switched on later with the `voices` input prop (files `public/gaycamp7/*.mp3`). Same stock voices as Parts 4 and 5 (Pharaoh, William, Rayan, Ahmed).
+- **The cage:** 30 pink bars, a domed top, a hinged door that swings shut on its own (no one touches him), a swing, a bell, a mirror and a ring light. The inside two-shot cuts away the front bars so both faces read; the wink is framed between two bars.
+- **The makeover:** a new `makeover` option on the character (0, 0.5 one side, 1 both): an arched brow, a pink lid and glitter on the cheekbone.
+- **Music and effects:** original, synthesised by `tools/gaycamp7_music.py` (score, clang, bell, ding, ring-light hum, rattle, zip). No samples.
+- **Rendering:** pieces of at most 47 frames that never cross a scene change (Part 5's render froze on pieces that did).
+
 ## Alternative twists
 
 **A. The cage is a hit.** He turns the cage into a VIP booth with fairy lights and a velvet rope, and goes live on Glitter from inside. Villagers queue to see him, and the fighters start selling tickets. Last shot: the boss in a ticket booth with a money belt, selling tickets to his own prisoner. "Boss... we are rich." Hook: the queue stretching off down the road. Text: "Part 6. Who's **cashing** in?"
