@@ -1102,7 +1102,7 @@ const VOICE = [
   { name: 'kyle-brief', t: 2.4, d: 4.47, who: 'kyle' },
   { name: 'daz-think', t: 7.6, d: 3.76, who: 'daz', thought: true, gain: 1.15 },
   { name: 'daz-pole', t: 25.15, d: 1.72, who: 'daz', gain: 1.1 },
-  { name: 'daz-getin', t: 31.95, d: 2.4, who: 'daz', gain: 1.1 },
+  { name: 'daz-fyeah', t: 31.95, d: 2.4, who: 'daz', gain: 1.1 },
   { name: 'daz-roar2', t: 34.75, d: 1.75, who: 'daz' },
   { name: 'daz-roar', t: 37.0, d: 1.65, who: 'daz', gain: 1.1 },
   { name: 'daz-daddy', t: 45.4, d: 2.51, who: 'daz', gain: 1.1 },

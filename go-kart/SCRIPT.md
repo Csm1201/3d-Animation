@@ -50,7 +50,7 @@ A dad who takes his daughter's 9th-birthday karting party far too seriously barg
 | 4a / 4c / 4b / 4e / 4f / 4d | 14.3–25.0 | Daz crashes through the field: shunts Purple off the line into a spin (14.4); rear-ends Orange into a spin at Hairpin East (15.8); punts Blue into the tyres (16.6); straight over the chicane kerbs, the cone goes flying; side-swipes Yellow into the back-straight tyres (19.3); Kyle's thumb over the button; squeezes Maisie against the pit wall (22.1); taps Purple again out of Hairpin East on lap 2 (24.3). Every victim spins or wobbles, then shakes a fist |
 | 5 | 25.0–27.5 | turns round in his seat: "Daddy's on POLE!" (25.15) |
 | 6a / 6b | 27.5–32.1 | Maisie alongside through Hairpin West; the photo finish from above the line, 0.4× over 30.1–31.1; Daz wins by a helmet (30.6) |
-| 7a | 32.1–34.3 | stands up in the rolling kart, rips the helmet off, "GET IN!", kart noses into the run-off tyres, leaps out |
+| 7a | 32.1–34.3 | stands up in the rolling kart, rips the helmet off, "YEAH! FUCK YEAH!", kart noses into the run-off tyres, leaps out |
 | 7b | 34.3–37.35 | sprints through the pit-exit gap and climbs the catch fence from the pit-lane side, shakes it, roars; Mum filming in the gallery |
 | 8a / 8b | 37.35–41.4 | knee slide down the pit lane to Kyle's feet; the kiss on his head; snatches the flag off Kyle's pole as a cape |
 | 9a / 9b | 41.4–49.1 | top step; grabs the champagne off Maisie, shakes it, the cork pops and he sprays everyone; "WHO'S THE DADDY?!" (46.0); Maisie's flat stare |
@@ -114,7 +114,7 @@ SFX: the two whines rising together, then a whoosh dropping into slow motion, th
 
 **7. INT. RUN-OFF AND CATCH FENCE (0:31.0–0:36.0)**
 - **7a (31.0–33.2). Wide on the run-off**: back at normal speed. Daz **stands up in the still-rolling kart**, rips his helmet off and **roars at the ceiling with both fists up**. The kart drifts gently, driverless, into the run-off tyre wall. *Boing.* He topples backwards over the tyres, disappears for a beat, and **springs straight back up** still roaring.
-> **DAZ** *(an animal bellow, voice cracking)*: GET IN! GET IIIIN!
+> **DAZ** *(an animal bellow, voice cracking)*: YEAH! FUCK YEAH!
 - **7b (33.2–36.0). Low, looking up at the catch fence from the track**: Daz **leaps onto the pit wall and climbs the catch fence**, Formula 1 style, and **shakes it with both hands**, roaring up at the gallery. The fence rattles. Up in the gallery, Mum lowers her phone. Behind the fence, the four other kids have climbed out of their karts and stand in a row, watching with their helmets still on.
 
 **8. INT. PIT LANE (0:36.0–41.6)**
@@ -151,7 +151,7 @@ She goes in. The door shuts. **The last light goes CLUNK.**
 | `kyle-brief` | KYLE | No bumping. No blocking. And I've got the button. | South London teen, 17, a flat bored monotone, a slight pause before "And I've got the button" |
 | `daz-think` | DAZ (thought) | [whispers] Five kids. Two laps. [menacing] No mercy. | his inner voice: a low whisper with a little reverb |
 | `daz-pole` | DAZ | Daddy's on POLE! | a triumphant bellow, a man who thinks he's in Formula 1 |
-| `daz-getin` | DAZ | GET IN! GET IIIIN! | a raw, animal, voice-cracking roar of pure joy, the loudest thing in the film |
+| `daz-fyeah` | DAZ | YEAH! FUCK YEAH! | a raw, animal, voice-cracking roar of pure joy, the loudest thing in the film |
 | `daz-daddy` | DAZ | WHO'S THE DADDY?! WHO'S THE DADDY?! | a chest-beating football-terrace roar, completely out of control |
 | `kyle-over` | KYLE | Session's over, mate. | exactly the same flat monotone as before, unbothered, dripping wet |
 | `maisie-birthday` | MAISIE | Dad. It's MY birthday. | a 9-year-old girl, Essex, flat and tired, an eye-roll in her voice, a little stress on "MY" |
