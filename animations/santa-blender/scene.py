@@ -901,7 +901,8 @@ def set_camera(t, SM0):
         pos, look = aim((-3.7, 6.9, lerp(6.3, 5.9, k)), (-3.7, 8.1, -.3), 61)
         moon_behind(pos, (sl.x - .9, sl.y + 2.0, sl.z), r=38); snow(look, (5, 5, 4), (.02, -.05), t, .022)
     elif t < T['a'] or (T['clip'] <= t < T['stamp'] and not INS[0] <= t < INS[1]):   # front on, from over the reindeer
-        pos, look = aim(Lp(-.12, 1.4, 3.1), Lp(-.12, .86, 0), 38)
+        up = .35 * (1 - ease(prog(t, T['hook'], T['hook'] + .3))) if t < T['a'] else 0   # follow him down as he drops into the seat
+        pos, look = aim(Lp(-.12, 1.4 + up, 3.1), Lp(-.12, .86 + up, 0), 38)
         moon_behind(pos, Lp(.9, 2.6, -2.5), r=22); snow(Lp(0, 1.2, .6), (2.2, 2.2, 2.6), (0, -.35), t, .012)
     elif t < T['b']:                                         # three-quarter from the passenger side, the satnav in front
         pos, look = aim(Lp(1.0, 1.5, 3.7), Lp(.1, 1.2, .25), 38)

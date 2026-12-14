@@ -68,10 +68,10 @@ const SUBS = [
   [...page(35.38, 37.05, "OH, FUCK OFF."), MAN],
 ];
 // the satnav's screen, shown as a card while it talks in the two shots where its screen faces away from the camera
-const CARDS = [[2.1, 4.6, ['STOPS LEFT:', '2,000,000,000']], [9.7, 13.25, ['NEXT: No. 4', 'USE CHIMNEY']]];
-function satCard(t, a, b, lines) {
-  const k = pop(t, a, .2) * (1 - prog(t, b - .15, b)); if (k <= 0) return;
-  const c = octx, w = 560, h = 300; c.save(); c.translate(W / 2, 330); c.scale(k, k); c.rotate(-.03);
+const CARDS = [[2.1, 4.6, ['STOPS LEFT:', '2,000,000,000'], 852, 200, .66], [9.7, 13.25, ['NEXT: No. 4', 'USE CHIMNEY'], 540, 330, 1]];
+function satCard(t, a, b, lines, cx, cy, sc) {
+  const k = sc * pop(t, a, .2) * (1 - prog(t, b - .15, b)); if (k <= 0) return;
+  const c = octx, w = 560, h = 300; c.save(); c.translate(cx, cy); c.scale(k, k); c.rotate(-.03);
   c.fillStyle = '#000'; c.beginPath(); c.roundRect(-w / 2 + 12, -h / 2 + 12, w, h, 44); c.fill();
   c.fillStyle = '#23262d'; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 44); c.fill(); c.lineWidth = 7; c.strokeStyle = '#000'; c.stroke();
   c.fillStyle = '#0b2a22'; c.beginPath(); c.roundRect(-w / 2 + 26, -h / 2 + 26, w - 52, h - 52, 24); c.fill();
@@ -80,8 +80,9 @@ function satCard(t, a, b, lines) {
   c.font = `86px ${HEAD}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = SAT; c.shadowBlur = 22; c.fillStyle = SAT;
   c.fillText(lines[0], 0, -50); if (bl) c.fillText(lines[1], 0, 54); c.restore();
 }
+const capY = t => t >= 30.7 ? 930 : 1330;   // in the fireplace shot the captions sit on his coat, clear of his face
 function caption(t, words, col) {   // word-by-word: each word pops in as it is said, the newest one in the speaker's colour
-  const size = words.length > 3 ? 104 : 118, y = 1330, gap = 48;
+  const size = words.length > 3 ? 104 : 118, y = capY(t), gap = 48;
   octx.font = `${size}px ${HEAD}`;
   const total = words.reduce((n, w) => n + octx.measureText(w[0]).width + gap, 0);
   if (total > W - 80) {   // two rows: first half of the words above, the rest below
@@ -115,9 +116,9 @@ function overlays(t) {
     sticker('1,700 YEARS INTO THE JOB', 0, 132, 80, '#d21f2b', '#fff', -.03);
     octx.restore();
   }
-  for (const [a, b, lines] of CARDS) if (t >= a && t < b) satCard(t, a, b, lines);
+  for (const [a, b, lines, cx, cy, sc] of CARDS) if (t >= a && t < b) satCard(t, a, b, lines, cx, cy, sc);
   for (const [a, b, words, col] of SUBS) if (t >= a && t < b) {
-    if (col === SAT) { octx.save(); octx.translate(W / 2, 1160); sticker('SATNAV', 0, 0, 62, SAT, '#06231b', -.03); octx.restore(); }
+    if (col === SAT) { octx.save(); octx.translate(W / 2, capY(t) - 170); sticker('SATNAV', 0, 0, 62, SAT, '#06231b', -.03); octx.restore(); }
     caption(t, words, col);
   }
   // title: dark wash over the held last frame, then the title stamps in
