@@ -5,7 +5,7 @@ Writes overlays_<episode>/*.png plus timeline.txt (file start end) that the fini
 Style: a single "correct calls" tag in the top corner, sentence-case subtitles on a soft dark box,
 plain choice cards at the end. No scoreboard, no score.
 """
-import os, sys
+import json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 
 EP = sys.argv[1] if len(sys.argv) > 1 else "corner"
@@ -183,7 +183,7 @@ def big_title(text, y=430):
 EPISODES["bench"] = [   # story seconds (hook 0-3, story 3-28.8, freeze from 28.8); bench_timing.W maps them to output
     ("bug76h", score_bug("76'"), 0.0, 3.0),
     ("title", big_title("CHAMPIONS LEAGUE\nFINAL."), 0.15, 3.0),
-    ("t0", thought("I'm 18, I've never played,\nand I'm being subbed on."), 0.5, 3.0),
+    ("t0", thought("I'm 18, I've never played,\nand I'm being subbed on."), 0.2, 3.0),
     ("bug74", score_bug("74'"), 3.0, 8.4),
     ("s1", subtitle("Only a YELLOW?!", "RED SUB", RED), 6.1, 7.2),
     ("t1", thought("He's not getting up."), 7.3, 8.4),
@@ -212,7 +212,20 @@ EPISODES["bench"] = [   # story seconds (hook 0-3, story 3-28.8, freeze from 28.
 ITEMS = EPISODES[EP]
 if EP == "bench":
     import bench_timing
-    ITEMS = [(nm, im, round(bench_timing.W(a), 3), round(bench_timing.W(b), 3)) for nm, im, a, b in ITEMS]
+    ITEMS = [(nm, im, bench_timing.W(a), bench_timing.W(b)) for nm, im, a, b in ITEMS]
+    # voiced lines (make_vo.py): each subtitle stays up for its whole line, and a line never starts before the
+    # previous one has finished; the A/B/C cards wait for the last thought. Start times go to make_audio.py.
+    vo_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sfx", "b4_vo", "durations.json")
+    VO = json.load(open(vo_path)) if os.path.exists(vo_path) else {}
+    fitted, vo_at, prev_end, shift = [], {}, 0.0, 0.0
+    for nm, im, a, b in ITEMS:
+        if nm in VO:
+            a = max(a, prev_end + 0.1); b = max(b, a + VO[nm]["dur"] + 0.25); prev_end = b; vo_at[nm] = round(a, 3)
+        elif nm in ("opts", "end"):
+            shift = max(shift, prev_end + 0.1 - a) if nm == "opts" else shift; a += shift
+        fitted.append((nm, im, round(a, 3), round(b, 3)))
+    ITEMS = fitted
+    json.dump(vo_at, open(os.path.join(OUT, "vo_times.json"), "w"), indent=1)
 if EP in HOOKS: hook(*HOOKS[EP]).save(os.path.join(OUT, "hook.png"))
 with open(os.path.join(OUT, "timeline.txt"), "w") as fh:
     for name, im, a, b in ITEMS:

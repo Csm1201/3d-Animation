@@ -375,7 +375,27 @@ def build_bench():
     tense = np.zeros(N)
     at(tense, heartbeat(3.0), 0.0, 0.45); at(tense, heartbeat(2.6), 9.4, 0.3)
     at(tense, heartbeat(8.0), 28.8, 0.55); at(tense, ding(), 30.3, 0.8)
-    write_wav(os.path.join(OUT, "b4_main.wav"), master(crowd_st * 1.0 + fx_st * 1.1 + close * 0.8 + tense[:, None]))
+    # voices (make_vo.py), placed at the subtitle starts make_overlays.py wrote (already in output seconds)
+    import json, soundfile as sf
+    from scipy.signal import resample_poly
+    vo_dir = os.path.join(OUT, "b4_vo"); vt_path = os.path.join(os.path.dirname(OUT), "overlays_bench", "vo_times.json")
+    say = np.zeros(N); shout = np.zeros(N); inner = np.zeros(N); talk = np.zeros(N)
+    if os.path.exists(vt_path) and os.path.exists(os.path.join(vo_dir, "durations.json")):
+        info = json.load(open(os.path.join(vo_dir, "durations.json")))
+        for key, t0 in json.load(open(vt_path)).items():
+            x, sr = sf.read(os.path.join(vo_dir, key + ".wav")); x = resample_poly(x, SR, sr)
+            x = x / (np.max(np.abs(x)) + 1e-9)
+            kind = info[key]["kind"]
+            if kind == "shout": x = np.tanh(2.2 * x) / np.tanh(2.2)          # pushed, a bit of grit
+            G_["at"]({"say": say, "shout": shout, "thought": inner}[kind], x, t0, 1.0)
+            G_["at"](talk, np.ones(len(x)), t0, 1.0)
+    talk = lp(np.convolve(talk, np.ones(int(0.12 * SR)) / int(0.12 * SR), "same"), 20)
+    duck_vo = (1 - 0.5 * np.clip(talk, 0, 1))[:, None]                        # crowd dips under the lines
+    spoken = reverb(hp(say + shout * 1.2, 120), 0.6, 0.14, 4)                    # out on the pitch / at the bench
+    thought = np.stack([hp(inner, 100)] * 2, 1)                                  # in his head: dry and close
+    vo = spoken * 0.55 + thought * 0.5
+    write_wav(os.path.join(OUT, "b4_main.wav"),
+              master(crowd_st * duck_vo + fx_st * 1.1 + close * 0.8 + tense[:, None] + vo))
 
 {"corner": build_corner, "freekick": build_freekick, "tackle": build_tackle, "bench": build_bench}[EP]()
 print("wrote", OUT)

@@ -41,8 +41,9 @@ recol(KITS["blu"]["num"], (1, 1, 1)); recol(KITS["blu"]["trim"], (1, 1, 1))
 recol(KITS["gk"]["shirt"], (0.55, 0.9, 0.15)); recol(KITS["gk"]["socks"], (0.55, 0.9, 0.15)); recol(KITS["gk"]["num"], (0.05, 0.05, 0.06))
 KITS["bib"] = dict(shirt=clay("k_bib", (1.0, 0.42, 0.02)), shorts=clay("k_bib_s", WHITEC), socks=KITS["red"]["socks"],
                    num=clay("k_bib_n", (0.12, 0.05, 0.02)), trim=clay("k_bib_t", (1.0, 0.42, 0.02)))
-KITS["mgr"] = dict(shirt=clay("k_mgr", (0.55, 0.04, 0.04)), shorts=clay("k_mgr_s", (0.05, 0.05, 0.06)), socks=clay("k_mgr_k", (0.05, 0.05, 0.06)),
-                   num=clay("k_mgr_n", (1, 1, 1)), trim=clay("k_mgr_t", (1, 1, 1)))
+SUITC = (0.035, 0.045, 0.085)                                 # the manager's dark navy suit, white shirt collar
+KITS["mgr"] = dict(shirt=clay("k_mgr", SUITC, 0.55), shorts=clay("k_mgr_s", SUITC, 0.55), socks=clay("k_mgr_k", SUITC, 0.55),
+                   num=clay("k_mgr_n", SUITC), trim=clay("k_mgr_t", (0.95, 0.95, 0.97)))
 KITS["staff"] = dict(shirt=clay("k_st", (0.2, 0.22, 0.26)), shorts=clay("k_st_s", (0.16, 0.17, 0.2)), socks=clay("k_st_k", (0.16, 0.17, 0.2)),
                      num=clay("k_st_n", (1, 1, 1)), trim=clay("k_st_t", (0.85, 0.85, 0.85)))
 
@@ -70,7 +71,7 @@ CAST = {
 }
 TOON = {n: make_toon(n, *c) for n, c in CAST.items()}
 OB = bpy.data.objects
-for n in ("MGR", "PH1", "PH2", "ST1", "ST2"):                 # tracksuits: long sleeves and trousers
+for n in ("MGR", "PH1", "PH2", "ST1", "ST2"):                 # long sleeves and trousers (suit / tracksuits)
     K = KITS[CAST[n][0]]
     for sd in "LR":
         for part, m in (("_ua", K["shirt"]), ("_fa", K["shirt"]), ("_th", K["shorts"])):
@@ -90,16 +91,23 @@ hc5 = OB["B5_hc"]; hair_cap("B5_beard", "beard", HAIRS[2], hc5)
 bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=False, segments=28, radius1=0.168, radius2=0.162, depth=0.05)
 band = obj_from_bm("B5_band", bm, clay("band", (0.02, 0.02, 0.025), 0.5), hc5); band.location = (0, 0, 0.055)
 band.modifiers.new("solid", "SOLIDIFY").thickness = 0.012
-# the manager's cap
-hcm = OB["MGR_hc"]; CAPM = clay("cap", (0.6, 0.04, 0.04))
-sphere("MGR_cap", HEAD_R * 1.07, CAPM, hcm, (0, 0, HEAD_R * 0.3), (1.0, 1.02, 0.62))
-rbox("MGR_brim", (0.21, 0.16, 0.022), CAPM, hcm, (0, 0.19, HEAD_R * 0.42))
+# the manager's suit front: white shirt in the V of the jacket, lapels, a club-red tie
+tm = OB["MGR_torso"]; SHIRTW = clay("mgr_shirt", (0.95, 0.95, 0.97)); TIE = clay("mgr_tie", (0.62, 0.04, 0.05), 0.5)
+LAPEL = clay("mgr_lapel", (0.05, 0.062, 0.11), 0.45)
+rbox("MGR_vee", (0.13, 0.012, 0.17), SHIRTW, tm, (0, 0.136, 0.405))
+for sd, sx in (("L", -1), ("R", 1)):
+    lp_ = rbox("MGR_lapel" + sd, (0.045, 0.012, 0.21), LAPEL, tm, (0.062 * sx, 0.142, 0.39))
+    lp_.rotation_mode = "XYZ"; lp_.rotation_euler = (0, math.radians(-18 * sx), 0)
+rbox("MGR_tie", (0.042, 0.012, 0.19), TIE, tm, (0, 0.146, 0.37))
+rbox("MGR_knot", (0.05, 0.016, 0.035), TIE, tm, (0, 0.148, 0.47))
+for b_ in (0.22, 0.14): rbox("MGR_btn%d" % int(b_ * 100), (0.022, 0.01, 0.022), clay("mgr_btn", (0.02, 0.02, 0.025)), tm, (0, 0.14, b_))
 # #10's neck brace and leg splint (on from the stretcher scene)
 WHITE_M = clay("white_med", (0.92, 0.93, 0.95), 0.6)
 bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=0.1, radius2=0.095, depth=0.13)
 brace = obj_from_bm("R10_brace", bm, WHITE_M, OB["R10_neck"]); brace.location = (0, 0, 0.06)
 splint = rbox("R10_splint", (0.16, 0.16, 0.44), clay("splint", (0.2, 0.45, 0.85), 0.6), OB["R10_knR"], (0, 0, -0.2))
-for nm in ("B5_band", "B5_beard", "MGR_cap", "MGR_brim"): PARTS[nm[:nm.index("_")]].append(OB[nm])
+for nm in ("B5_band", "B5_beard", "MGR_vee", "MGR_lapelL", "MGR_lapelR", "MGR_tie", "MGR_knot", "MGR_btn22", "MGR_btn14"):
+    PARTS[nm[:nm.index("_")]].append(OB[nm])
 # physio bags, the ref's yellow card, the fourth official's board
 BAGM = clay("bag", (0.05, 0.3, 0.12), 0.6)
 for n in ("PH1", "PH2"):
