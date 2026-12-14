@@ -739,12 +739,26 @@ const torchBeam = new THREE.SpotLight(0xffffff, 0, 1.2, 0.25, 0.4, 1); torchBeam
 const water = (() => { // the spit: a spray of droplets
   const m = new THREE.InstancedMesh(sphG(0.012, 6, 5), new THREE.MeshStandardMaterial({ color: 0xcfe8ff, emissive: 0x4a6a8a, roughness: 0.05, transparent: true, opacity: 0.85 }), 90); m.castShadow = false; m.frustumCulled = false; scene.add(m); m.count = 0; return m;
 })();
+// mouth openness per 1/30 s for each voice file (0..40, as chars from "0"), from the speech envelope
+const LIPS = {
+  'ann-blue': '0000VXNIGGIJH@@DJNEGIDBND:MKGHCHH;?:RMEHEEDFDFF<@?=:532000000000:?;;7WRHGHNJ?EBFGGEAA@<=;532588844HXPMHKKFCDDC@<?;<856443100000000000000000',
+  'ann-red': '0?DK<@?CAGKOIIDHGCHD<=RHABEDGCBC=;9?UREE@FGA@BB><9;97642100000000XXXFC9DLC@<STFI8??>BKDEE?AC@<>99710000000000VXXJ?B?:6:WQJJ<DNJIGFJC@A@=70021EXULHKKEBFCLA:?;;51>IFFD@KNHKLJ?D@AD@=;><95520000000000000000',
+  'corner': '02GXT71AWJEKLJ=>>=<<;>HSUTK@00KXXF>DFC<?DIFKJ?A@<?;500',
+  'doc': '0LTXH>930HQOIFIGCCCGP;9<2000',
+  'no-idea': '0AKNIFIGCAAB@??<89211PXTL?;NUU:0IOPJKHEBFGEEKMJA0=GKAB@BCELC;00',
+  'osama-drive': '02PSPEHJKI?BDECE?00024:<03<ENTKJGFJADEDCED?EB:000',
+  'ref-clean': '00LUH6XX4<M7XQHIEFGBALHEDLLIGI95<;4000',
+  'ref-count': '9>GHECEFC@>8000000000000000GNIOPKFHHHJCCCA=<9920000000000000CEXWPJJCCGEEAA@63100000000000000',
+  'taxi-shift': '009PSMJHJLC;;<8ULSTI4470<=8300',
+  'taxi-where': '0AOXX:08XSFSG72JTSDHMMH800',
+};
 // ───────────── helpers ─────────────
 const lerpAng = (a, b, u) => { const d = ((b - a) % (2 * PI) + 3 * PI) % (2 * PI) - PI; return a + d * u; };
 const pulse = (t, at, w = 0.12) => Math.max(0, 1 - Math.abs(t - at) / w);
 function mix(p, w, o) { if (w <= 0) return p; for (const k in o) p[k] = lerp(p[k], o[k], w); return p; }
 const yawTo = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 const hop = (u) => 4 * u * (1 - u); // 0 → 1 → 0
+const imp = (t, at, decay = 5, freq = 11) => t < at ? 0 : Math.min(1, (t - at) / 0.04) * Math.exp(-(t - at) * decay) * Math.cos((t - at) * freq);
 const win = (t, a, b, r = 0.12) => sseg(t, a - r, a) * (1 - sseg(t, b, b + r)); // 1 inside [a, b], eased edges
 function pathPos(pts, t) {
   if (t <= pts[0][0]) return [pts[0][1], pts[0][2], 0];
@@ -772,9 +786,10 @@ function gait(dist, speed, run = 0, step = 0.62) {
 }
 // fighting stance: gloves up by the chin, knees soft, a bounce
 function guardP(t, bob = 1, ph = 0) {
-  const b = Math.sin(t * 8 + ph);
-  return { ...P0(), aLX: -1.0, aLZ: -0.05, eLX: -2.2, eLZ: -0.4, aRX: -1.0, aRZ: 0.05, eRX: -2.2, eRZ: 0.4,
-    lLX: -0.18, lRX: 0.22, kL: 0.3 + 0.1 * b * bob, kR: 0.3 + 0.1 * b * bob, fL: 0.1, fR: -0.1, spineX: 0.14, headX: -0.06, hipDrop: -0.01 * b * bob };
+  const w = t * 10 + ph, b = Math.sin(w), up = Math.max(0, b), sway = Math.sin(w / 2);
+  return { ...P0(), aLX: -1.0 + 0.06 * b * bob, aLZ: -0.05, eLX: -2.2 - 0.05 * b * bob, eLZ: -0.4, aRX: -1.0 - 0.06 * b * bob, aRZ: 0.05, eRX: -2.2 + 0.05 * b * bob, eRZ: 0.4,
+    lLX: -0.18, lRX: 0.22, kL: 0.32 + 0.12 * (1 - up) * bob, kR: 0.32 + 0.12 * (1 - up) * bob, fL: 0.1 + 0.12 * up * bob, fR: -0.1 + 0.12 * up * bob,
+    spineX: 0.14, spineZ: 0.05 * sway * bob, spineY: 0.06 * sway * bob, headX: -0.06, headZ: -0.04 * sway * bob, hipDrop: -0.03 * up * bob };
 }
 // lying on the back, legs along +z, torso along −z (root sits under the hips)
 const lying = () => ({ ...P0(), lLX: -PI / 2, lRX: -PI / 2, lLZ: 0.12, lRZ: -0.12, spineX: -PI / 2, headX: 0.1, aLZ: 1.0, aRZ: -1.0, aLX: 0.2, aRX: 0.2, eLX: -0.4, eRX: -0.4, hipDrop: -0.06 });
@@ -801,8 +816,48 @@ const VOICE = [
   { name: 'taxi-shift', t: 57.85, d: 1.04, md: 0.62, who: 'driver' },
   { name: 'no-idea', t: 59.15, d: 2.17, md: 1.75, who: 'osama' },
 ];
-const talking = (who, t) => VOICE.some((v) => v.who === who && t >= v.t && t <= v.t + v.md);
-const talkMouth = (who, t, base = 0.05) => talking(who, t) ? 0.25 + 0.4 * Math.abs(Math.sin(t * 17)) * (0.6 + 0.4 * Math.sin(t * 5.3)) : base;
+const talking = (who, t) => VOICE.some((v) => v.who === who && t >= v.t && t <= v.t + v.d);
+// lip sync: how open the mouth is, read from the voice file's own loudness (LIPS, 30 per second)
+function lipAt(who, t) {
+  for (const v of VOICE) {
+    if (v.who !== who || t < v.t || t > v.t + v.d) continue;
+    const L = LIPS[v.name]; if (!L) return 0;
+    const f = (t - v.t) * 30, i = Math.floor(f), u = f - i;
+    const at = (k) => (k >= 0 && k < L.length ? L.charCodeAt(k) - 48 : 0) / 40;
+    return lerp(at(i), at(i + 1), u);
+  }
+  return 0;
+}
+const talkMouth = (who, t, base = 0.05) => { const l = lipAt(who, t); return l > 0 ? 0.04 + 0.62 * l : base; };
+
+// ───────────── life: breathing, idle drift, blinks, eye darts ─────────────
+const PH = { osama: 0.3, johnny: 1.7, announcer: 2.9, ref: 4.1, cornerman: 5.3, cardguy: 0.9, doctor: 2.2, driver: 3.6 };
+const nz = (t, ph) => Math.sin(t * 0.83 + ph) * 0.6 + Math.sin(t * 1.91 + ph * 2.3) * 0.3 + Math.sin(t * 3.7 + ph * 0.7) * 0.1; // smooth −1..1 drift
+function alive(who, t, p) {
+  const ph = PH[who] || 0, br = Math.sin(t * 2 * PI / 3.4 + ph); // one breath every 3.4 s
+  p.spineX += 0.018 * br; p.aLZ += 0.015 * br; p.aRZ -= 0.015 * br;
+  p.headX += 0.025 * nz(t, ph + 1); p.headY += 0.05 * nz(t * 0.8, ph + 4); p.headZ += 0.02 * nz(t * 0.6, ph + 2);
+  p.spineZ += 0.012 * nz(t * 0.5, ph + 3);
+  // the speaker's head moves with the words: up on the loud syllables
+  const l = lipAt(who, t); if (l > 0) { p.headX -= 0.06 * l; p.headZ += 0.03 * l * Math.sin(t * 2.3 + ph); p.brow -= 0.1 * l; p.browUp += 0.25 * l; }
+}
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// a blink every 2.2–4.6 s per person, plus one on every hit Osama takes
+function blinkOf(who, t) {
+  const ph = PH[who] || 0; let b = 0;
+  for (let k = Math.floor((t - 6) / 2.2) - 1, n = 0; n < 6; k++, n++) { // candidate slots
+    const at = k * 3.4 + ph * 1.3 + 2.4 * hash(k + ph * 10); b = Math.max(b, pulse(t, at, 0.075));
+  }
+  if (who === 'osama') for (const h of [JAB, UPPER, CATCH, KO, LIGHTS]) b = Math.max(b, win(t, h, h + 0.1, 0.04));
+  if (who === 'johnny') for (const h of [JAB, UPPER, KO]) b = Math.max(b, pulse(t, h + 0.02, 0.06));
+  return clamp(b);
+}
+// small eye darts: a new place to look every second or so
+function dart(who, t) {
+  const ph = PH[who] || 0, k = Math.floor(t * 0.85 + ph), u = t * 0.85 + ph - k;
+  const a = [0.14 * (hash(k + ph) - 0.5), 0.08 * (hash(k * 3.1 + ph) - 0.5)], b = [0.14 * (hash(k + 1 + ph) - 0.5), 0.08 * (hash((k + 1) * 3.1 + ph) - 0.5)];
+  const m = smooth(seg(u, 0.9, 1)); return [lerp(a[0], b[0], m), lerp(a[1], b[1], m)];
+}
 
 // ───────────── key moments ─────────────
 const DING1 = 20.2, JAB = 23.2, TAP = 24.8, UPPER = 25.35, DING2 = 27.5, SPONGE = 28.4, SPIT = 32.65, DING3 = 37.1;
@@ -849,8 +904,9 @@ function osamaState(t) {
     mix(s.pose, 0.6, P.crouch(0.35)); s.pose.aLX = -0.9; s.pose.eLX = -2.3; s.pose.aRX = -0.9; s.pose.eRX = -2.3;
     const peek = sseg(t, 22.75, 22.95);
     s.pose.spineZ = -0.45 * peek; s.pose.headZ = -0.25 * peek; // leans out to his left (toward −z)
-    const hit = sseg(t, JAB, JAB + 0.06) * (1 - sseg(t, JAB + 0.25, JAB + 0.6));
-    s.pose.headX -= 0.5 * hit; s.pose.spineX -= 0.25 * hit;
+    const hit = imp(t, JAB, 4.5, 10);
+    s.pose.headX -= 0.55 * hit; s.pose.spineX -= 0.25 * hit; s.pose.headZ += 0.2 * hit; s.pose.spineZ += 0.1 * hit;
+    s.x -= 0.08 * sseg(t, JAB, JAB + 0.2); s.pose.kL += 0.2 * Math.max(0, hit); s.pose.kR += 0.2 * Math.max(0, hit);
   } else if (t < 24.35) { // runs for the far corner
     const a = pathAt(OS_HIDE, t);
     s = S0(a.x, a.z, a.yaw, gait(a.dist, a.speed, 0.8));
@@ -858,7 +914,7 @@ function osamaState(t) {
     const turn = sseg(t, TAP + 0.15, TAP + 0.4);
     s = S0(-2.75, 2.75, lerpAng(-PI / 4, 3 * PI / 4, turn), mix(P.crouch(0.45), turn, guardP(t, 0)));
     if (turn < 0.5) { s.pose.aLX = -2.6; s.pose.eLX = -1.6; s.pose.aRX = -2.6; s.pose.eRX = -1.6; s.pose.aLZ = 0.3; s.pose.aRZ = -0.3; } // gloves over his head
-    s.pose.headX -= 0.25 * pulse(t, TAP + 0.05, 0.1);
+    s.pose.headX -= 0.3 * imp(t, TAP + 0.02, 8, 14); s.pose.spineX -= 0.15 * imp(t, TAP + 0.02, 8, 14);
   } else if (t < 26.25) { // the uppercut: up, spinning, across into the ropes, and bounced back
     const u = seg(t, UPPER, 25.9), v = seg(t, 25.9, 26.25);
     const x = t < 25.9 ? lerp(-2.6, -1.1, u) : lerp(-1.1, -1.05, v), z = t < 25.9 ? lerp(2.6, 3.0, u) : lerp(3.0, 2.72, v);
@@ -866,7 +922,7 @@ function osamaState(t) {
     s.pose = { ...P0(), aLZ: 1.2, aRZ: -1.2, aLX: -0.3, aRX: -0.3, eLX: -0.4, eRX: -0.4, headX: -0.5 * (1 - u) - 0.1, spineX: -0.25, lLX: 0.2, lRX: -0.3, kL: 0.4, kR: 0.2, lLZ: 0.2, lRZ: -0.25 };
     if (t >= 25.9) s.yaw = PI;
   } else if (t < 28.0) { // sagging on the ropes, arms over the top rope, dazed
-    s = S0(-1.05, 2.72, PI, { ...P0(), aLZ: 1.35, aRZ: -1.35, aLX: 0.25, aRX: 0.25, eLX: -0.7, eRX: -0.7, spineX: -0.12, headX: 0.35, headZ: 0.25 * Math.sin(t * 2.2), kL: 0.5, kR: 0.45, lLX: -0.35, lRX: -0.3, fL: 0.1, fR: 0.1 });
+    s = S0(-1.05, 2.72 - 0.1 * imp(t, 25.9, 4, 13), PI, { ...P0(), aLZ: 1.35, aRZ: -1.35, aLX: 0.25, aRX: 0.25, eLX: -0.7, eRX: -0.7, spineX: -0.12, headX: 0.35, headZ: 0.25 * Math.sin(t * 2.2), kL: 0.5, kR: 0.45, lLX: -0.35, lRX: -0.3, fL: 0.1, fR: 0.1 });
   } else if (t < 37.2) { // on the stool
     s = S0(RED[0], RED[1], PI / 4, P.sit());
     Object.assign(s.pose, { aLX: -0.5, aRX: -0.5, aLZ: 0.45, aRZ: -0.45, eLX: -0.6, eRX: -0.6, spineX: 0.25, headX: 0.15 });
@@ -898,7 +954,9 @@ function osamaState(t) {
     s.pitch = -0.5 * hop(u);
   } else if (t < SITUP) { // out cold
     s = S0(OS_LIE[0], OS_LIE[1], PI / 2, lying());
-    s.lift = 0.05 * pulse(t, LAND + 0.12, 0.12);
+    s.lift = 0.07 * Math.max(0, imp(t, LAND, 7, 16)) * (t > LAND + 0.02 ? 1 : 0);
+    s.pose.headX += 0.35 * imp(t, LAND + 0.04, 6, 13); s.pose.aLX += 0.4 * imp(t, LAND + 0.03, 6, 12); s.pose.aRX += 0.4 * imp(t, LAND + 0.05, 6, 12);
+    s.pose.lLX += 0.25 * imp(t, LAND + 0.02, 7, 12); s.pose.lRX += 0.2 * imp(t, LAND + 0.05, 7, 12);
     s.pose.headY = 0.25 * Math.sin(t * 0.8);
   } else if (t < ESC) { // sits up, the lights, the crowd
     const k = sseg(t, SITUP, SITUP + 0.45);
@@ -972,7 +1030,9 @@ function johnnyState(t) {
   } else if (t < 23.6) { // round the ref, the jab
     const a = pathAt(JO_JAB, t);
     s = S0(a.x, a.z, lerpAng(a.yaw, yawTo(-0.05, -1.35, -0.72, -0.95), sseg(t, 22.7, 22.95)), mix(gait(a.dist, a.speed), sseg(t, 22.7, 22.95), guardP(t, 0.3, 1)));
-    const j = sseg(t, JAB - 0.12, JAB) * (1 - sseg(t, JAB + 0.12, JAB + 0.32));
+    const load = win(t, JAB - 0.32, JAB - 0.14, 0.07);
+    mix(s.pose, load, { aLX: -0.85, eLX: -2.45, spineY: 0.18, kL: 0.5, kR: 0.5 });
+    const j = sseg(t, JAB - 0.12, JAB) * (1 - sseg(t, JAB + 0.1, JAB + 0.3));
     mix(s.pose, j, { aLX: -1.9, aLY: 0, aLZ: -0.12, eLX: -0.1, spineY: -0.35, spineX: 0.22 });
   } else if (t < 25.9) { // follows him to the corner; tap tap; the uppercut
     const a = pathAt(JO_CORNER, t);
@@ -1005,6 +1065,7 @@ function johnnyState(t) {
     const wind = win(t, KO - 0.28, KO - 0.12, 0.05), hit = win(t, KO - 0.1, KO + 0.25, 0.06);
     mix(s.pose, wind, { aRX: -1.0, aRY: 0, aRZ: -0.4, eRX: -1.9, spineY: -0.4 });
     mix(s.pose, hit, { aRX: -2.2, aRY: 0, aRZ: 0.25, eRX: -0.05, spineY: 0.5, spineX: 0.12, lLX: -0.4, kL: 0.4 });
+    s.pose.spineY += 0.12 * imp(t, KO + 0.12, 5, 9);
     if (t > 40.6) { const k = sseg(t, 40.6, 41.0); mix(s.pose, k, { ...P.stand(), aLZ: 0.25, aRZ: -0.25 }); s.pose.headX = 0.25 * k; } // looks down at him
   } else if (t < 49.9) {
     const a = pathAt(JO_NEUTRAL, t);
@@ -1142,7 +1203,7 @@ function faceOf(who, t, p) {
   } else if (who === 'cardguy') F(p, t, 0, 70, 'grin');
   else if (who === 'doctor') { F(p, t, 44.9, 50, 'happy', 0.8); F(p, t, 45.6, 47.0, 'smug', 0.6); }
   else if (who === 'driver') { F(p, t, 0, 70, 'happy', 0.6); F(p, t, 57.6, 59.2, 'smug', 0.7); F(p, t, 59.2, 70, 'happy', 0.9); }
-  if (talking(who, t)) p.mouth = Math.max(p.mouth, talkMouth(who, t));
+  if (talking(who, t)) p.mouth = talkMouth(who, t, 0.04) + 0.15 * p.mouth;
   return p;
 }
 // eyes: [yaw, pitch] for the pupils
@@ -1233,6 +1294,8 @@ function placeProps(t) {
 }
 
 // ───────────── cameras ─────────────
+// [story time, strength] of every jolt the camera feels
+const SHAKES = [[JAB, 0.45], [TAP, 0.15], [UPPER, 0.8], [25.9, 0.35], [CATCH, 0.25], [KO, 1.0], [LAND, 0.9], [LIGHTS, 0.35], [DOOR_IN, 0.3], [DOOR_OUT, 0.25], [CAB_SHUT, 0.45], [PULL, 0.15], ...[DING1, DING2, DING3].map((b) => [b, 0.08])];
 function cameraAt(t, film) {
   let pos, look, fov = 40;
   if (film < HOOK) { // the KO, in slow motion, close on Osama's face
@@ -1347,9 +1410,13 @@ export function renderAt(film) {
   const t = toStory(film);
   for (const who in STATE) {
     const s = STATE[who](t);
+    if (s.visible !== false) alive(who, t, s.pose);
     faceOf(who, t, s.pose);
     place(CAST[who], s);
-    setEyes(CAST[who], eyesOf(who, t));
+    if (s.bounce) CAST[who].hips.position.y += s.bounce;
+    const e = eyesOf(who, t), d = dart(who, t), held = who === 'osama' && t > LAND && t < SITUP;
+    setEyes(CAST[who], [e[0] + (held ? 0 : d[0]), e[1] + (held ? 0 : d[1])]);
+    const bl = blinkOf(who, t); if (bl > 0) for (const ey of CAST[who].eyes) ey.scale.y *= 1 - 0.93 * bl;
   }
   // the announcer's wink
   announcer.eyes[0].scale.y *= 1 - 0.9 * win(t, 14.55, 14.75, 0.05);
@@ -1385,8 +1452,16 @@ export function renderAt(film) {
 
   // ── camera ──
   camera.position.copy(cam.pos); camera.lookAt(cam.look);
+  { const k = cam.fov / 40, hd = 0.006 * Math.min(1, k * 1.3); // drift is smaller on long lenses
+    let sh = 0;
+    for (const [at, a] of SHAKES) if (t > at && t < at + 1) sh += a * Math.exp(-(t - at) * 9);
+    sh *= Math.min(1, k * 1.2);
+    camera.rotateY(hd * nz(film * 0.9, 7) + 0.035 * sh * Math.sin(t * 61));
+    camera.rotateX(hd * 0.7 * nz(film * 0.8, 11) + 0.03 * sh * Math.sin(t * 47 + 1));
+    camera.rotateZ(0.004 * nz(film * 0.5, 3) + 0.015 * sh * Math.sin(t * 37)); }
   if (camera.fov !== cam.fov) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
-  renderer.toneMappingExposure = 1.15 * (1 - sseg(film, 61.15, 61.95));
+  const flash = 0.7 * pulse(t, KO + 0.02, 0.05) + 0.3 * pulse(t, UPPER + 0.01, 0.04) + 0.2 * pulse(t, JAB + 0.01, 0.04);
+  renderer.toneMappingExposure = 1.15 * (1 + flash) * (1 - sseg(film, 61.15, 61.95));
   if (window.DBG) window.DBG.st = { t, cam: [cam.pos.x, cam.pos.y, cam.pos.z].map((v) => +v.toFixed(2)) };
   scene.updateMatrixWorld();
   grade.uniforms.time.value = Math.floor(film * 30) / 30;
