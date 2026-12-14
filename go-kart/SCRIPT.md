@@ -1,5 +1,5 @@
 # THE BUTTON
-*A 3D animated short. Running time about 56.0 s. Spoken dialogue (voice files in `audio/`), SFX and ambience. No title card, no end card, no on-screen text or speech bubbles. It opens on a 2.0 s flash-forward hook, hard-cuts into the story, and cuts to black on the final line. Look: a big indoor go-kart warehouse on a Saturday afternoon. Black tarmac under rows of cold white strip lights, red-and-white kerbs, stacks of blue and white tyres, a faint haze of rubber in the air, and bright plastic colours everywhere. Shooting script, revision 2 (Daz wins). All timecodes are film time.*
+*A 3D animated short. Running time 59.9 s (as built; the timecodes in the scene headings below are the revision-2 plan, see **As built** for the final ones). Spoken dialogue (voice files in `audio/`), SFX and ambience. No title card, no end card, no on-screen text or speech bubbles. It opens on a 2.0 s flash-forward hook, hard-cuts into the story, and cuts to black on the final line. Look: a big indoor go-kart warehouse on a Saturday afternoon. Black tarmac under rows of cold white strip lights, red-and-white kerbs, stacks of blue and white tyres, a faint haze of rubber in the air, and bright plastic colours everywhere. Shooting script, revision 2 (Daz wins), with build notes. All timecodes are film time.*
 
 ## Logline
 A dad who takes his daughter's 9th-birthday karting party far too seriously barges every child off the track, wins by a helmet, and then celebrates like he's just won the world championship, until the bored teenage marshal reaches for the remote that can slow any kart to walking pace.
@@ -39,6 +39,27 @@ A dad who takes his daughter's 9th-birthday karting party far too seriously barg
 - **THE PODIUM**: Daz on the top step, Maisie on the second step (to his right), Blue on the third. The other kids stand in front of it. Kyle stands at (8.2, −10.6), to the side.
 - **THE LAP OF HONOUR**: Daz jumps down off the podium and runs to his green kart, still parked against the run-off tyres at (10, −3.4). He pulls it off the tyres and sets off on a lap of honour, **standing up**, steering with one knee, waving the flag, heading toward Hairpin East. Kyle presses the button as he reaches the hairpin's entry (x ≈ 13.5), and he crawls into the hairpin.
 - **THE PARTY-ROOM DOOR**: Mum waits in the doorway at (−6, −14) with the cake. The kids file through it. Maisie stops in the doorway and turns back.
+
+## As built (revision 3, film time)
+| scene | film time | what happens |
+|---|---|---|
+| 0 hook | 0.0–2.0 | the knee slide at 0.25×, slowed roar |
+| 1 briefing | 2.0–7.5 | Kyle on his post, "No bumping. No blocking. And I've got the button." (2.4), remote up; Daz's finger-guns 6.7 |
+| 2 grid | 7.5–11.0 | "Sorry, Maisie. Racing's racing." (7.7); visor slap 10.6 |
+| 3 lights | 11.0–14.3 | five reds 11.4–13.0, out at 13.6 |
+| 4a / 4c / 4b / 4d | 14.3–25.0 | Blue nudged into the Hairpin East tyres (16.0); chicane cut, cone sent flying (18.2); Kyle's thumb over the button (19.4–22.8); tap on Purple out of Hairpin East (24.3) |
+| 5 | 25.0–27.5 | turns round in his seat: "Daddy's on POLE!" (25.15) |
+| 6a / 6b | 27.5–32.1 | Maisie alongside through Hairpin West; the photo finish from above the line, 0.4× over 30.1–31.1; Daz wins by a helmet (30.6) |
+| 7a | 32.1–34.3 | stands up in the rolling kart, rips the helmet off, "GET IN!", kart noses into the run-off tyres, leaps out |
+| 7b | 34.3–37.35 | sprints through the pit-exit gap and climbs the catch fence from the pit-lane side, shakes it, roars; Mum filming in the gallery |
+| 8a / 8b | 37.35–41.4 | knee slide down the pit lane to Kyle's feet; the kiss on his head; snatches the flag off Kyle's pole as a cape |
+| 9a / 9b | 41.4–49.1 | top step; takes Maisie's pop, shakes, sprays everyone; "WHO'S THE DADDY?!" (46.0); Maisie's flat stare |
+| 10a / 10b / 10c | 49.1–54.6 | "Session's over, mate." (49.35); Daz sprints to his kart for a lap of honour; Kyle presses the button (52.1); the kart dies to a crawl |
+| 11 | 54.6–59.9 | Kyle pulls the lever; the rows clunk off; Maisie at the party door with Mum and the cake: "Dad. It's MY birthday." (56.2); she goes in, the door shuts, the last light over Daz goes out (59.75), black |
+
+Changes from the plan: the montage runs 4a, 4c, 4b, 4d; Purple is tapped coming out of Hairpin East, not on the back straight; the fence is climbed from the pit-lane side (Daz runs through the pit-exit gap at x ≈ 8.8); the light switch is on the back wall at x ≈ 2; Purple, the slowest, is still finishing her race during the knee slide and stays in her kart.
+
+**Voices:** ElevenLabs ran out of credits, so the lines were made with vidIQ voiceover's stock voices: **George** (Daz), **Daniel** (Kyle) and **Alice** (Maisie, pitched up to sound nine). `daz-roar2` is `daz-roar` pitched down for the fence; `daz-roar-slow` is the hook.
 
 ---
 
