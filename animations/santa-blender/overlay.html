@@ -11,10 +11,10 @@
 // Captions, the satnav's screen, vignette and title for "Bollocks to the Chimney", drawn on a transparent canvas.
 // Timings match scene.py and build_audio.py. render.js captures it; compose.sh lays it over the Cycles frames.
 (() => {
-const W = 1080, H = 1920, DUR = 46.0;
+const W = 1080, H = 1920, DUR = 54.8;
 const T = { hookEnd: 2.0 };
-// first-cut seconds -> seconds in this cut (two reindeer scenes spliced in at 9.6 and 28.1)
-const n = t => t < 9.6 ? t : t < 28.1 ? t + 6.9 : t + 8.9;
+// first-cut seconds -> seconds in this cut (scenes spliced in at 9.6, 21.8 and 28.1)
+const n = t => t < 9.6 ? t : t < 21.8 ? t + 6.9 : t < 28.1 ? t + 15.7 : t + 17.7;
 const HEAD = '"Anton", "Inter Display", sans-serif';      // condensed, heavy: hook text and captions
 const PUNCH = '"Bangers", "Anton", sans-serif';            // comic punch: title and rewind stamp
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -51,7 +51,7 @@ function page(a, b, text) {
   const ws = text.split(' '), total = ws.reduce((n, w) => n + w.length + 1, 0);
   let acc = 0; return [a, b, ws.map(w => { const r = [w, a + (b - a - .15) * acc / total]; acc += w.length + 1; return r; })];
 }
-const SAT = '#7dffd0', MAN = '#ffe03a';
+const SAT = '#7dffd0', MAN = '#ffe03a', ELF = '#ff9bd0';
 // [start, end, words, speaker colour]
 const SUBS = [
   [...page(2.33, 4.45, "TWO BILLION STOPS REMAINING."), SAT],
@@ -71,6 +71,9 @@ const SUBS = [
 ].map(([a, b, words, col]) => [n(a), n(b), words.map(([w, ts]) => [w, ts + n(a) - a]), col]).concat([
   [...page(13.63, 14.5, "OH!"), MAN],
   [...page(14.59, 16.4, "YOU DIRTY BASTARD."), MAN],
+  [...page(32.0, 32.75, "SANTA!"), ELF],
+  [...page(32.88, 34.3, "YOU CAN'T SMOKE THAT ON SHIFT!"), ELF],
+  [...page(35.02, 36.95, "BACK IN THE SACK, KEVIN."), MAN],
 ]);
 // the satnav's screen, shown as a card while it talks in the two shots where its screen faces away from the camera
 const CARDS = [[2.1, 4.6, ['STOPS LEFT:', '2,000,000,000'], 852, 200, .66], [n(9.7), n(13.25), ['NEXT: No. 4', 'USE CHIMNEY'], 540, 330, 1]];
@@ -124,6 +127,7 @@ function overlays(t) {
   for (const [a, b, lines, cx, cy, sc] of CARDS) if (t >= a && t < b) satCard(t, a, b, lines, cx, cy, sc);
   for (const [a, b, words, col] of SUBS) if (t >= a && t < b) {
     if (col === SAT) { octx.save(); octx.translate(W / 2, capY(t) - 170); sticker('SATNAV', 0, 0, 62, SAT, '#06231b', -.03); octx.restore(); }
+    if (col === ELF) { octx.save(); octx.translate(W / 2, capY(t) - 170); sticker('ELF', 0, 0, 62, ELF, '#3a0620', -.03); octx.restore(); }
     caption(t, words, col);
   }
 }
