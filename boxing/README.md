@@ -17,7 +17,7 @@ The film opens on the knockout punch in slow motion, then goes back to the start
   `node render-video.mjs sins-of-the-ring.mp4` (or `--stills 14.6,48.4,58.2` for PNG frames, or
   `--audio-only` to swap in a new soundtrack without re-rendering frames).
 * `audio/`: the spoken lines, made with stock vidIQ voiceover voices (no cloned voices). Every Johnny is
-  "Brian"; Osama's one word, "Drive!", is "Bill". The announcer and the referee's count have a touch of
+  "Brian"; Osama's one line, "Drive! Drive!", is "Bill". The announcer and the referee's count have a touch of
   arena reverb.
 
 Built on the same engine as the other shorts in this repo. Everything you see and hear apart from the spoken

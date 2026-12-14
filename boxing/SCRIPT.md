@@ -6,7 +6,7 @@ A 60-second three.js short. A title fight: Osama bin Laden vs Johnny Sins. The j
 - **OSAMA**: tall and thin, long grey beard, white turban, an olive camo jacket worn as his ring robe over white boxing shorts, red gloves. Sneaky: he hides behind anything. He says one word.
 - **JOHNNY SINS**: bald, short dark beard, muscular, black trunks, blue gloves. Calm, cheerful, unbeatable.
 - **ALSO JOHNNY SINS**: the ring announcer (tux and bow tie), the referee (blue-grey shirt, bow tie), Osama's cornerman (towel round his neck), the ring-card guy (trunks only, holding up a big "2"), the ringside doctor (white coat, head mirror), the whole crowd, the taxi driver (flat cap).
-- One voice for every Johnny: a deep, friendly American baritone. Osama only says "Drive!".
+- One voice for every Johnny: a deep, friendly American baritone. Osama only says "Drive! Drive!".
 
 ## Setting
 A dark arena. A raised ring (blue canvas, red/white/blue ropes, red and blue corner posts) under a square lighting rig. Banked seats on all four sides full of crowd. A fire exit at the back with a green sign. Outside: a car park at night, a yellow taxi under a street lamp.
@@ -25,7 +25,7 @@ A dark arena. A raised ring (blue canvas, red/white/blue ropes, red and blue cor
 | 7 round 2 | 36.0–41.5 | wide | DING. Osama goes for a low blow; Johnny catches the glove, tuts, and lands one punch. Osama flies, flat on his back | crack, crowd roar |
 | 7b count | 41.5–45.5 | low over Osama | the ref counts: "...eight, nine, TEN!" The doctor (Johnny in a white coat and head mirror) leans in and shines a pen torch: "He's fine." | bell, bell, bell |
 | 8 crowd | 45.5–50.0 | Osama sits up; whip pan to the crowd | every face in the crowd is Johnny Sins. They all turn their heads to Osama at once. Crash zoom on Osama's face | silence, a low drone |
-| 9 escape | 50.0–55.0 | fire exit, car park | Osama dives through the ropes, out of the fire exit, into a yellow taxi: "Drive!" The driver turns round: Johnny Sins: "Where to, buddy?" | door slam, engine idle |
+| 9 escape | 50.0–55.0 | fire exit, car park | Osama dives through the ropes, out of the fire exit, into a yellow taxi: "Drive! Drive!" The driver turns round: Johnny Sins: "Where to, buddy?" | door slam, engine idle |
 | 10 twist | 55.0–60.0 | back seat | Osama sighs, pulls off his beard and turban: underneath, he is Johnny Sins too. Driver: "Long shift?" Back-seat Johnny: "You have no idea." The taxi pulls away. Black | engine, out |
 
 ## Lines
@@ -60,7 +60,7 @@ A dark arena. A raised ring (blue canvas, red/white/blue ropes, red and blue cor
 | 37.0–42.0 | round 2 | DING. The low blow; Johnny catches the glove and tuts; one punch; Osama flies and lands flat |
 | 42.0–47.0 | the count; the doctor | "Eight... nine... TEN!" Bell bell bell. The doctor (Johnny) shines a pen torch: "He's fine." |
 | 47.0–49.9 | the reveal | Osama sits up; the house lights bang on; whip pan: every face in the crowd is Johnny Sins, and they all turn to look at him. Crash zoom. Drone |
-| 49.9–53.5 | the escape | through the ropes, down the aisle (every head follows him), out of the fire exit, across the car park, into the taxi: "Drive!" |
+| 49.9–53.5 | the escape | through the ropes, down the aisle (every head follows him), out of the fire exit, across the car park, into the taxi: "Drive! Drive!" |
 | 53.5–56.5 | in the cab | the driver turns round: Johnny Sins. "Where to, buddy?" |
 | 56.5–60.4 | the twist | Osama pulls off the beard and turban: underneath, Johnny Sins. "Long shift?" "You have no idea." |
 | 60.4–62.0 | the car park | the taxi pulls away; fade to black |

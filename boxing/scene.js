@@ -796,7 +796,7 @@ const VOICE = [
   { name: 'corner', t: 29.4, d: 1.85, md: 1.65, who: 'cornerman' },
   { name: 'ref-count', t: 42.4, d: 3.13, md: 2.3, who: 'ref' },
   { name: 'doc', t: 45.9, d: 0.99, md: 0.7, who: 'doctor' },
-  { name: 'osama-drive', t: 53.5, d: 1.67, md: 0.55, who: 'osama', gain: 1.1 },
+  { name: 'osama-drive', t: 53.5, d: 1.67, md: 1.5, who: 'osama', gain: 1.1 },
   { name: 'taxi-where', t: 55.25, d: 0.94, md: 0.7, who: 'driver' },
   { name: 'taxi-shift', t: 57.85, d: 1.04, md: 0.62, who: 'driver' },
   { name: 'no-idea', t: 59.15, d: 2.17, md: 1.75, who: 'osama' },
@@ -806,7 +806,7 @@ const talkMouth = (who, t, base = 0.05) => talking(who, t) ? 0.25 + 0.4 * Math.a
 
 // ───────────── key moments ─────────────
 const DING1 = 20.2, JAB = 23.2, TAP = 24.8, UPPER = 25.35, DING2 = 27.5, SPONGE = 28.4, SPIT = 32.65, DING3 = 37.1;
-const LOWBLOW = 38.6, CATCH = 38.9, KO = 40.0, LAND = 40.85, COUNT = [42.4, 43.02, 44.3], BELLS = [44.62, 44.86, 45.1];
+const LOWBLOW = 38.6, CATCH = 38.9, KO = 40.0, LAND = 40.85, COUNT = [42.4, 43.02, 44.3], BELLS = [44.85, 45.08, 45.31];
 const SITUP = 47.0, LIGHTS = 47.4, TURN = 48.1, ZOOM = 48.7, ESC = 49.9, DOOR_IN = 52.3, DOOR_OUT = 52.45, CAB_OPEN = 52.95, CAB_SHUT = 53.4;
 const UNMASK0 = 56.55, UNMASK1 = 57.55, PULL = 60.55;
 const RED = [-2.4, -2.4], BLUE = [2.55, 2.55];
@@ -1032,7 +1032,7 @@ function announcerState(t) {
   mix(s.pose, g, { aLX: -1.35, aLZ: 0.55, eLX: -0.2 });
   s.pose.spineX = -0.12 * Math.max(win(t, 6.4, 8.6, 0.2), win(t, 12.0, 13.4, 0.2)); // leans back to belt it out
   s.pose.headX = s.pose.spineX * 0.5;
-  if (t > 14.0) { mix(s.pose, sseg(t, 14.0, 14.3), { aLX: 0, aLZ: 0.1, eLX: -0.15 }); }
+  if (t > 14.0) { mix(s.pose, sseg(t, 14.0, 14.3), { aLX: 0, aLZ: 0.1, eLX: -0.15, aRX: -0.45, aRZ: 0.25, eRX: -1.3 }); } // mic down to his chest for the reveal
   return s;
 }
 function refState(t) {
@@ -1409,7 +1409,8 @@ function buildEvents() {
       let g = 0.55;
       if (s > 15.8 && s < DING1) g = 0.4;
       if (s > DING1 && s < KO) g = 0.7;
-      if (s > KO && s < 45.0) g = 0.85;
+      if (s > KO && s < 42.2) g = 0.85;
+      if (s > 42.2 && s < 45.0) g = 0.35; // hushed for the count
       if (s > 45.0) g = 0.5;
       curve.push([s, s > LIGHTS - 0.02 ? 0 : g]);
     }
@@ -1438,7 +1439,7 @@ function buildEvents() {
   // round 2
   E(LOWBLOW - 0.1, 'whoosh', { v: 0.6, d: 0.25 }); E(CATCH, 'slap'); E(CATCH + 0.05, 'boo', { d: 1.0, v: 0.35 });
   E(39.22, 'tsk'); E(39.42, 'tsk');
-  E(KO - 0.2, 'whoosh', { v: 0.8, d: 0.22 }); E(KO, 'punch', { v: 1.5 }); E(KO + 0.04, 'cheer', { d: 3.6, v: 1.4 });
+  E(KO - 0.2, 'whoosh', { v: 0.8, d: 0.22 }); E(KO, 'punch', { v: 1.5 }); E(KO + 0.04, 'cheer', { d: 2.3, v: 1.4 });
   E(KO + 0.08, 'whoosh', { v: 0.7, d: 0.7 });
   E(40.72, 'tick'); E(LAND, 'canvas');
   // the count: the ref slaps the canvas on each number
@@ -1514,7 +1515,7 @@ function makeSynth(ctx, out, voiceBufs = {}) {
       for (let i = 0; i < 5; i++) { const o = osc('sawtooth', 70 + i * 9), og = gain(0); chain(o, lp(300), og, out); o.start(t); o.stop(t + d + 0.1); sw(og, t, [[0.6, 0.012], [d - 0.1, 0.014], [d, 0]]); }
     },
     murmur(t, { d, curve }) { // a hall full of people: three bands of noise, each with its own slow wobble
-      for (const [fc, q, lvl] of [[380, 0.9, 0.06], [900, 1.1, 0.05], [1900, 1.4, 0.025]]) {
+      for (const [fc, q, lvl] of [[380, 0.9, 0.15], [900, 1.1, 0.12], [1900, 1.4, 0.06]]) {
         const n = noise(), f = bp(fc, q), am = gain(0.6), g = gain(0); chain(n, f, am, g, out);
         const lfo = osc('sine', 0.7 + R() * 1.3), lg = gain(0.35); chain(lfo, lg, am.gain);
         n.start(t); n.stop(t + d + 0.1); lfo.start(t); lfo.stop(t + d + 0.1);
