@@ -13,7 +13,7 @@ slide, a cape, a pop spray and a lap of honour. Then Kyle, the bored teenage mar
   `node render-video.mjs the-button.mp4` (or `--stills 25,31,46` for PNG frames, or `--audio-only` to swap
   in a new soundtrack without re-rendering frames).
 * `audio/`: the spoken lines. ElevenLabs had run out of credits, so these were generated with vidIQ voiceover
-  voices: Daz is "George", Kyle is "Daniel", and Maisie is "Alice", pitched up to sound like a 9-year-old.
+  voices: Daz is "George" (his whispered thought on the grid, `daz-think`, has a touch of reverb), Kyle is "Daniel", and Maisie is "Alice", pitched up to sound like a 9-year-old.
 
 Built on the Hedge/Occupied engine (`../hedge`). The race is a set of pure functions of time: every kart's
 distance along the track, its lane offset, the nudges, the photo finish and the parking spots. The whole film

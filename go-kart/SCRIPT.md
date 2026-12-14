@@ -40,14 +40,14 @@ A dad who takes his daughter's 9th-birthday karting party far too seriously barg
 - **THE LAP OF HONOUR**: Daz jumps down off the podium and runs to his green kart, still parked against the run-off tyres at (10, −3.4). He pulls it off the tyres and sets off on a lap of honour, **standing up**, steering with one knee, waving the flag, heading toward Hairpin East. Kyle presses the button as he reaches the hairpin's entry (x ≈ 13.5), and he crawls into the hairpin.
 - **THE PARTY-ROOM DOOR**: Mum waits in the doorway at (−6, −14) with the cake. The kids file through it. Maisie stops in the doorway and turns back.
 
-## As built (revision 3, film time)
+## As built (revision 4, film time)
 | scene | film time | what happens |
 |---|---|---|
 | 0 hook | 0.0–2.0 | the knee slide at 0.25×, slowed roar |
 | 1 briefing | 2.0–7.5 | Kyle on his post, "No bumping. No blocking. And I've got the button." (2.4), remote up; Daz's finger-guns 6.7 |
-| 2 grid | 7.5–11.0 | "Sorry, Maisie. Racing's racing." (7.7); visor slap 10.6 |
+| 2 grid | 7.5–11.0 | Daz starts on the back row; push-in on him, his thought in a whisper: "Five kids. Two laps. No mercy." (7.6); eyes Purple beside him, cracks his knuckles; visor slap 10.6 |
 | 3 lights | 11.0–14.3 | five reds 11.4–13.0, out at 13.6 |
-| 4a / 4c / 4b / 4d | 14.3–25.0 | Blue nudged into the Hairpin East tyres (16.0); chicane cut, cone sent flying (18.2); Kyle's thumb over the button (19.4–22.8); tap on Purple out of Hairpin East (24.3) |
+| 4a / 4c / 4b / 4e / 4f / 4d | 14.3–25.0 | Daz crashes through the field: shunts Purple off the line into a spin (14.4); rear-ends Orange into a spin at Hairpin East (15.8); punts Blue into the tyres (16.6); straight over the chicane kerbs, the cone goes flying; side-swipes Yellow into the back-straight tyres (19.3); Kyle's thumb over the button; squeezes Maisie against the pit wall (22.1); taps Purple again out of Hairpin East on lap 2 (24.3). Every victim spins or wobbles, then shakes a fist |
 | 5 | 25.0–27.5 | turns round in his seat: "Daddy's on POLE!" (25.15) |
 | 6a / 6b | 27.5–32.1 | Maisie alongside through Hairpin West; the photo finish from above the line, 0.4× over 30.1–31.1; Daz wins by a helmet (30.6) |
 | 7a | 32.1–34.3 | stands up in the rolling kart, rips the helmet off, "GET IN!", kart noses into the run-off tyres, leaps out |
@@ -56,6 +56,8 @@ A dad who takes his daughter's 9th-birthday karting party far too seriously barg
 | 9a / 9b | 41.4–49.1 | top step; takes Maisie's pop, shakes, sprays everyone; "WHO'S THE DADDY?!" (46.0); Maisie's flat stare |
 | 10a / 10b / 10c | 49.1–54.6 | "Session's over, mate." (49.35); Daz sprints to his kart for a lap of honour; Kyle presses the button (52.1); the kart dies to a crawl |
 | 11 | 54.6–59.9 | Kyle pulls the lever; the rows clunk off; Maisie at the party door with Mum and the cake: "Dad. It's MY birthday." (56.2); she goes in, the door shuts, the last light over Daz goes out (59.75), black |
+
+Revision 4: smoother race (interpolated track headings, a gentler chicane, no lurch at the lap wrap); Daz now bumps almost everyone; every face shows emotion (brows, lid squint, smile/frown mouth with teeth, red flush); new karts (sculpted nose, number roundel, stripes, coloured rims, rounded tyres, engine and exhaust); track has a rubbered line, skid marks, painted grid boxes and advert boards. The "Sorry, Maisie" line is gone; Daz thinks to himself instead.
 
 Changes from the plan: the montage runs 4a, 4c, 4b, 4d; Purple is tapped coming out of Hairpin East, not on the back straight; the fence is climbed from the pit-lane side (Daz runs through the pit-exit gap at x ≈ 8.8); the light switch is on the back wall at x ≈ 2; Purple, the slowest, is still finishing her race during the knee slide and stays in her kart.
 
@@ -79,10 +81,10 @@ Kyle stands in front of the bench with the whistle dropping from his mouth. On t
 He **lifts the remote** on its lanyard and holds it up for a beat, then lets it drop back on his vest. The kids nod. **Daz points both finger-guns at Kyle and winks.** Kyle chews.
 
 **2. INT. GRID, LOW TWO-SHOT ACROSS THE FRONT ROW (0:07.4–0:10.6)**
-Camera low between the two front-row karts. Daz is jammed into the green kart with his **knees up round his ears** and his elbows sticking out. Maisie sits neatly in the pink kart beside him, visor up, smiling. Daz leans over to her, flips his visor up and pats her helmet:
-> **DAZ** *(loud Essex dad, mock-sorry, not sorry at all)*: Sorry, Maisie. Racing's racing.
+Camera low between the two front-row karts. Daz is jammed into the green kart with his **knees up round his ears** and his elbows sticking out. Maisie sits neatly in the pink kart beside him, visor up, smiling. Daz, on the back row, stares down the grid. Slow push-in. We hear his thought, whispered:
+> **DAZ** *(thinking, whispered, then menacing)*: Five kids. Two laps. No mercy.
 
-He slams his visor down. Maisie gives him a polite little smile and lowers her own visor. Up in the gallery behind them, out of focus, Mum films on her phone.
+He eyes Purple beside him, cracks his knuckles and slams his visor down. Maisie, on pole, leans on her wheel. Up in the gallery behind them, out of focus, Mum films on her phone.
 
 **3. INT. START/FINISH, LOW ON THE LINE (0:10.6–0:13.8)**
 Camera low on the chequered line, looking back at the grid with the light gantry at the top of frame. The five red lights come on one by one. *Beep. Beep. Beep. Beep. Beep.* Daz is **revving** (the green kart twitching forward, his helmet nodding). **The lights go out and the green light comes on.** *BOOOP.* The karts **shoot forward over the camera**, Daz first, swinging across in front of Maisie to block her. The whine rises to a swarm.
@@ -147,7 +149,7 @@ She goes in. The door shuts. **The last light goes CLUNK.**
 | file | who | line | delivery |
 |---|---|---|---|
 | `kyle-brief` | KYLE | No bumping. No blocking. And I've got the button. | South London teen, 17, a flat bored monotone, a slight pause before "And I've got the button" |
-| `daz-sorry` | DAZ | Sorry, Maisie. Racing's racing. | Essex dad, 40s, loud and matey, fake apologetic with a grin in it |
+| `daz-think` | DAZ (thought) | [whispers] Five kids. Two laps. [menacing] No mercy. | his inner voice: a low whisper with a little reverb |
 | `daz-pole` | DAZ | Daddy's on POLE! | a triumphant bellow, a man who thinks he's in Formula 1 |
 | `daz-getin` | DAZ | GET IN! GET IIIIN! | a raw, animal, voice-cracking roar of pure joy, the loudest thing in the film |
 | `daz-daddy` | DAZ | WHO'S THE DADDY?! WHO'S THE DADDY?! | a chest-beating football-terrace roar, completely out of control |

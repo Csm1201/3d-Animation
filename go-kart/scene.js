@@ -137,7 +137,7 @@ Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 20, bottom: -20, n
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
 sun.position.set(SUN_DIR.x * 40, SUN_DIR.y * 40, SUN_DIR.z * 40); sun.target.position.set(0, 0, -2);
 scene.add(sun, sun.target);
-if (params.has("dbg")) window.DBG = { bloom, ao, scene, sun, hemi, renderer };
+if (params.has("dbg")) window.DBG = { bloom, ao, scene, sun, hemi, renderer, composer, camera };
 
 {
   // image-based light: a dim grey box with a bright ceiling band (the strip lights)
@@ -152,6 +152,7 @@ if (params.has("dbg")) window.DBG = { bloom, ao, scene, sun, hemi, renderer };
 // s = 0 at the start of the main straight (-14, -6); karts run +x along it. Start/finish line at x = 0 (s = 14).
 // Hairpin East (centre 14, 0, r 6), back straight along z = +6 running -x with the chicane, Hairpin West.
 // Positive lateral offset = the inside of the loop.
+const CHIC_A = 1.2, CHIC_S0 = 8.0, CHIC_S1 = 20.25; // chicane bulge and its span past Hairpin East's exit
 const TRACK = (() => {
   const raw = [];
   const R = 6, push = (x, z) => raw.push([x, z]);
@@ -160,15 +161,17 @@ const TRACK = (() => {
   for (let a = -PI / 2; a < PI / 2; a += 0.05 / R) push(14 + R * Math.cos(a), R * Math.sin(a));
   mk.push(raw.length);
   for (let x = 14; x > -14; x -= 0.05) {
-    const u = clamp((3 - x) / 6); // chicane between x = 3 and x = -3: a smooth kick toward +z and back
-    push(x, 6 + 1.5 * Math.sin(PI * u) ** 2);
+    const u = clamp((6 - x) / 12); // chicane between x = 6 and x = -6: a smooth kick toward +z and back
+    push(x, 6 + CHIC_A * Math.sin(PI * u) ** 2);
   }
   mk.push(raw.length);
   for (let a = -PI / 2; a < PI / 2; a += 0.05 / R) push(-14 - R * Math.cos(a), -R * Math.sin(a));
   mk.push(raw.length);
   const n = raw.length, cum = new Float32Array(n + 1);
   for (let i = 1; i <= n; i++) { const a = raw[i - 1], b = raw[i % n]; cum[i] = cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]); }
-  return { raw, cum, L: cum[n], n, marks: mk.map((i) => cum[i]) };
+  const head = new Float32Array(2 * n);
+  for (let i = 0; i < n; i++) { const a = raw[(i + n - 6) % n], b = raw[(i + 6) % n]; let hx = b[0] - a[0], hz = b[1] - a[1]; const l = Math.hypot(hx, hz); head[2 * i] = hx / l; head[2 * i + 1] = hz / l; }
+  return { raw, cum, L: cum[n], n, head, marks: mk.map((i) => cum[i]) };
 })();
 const LAP = TRACK.L, LINE_S = 14;
 const _tr = { x: 0, z: 0, hx: 1, hz: 0, yaw: PI / 2 };
@@ -178,8 +181,8 @@ function trackAt(s, off = 0, out = {}) {
   let lo = 0, hi = n;
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= s) lo = m; else hi = m; }
   const a = raw[lo], b = raw[(lo + 1) % n], u = (s - cum[lo]) / Math.max(1e-6, cum[lo + 1] - cum[lo]);
-  const a2 = raw[(lo + n - 4) % n], b2 = raw[(lo + 5) % n];
-  let hx = b2[0] - a2[0], hz = b2[1] - a2[1]; const hl = Math.hypot(hx, hz); hx /= hl; hz /= hl;
+  const H = TRACK.head, i0 = lo % n, i1 = (lo + 1) % n;   // per-vertex headings, interpolated: no stepping on curves
+  let hx = lerp(H[2 * i0], H[2 * i1], u), hz = lerp(H[2 * i0 + 1], H[2 * i1 + 1], u); const hl = Math.hypot(hx, hz); hx /= hl; hz /= hl;
   out.x = lerp(a[0], b[0], u) - hz * off; out.z = lerp(a[1], b[1], u) + hx * off;
   out.hx = hx; out.hz = hz; out.yaw = Math.atan2(hx, hz);
   return out;
@@ -222,11 +225,27 @@ const W = {};
   }
 
   // ── the track ──
+  // asphalt in track space: u runs along the lap (5 m per tile), v across the 5 m width.
+  // aggregate grain, a dark rubbered racing line down the middle, and the odd skid streak
   const asphalt = (() => {
-    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const R = rng(4);
-    g.fillStyle = '#1d1e21'; g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 4000; i++) { const v = 30 + R() * 40 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(R() * 256, R() * 256, 1.5, 1.5); }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'); const R = rng(4);
+    g.fillStyle = '#26282d'; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 14000; i++) { const v = 34 + R() * 46 | 0; g.fillStyle = `rgba(${v},${v},${v + 3},0.9)`; g.fillRect(R() * 512, R() * 512, 1 + R() * 1.6, 1 + R() * 1.6); }
+    // the rubbered line: a soft dark band across v ~ 0.35..0.65
+    const gr = g.createLinearGradient(0, 0, 0, 512);
+    gr.addColorStop(0.0, 'rgba(10,10,12,0)'); gr.addColorStop(0.3, 'rgba(10,10,12,0)'); gr.addColorStop(0.42, 'rgba(10,10,12,0.42)');
+    gr.addColorStop(0.58, 'rgba(10,10,12,0.42)'); gr.addColorStop(0.7, 'rgba(10,10,12,0)'); gr.addColorStop(1, 'rgba(10,10,12,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+    // skid streaks: pairs of thin dark lines running along u
+    for (let i = 0; i < 7; i++) {
+      const y = 120 + R() * 270, x0 = R() * 512, L = 90 + R() * 200, a = 0.18 + R() * 0.2, wob = (R() - 0.5) * 30;
+      for (const dy of [0, 22]) {
+        g.strokeStyle = `rgba(6,6,8,${a})`; g.lineWidth = 5; g.beginPath();
+        for (let k = 0; k <= 12; k++) { const x = x0 + (k / 12) * L, yy = y + dy + wob * Math.sin(k / 12 * PI); k ? g.lineTo(x % 512, yy) : g.moveTo(x % 512, yy); if (x % 512 < (x0 + ((k - 1) / 12) * L) % 512) { g.stroke(); g.beginPath(); g.moveTo(x % 512, yy); } }
+        g.stroke();
+      }
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
   })();
   const ribbon = (o0, o1, y, mat, step = 0.25, s0 = 0, s1 = LAP) => {
     const pos = [], uv = [], idx = [];
@@ -242,7 +261,7 @@ const W = {};
     geo.setIndex(idx); geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; scene.add(m); return m;
   };
-  const asphaltM = new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.78, side: THREE.DoubleSide });
+  const asphaltM = new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.62, side: THREE.DoubleSide });
   ribbon(-2.5, 2.5, 0.01, asphaltM);
   const lineM = new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.6, side: THREE.DoubleSide });
   ribbon(-2.48, -2.36, 0.014, lineM); ribbon(2.36, 2.48, 0.014, lineM);
@@ -252,7 +271,7 @@ const W = {};
   const [HE0, HE1, BS1, HW1] = TRACK.marks;
   W.S = { HE0, HE1, BS1, HW1 };
   kerbs(HE0 - 1, HE1 + 1, 2.75); kerbs(BS1 - 1, HW1 + 1, 2.75);
-  kerbs(HE1 + 10.5, HE1 + 17.8, 2.75); kerbs(HE1 + 10.5, HE1 + 17.8, -2.75);
+  kerbs(HE1 + CHIC_S0 - 0.5, HE1 + CHIC_S1 + 0.5, 2.75); kerbs(HE1 + CHIC_S0 - 0.5, HE1 + CHIC_S1 + 0.5, -2.75);
   // the chequered start/finish strip at x = 0
   const chk = (() => {
     const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d');
@@ -261,8 +280,33 @@ const W = {};
   })();
   mesh(scene, new THREE.PlaneGeometry(5.0, 0.6), new THREE.MeshStandardMaterial({ map: chk, roughness: 0.6 }), [0, 0.016, -6], [-PI / 2, 0, PI / 2]).castShadow = false;
   W.chk = chk;
+  // painted grid boxes: a white bracket ahead of each of the six slots
+  {
+    const gm = new THREE.MeshStandardMaterial({ color: 0xf0f0ea, roughness: 0.6 }), pa = {}, pb = {};
+    const bar = (s0, o0, s1, o1) => { trackAt(s0, o0, pa); trackAt(s1, o1, pb); const dx = pb.x - pa.x, dz = pb.z - pa.z, L = Math.hypot(dx, dz);
+      mesh(scene, boxG(0.07, 0.006, L + 0.07), gm, [(pa.x + pb.x) / 2, 0.016, (pa.z + pb.z) / 2], [0, Math.atan2(dx, dz), 0]).castShadow = false; };
+    for (const sg of [5, 8, 11]) for (const o of [-1, 1]) {
+      const f = sg + 1.0; bar(f, o - 0.5, f, o + 0.5); bar(f, o - 0.5, f - 0.45, o - 0.5); bar(f, o + 0.5, f - 0.45, o + 0.5);
+    }
+  }
+  // advert boards (bold colour blocks and shapes, no words) on the pit wall and the hall walls
+  const advert = (i) => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
+    const P = [['#e8262f', '#ffd21f'], ['#1f5fd0', '#ffffff'], ['#18a558', '#f4f4f4'], ['#ff7a12', '#1d1d22'], ['#8a3cc8', '#ffd21f'], ['#111317', '#2ad1e8']][i % 6];
+    g.fillStyle = P[0]; g.fillRect(0, 0, 256, 64); g.fillStyle = P[1];
+    if (i % 3 === 0) { g.beginPath(); g.arc(40, 32, 20, 0, 7); g.fill(); g.fillRect(76, 24, 150, 16); }
+    else if (i % 3 === 1) { for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(20 + k * 40, 58); g.lineTo(44 + k * 40, 6); g.lineTo(58 + k * 40, 6); g.lineTo(34 + k * 40, 58); g.fill(); } }
+    else { g.fillRect(14, 12, 40, 40); g.fillStyle = P[0]; g.fillRect(24, 22, 20, 20); g.fillStyle = P[1]; g.fillRect(70, 16, 120, 12); g.fillRect(70, 36, 80, 12); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 });
+  };
+  const ADS = [0, 1, 2, 3, 4, 5].map(advert);
+  let ai = 0;
+  for (const [x0, x1] of [[-21.5, -11.2], [-8.8, -0.5], [9.9, 21.5]])        // pit wall, track side (z = -8.59)
+    for (let x = x0; x + 1.9 <= x1; x += 2.1) mesh(scene, new THREE.PlaneGeometry(1.9, 0.5), ADS[ai++ % 6], [x + 0.95, 0.45, -8.59]).castShadow = false;
+  for (let x = -22; x <= 20; x += 4.4) mesh(scene, new THREE.PlaneGeometry(4.0, 1.0), ADS[ai++ % 6], [x + 2, 2.2, 15.34], [0, PI, 0]).castShadow = false; // far wall
+  for (const sx of [-1, 1]) for (let z = -6; z <= 12; z += 4.6) mesh(scene, new THREE.PlaneGeometry(4.2, 1.0), ADS[ai++ % 6], [sx * 24.84, 2.2, z], [0, -sx * PI / 2, 0]).castShadow = false;
   // two orange cones at the chicane
-  W.cones = [[HE1 + 12.2, -2.2], [HE1 + 16.0, 2.2]].map(([s, off]) => {
+  W.cones = [[HE1 + 10.0, -2.2], [HE1 + 14.1, 2.45]].map(([s, off]) => {
     const p = trackAt(s, off, {}); const g = new THREE.Group(); g.position.set(p.x, 0, p.z); scene.add(g);
     mesh(g, new THREE.ConeGeometry(0.13, 0.42, 14), std(0xff6a10, 0.5), [0, 0.23, 0]);
     mesh(g, boxG(0.3, 0.03, 0.3), std(0xff6a10, 0.5), [0, 0.015, 0]);
@@ -377,6 +421,7 @@ function makePerson(o) {
   const skin = new THREE.MeshPhysicalMaterial({ color: o.skin, roughness: 0.52, sheen: 0.25, sheenColor: new THREE.Color(0xffb69a) });
   const top = fabric(o.top, 0.8), bottom = fabric(o.bottom, 0.85), shoe = std(o.shoe, 0.35, 0.1);
   r.skinMat = skin;
+  const face = skin.clone(); r.faceMat = face; r.faceBase = new THREE.Color(o.skin); // the head gets its own copy so it can flush
   const handM = o.gloves ? std(o.gloves, 0.45) : skin, armM = o.longSleeves ? top : skin;
   const hairM = std(o.hair, 0.85);
   const M = o.muscle || 0; // 0 = regular guy, 1 = absolute unit
@@ -394,13 +439,13 @@ function makePerson(o) {
     for (const s of [-1, 1]) mesh(spine, sphG(0.12), top, [s * 0.13, tH - 0.13, 0.14], [0, 0, 0], [1.2, 0.85, 0.6]);
   }
   // neck + head
-  const neck = mesh(spine, new THREE.CylinderGeometry(0.055 + 0.04 * M, 0.06 + 0.05 * M, 0.12, 10), skin, [0, tH + 0.06, 0]);
+  const neck = mesh(spine, new THREE.CylinderGeometry(0.055 + 0.04 * M, 0.06 + 0.05 * M, 0.12, 10), face, [0, tH + 0.06, 0]);
   neck.castShadow = true;
   const head = new THREE.Group(); head.position.set(0, tH + 0.12, 0); spine.add(head); r.head = head;
   const hR = 0.12;
-  mesh(head, sphG(hR, 24, 18), skin, [0, hR, 0], [0, 0, 0], [1, 1.08, 1.02]);
-  mesh(head, sphG(0.022), skin, [0, hR - 0.005, hR + 0.005]); // nose
-  for (const s of [-1, 1]) mesh(head, sphG(0.025), skin, [s * hR, hR, 0], [0, 0, 0], [0.5, 1, 0.8]); // ears
+  mesh(head, sphG(hR, 24, 18), face, [0, hR, 0], [0, 0, 0], [1, 1.08, 1.02]);
+  mesh(head, sphG(0.022), face, [0, hR - 0.005, hR + 0.005]); // nose
+  for (const s of [-1, 1]) mesh(head, sphG(0.025), face, [s * hR, hR, 0], [0, 0, 0], [0.5, 1, 0.8]); // ears
   const white = std(0xffffff, 0.3), black = std(0x111111, 0.3);
   r.eyes = []; r.brows = [];
   for (const s of [-1, 1]) {
@@ -412,15 +457,20 @@ function makePerson(o) {
     r.eyes.push(eye);
     const brow = mesh(head, boxG(0.055, 0.013, 0.012), o.browColor ? std(o.browColor, 0.9) : hairM, [s * 0.047, hR + 0.065, hR - 0.0]);
     if (o.bushy) brow.scale.set(1.35, 2.6, 2.2);
-    brow.userData.side = s; r.brows.push(brow);
+    brow.userData.side = s; brow.userData.y = brow.position.y; r.brows.push(brow);
     if (o.lashes) for (const k of [-1, 0, 1]) mesh(eye, boxG(0.004, 0.02, 0.004), black, [k * 0.012, 0.03, 0.012], [0, 0, -k * 0.4]);
   }
   if (o.lids) {
     // heavy upper lids (half-lidded look); r.lids[i].scale.y opens/closes them
     r.lids = [-1, 1].map((s) => { const g = new THREE.Group(); g.position.set(s * 0.045, hR + 0.025, hR - 0.02); head.add(g);
-      mesh(g, new THREE.SphereGeometry(0.029, 14, 8, 0, 2 * PI, 0, PI / 2), skin, [0, 0, 0], [-0.55, 0, 0]); return g; });
+      mesh(g, new THREE.SphereGeometry(0.029, 14, 8, 0, 2 * PI, 0, PI / 2), face, [0, 0, 0], [-0.55, 0, 0]); return g; });
   }
-  r.mouth = mesh(head, boxG(0.06, 0.014, 0.014), std(o.lips || 0x7a2a2a, 0.4), [0, hR - 0.05, hR - 0.005]);
+  // mouth: a lip line that bends into a smile or a frown, and a dark opening (with teeth) behind it
+  const mg = new THREE.Group(); mg.position.set(0, hR - 0.05, hR - 0.012); head.add(mg); r.mouth = mg;
+  r.lipS = new THREE.Group(); r.lipS.position.z = 0.012; mg.add(r.lipS); // scaled after the arc is rotated
+  r.lip = mesh(r.lipS, new THREE.TorusGeometry(0.026, 0.0062, 6, 20, LIP_A), std(o.lips || 0x7a2a2a, 0.4));
+  r.hole = mesh(mg, sphG(0.022, 16, 10), std(0x3a0c10, 0.7), [0, 0, 0.006]);
+  r.teeth = mesh(mg, boxG(0.032, 0.007, 0.006), std(0xf4f1ea, 0.4), [0, -0.004, 0.013]);
   // hair
   if (o.hairStyle === 'big') {
     mesh(head, sphG(0.17, 20, 14), hairM, [0, hR + 0.05, -0.05], [0, 0, 0], [1.15, 1.0, 1.0]);
@@ -554,8 +604,20 @@ function makePerson(o) {
 
 // ───────────── poses (plain objects that can be blended) ─────────────
 const J = ['spineX', 'spineY', 'spineZ', 'headX', 'headY', 'headZ', 'aLX', 'aLY', 'aLZ', 'eLX', 'eLZ', 'aRX', 'aRY', 'aRZ', 'eRX', 'eRZ',
-  'lLX', 'lLZ', 'kL', 'fL', 'lRX', 'lRZ', 'kR', 'fR', 'hipDrop', 'brow', 'mouth', 'eyeS'];
+  'lLX', 'lLZ', 'kL', 'fL', 'lRX', 'lRZ', 'kR', 'fR', 'hipDrop', 'brow', 'mouth', 'eyeS', 'smile', 'browUp', 'squint', 'flush'];
 const P0 = () => Object.fromEntries(J.map((k) => [k, 0]));
+const FLUSH = new THREE.Color(0xd8282a), LIP_A = 0.75 * PI, LIP_R = 0.026, LIP_C = Math.cos(LIP_A / 2); // lip arc: corners sit LIP_C·R from its middle
+// expressions, mixed into a pose with mix(p, w, EXP.name)
+const EXP = {
+  grin: { smile: 1, mouth: 0.22, squint: 0.25 }, laugh: { smile: 1, mouth: 0.7, squint: 0.55, browUp: 0.3 },
+  smug: { smile: 0.6, brow: 0.3, squint: 0.4 }, happy: { smile: 0.85, mouth: 0.12, browUp: 0.25 },
+  shock: { browUp: 1, eyeS: 0.3, mouth: 0.6, smile: -0.2, brow: -0.2 }, angry: { brow: 1, smile: -0.75, squint: 0.35, flush: 0.45 },
+  rage: { brow: 1, smile: -0.6, mouth: 0.5, squint: 0.3, flush: 0.85 }, determined: { brow: 0.75, smile: -0.2, squint: 0.5 },
+  sad: { brow: -0.85, smile: -0.8, browUp: 0.35 }, annoyed: { brow: 0.5, smile: -0.5, squint: 0.3 },
+  flat: { smile: -0.2, squint: 0.45, brow: 0.1 }, disgust: { brow: 0.6, smile: -0.85, squint: 0.85 },
+  wince: { brow: -0.6, smile: -0.55, squint: 0.75 }, joy: { smile: 1, mouth: 0.85, browUp: 0.6, flush: 1 },
+  worried: { brow: -0.7, smile: -0.35, browUp: 0.4 }, excited: { smile: 1, mouth: 0.45, browUp: 0.6, eyeS: 0.12 },
+};
 const P = {
   stand: () => ({ ...P0(), aLZ: 0.1, aRZ: -0.1, eLX: -0.15, eRX: -0.15 }),
   sit: () => ({ ...P0(), lLX: -PI / 2, lRX: -PI / 2, kL: PI / 2, kR: PI / 2, aLX: -0.95, aRX: -0.95, eLX: -0.55, eRX: -0.55, aLZ: 0.12, aRZ: -0.12 }),
@@ -586,9 +648,24 @@ function applyPose(r, p) {
   // hips height keeps the lowest foot on the ground for standing / crouching poses
   r.hips.position.y = hipsAuto(r, p);
   // face: brow > 0 angry, < 0 worried; mouth 0..1 open; eyeS = eye scale bump
-  for (const b of r.brows) b.rotation.z = b.userData.side * p.brow * 0.45;
-  r.mouth.scale.set(1 - 0.3 * p.mouth, 1 + 4 * p.mouth, 1);
-  for (const e of r.eyes) e.scale.setScalar(1 + p.eyeS);
+  // smile: -1 frown .. +1 grin; browUp: surprise; squint: narrowed eyes; flush: red face (rage or joy)
+  for (const b of r.brows) { b.rotation.z = b.userData.side * p.brow * 0.45; b.position.y = b.userData.y + 0.02 * p.browUp - 0.006 * Math.max(0, p.brow); }
+  const sm = clamp(p.smile, -1, 1), op = clamp(p.mouth, 0, 1.2), sy = 0.1 + 0.9 * Math.abs(sm), wx = 1 + 0.2 * Math.max(0, sm) - 0.12 * op;
+  r.lipS.scale.set(wx, 1, 1);
+  if (sm >= 0) { // ∪: corners up at the mouth line, the lower lip drops as the jaw opens
+    const s2 = sy + 0.7 * op;
+    r.lip.rotation.z = -PI / 2 - LIP_A / 2; r.lipS.scale.y = s2; r.lipS.position.y = LIP_C * LIP_R * s2 + 0.003 * sm;
+    const span = Math.max((1 - LIP_C) * LIP_R * s2, 0.03 * op) * clamp(op * 4);
+    r.hole.scale.set(wx * Math.sin(LIP_A / 2) * LIP_R / 0.022 * 0.95, Math.max(0.01, span / 2 / 0.022), 0.45); r.hole.position.y = -span / 2 + 0.003 * sm;
+  } else {       // ∩: corners down, the opening hangs below the upper lip
+    r.lip.rotation.z = PI / 2 - LIP_A / 2; r.lipS.scale.y = sy; r.lipS.position.y = -LIP_C * LIP_R * sy - 0.002;
+    const span = 0.034 * op;
+    r.hole.scale.set(wx * 0.95, Math.max(0.01, span / 2 / 0.022), 0.45); r.hole.position.y = -0.002 - span / 2;
+  }
+  r.hole.visible = op > 0.02;
+  r.teeth.visible = op > 0.15 && sm > -0.3; r.teeth.position.y = r.hole.position.y + r.hole.scale.y * 0.022 - 0.0045; r.teeth.scale.x = r.hole.scale.x * 0.8;
+  for (const e of r.eyes) e.scale.set(1 + p.eyeS, (1 + p.eyeS) * (1 - 0.6 * clamp(p.squint)), 1 + p.eyeS);
+  r.faceMat.color.copy(r.faceBase).lerp(FLUSH, 0.55 * clamp(p.flush));
 }
 function placeRoot(r, x, y, z, yaw) { r.root.position.set(x, y, z); r.root.rotation.set(0, yaw, 0); }
 const FACE_PX = PI / 2, FACE_NX = 3 * PI / 2, FACE_NZ = PI;
@@ -626,7 +703,7 @@ addHelmet(daz, 0xd8a521, true);
 addHelmet(maisie, 0xe85a9a);
 kids.forEach((k) => addHelmet(k, k.col));
 // Daz: goatee, belly, sponsor patches, short hair (shown when the helmet comes off)
-mesh(daz.head, boxG(0.05, 0.045, 0.03), std(0x5a3a22, 0.9), [0, 0.12 - 0.085, 0.112]);
+mesh(daz.head, sphG(0.026, 12, 10), std(0x5a3a22, 0.9), [0, 0.12 - 0.105, 0.098], [0, 0, 0], [0.9, 1.1, 0.8]); // goatee, under the mouth
 mesh(daz.spine, sphG(0.2, 18, 12), std(0x18181b, 0.8), [0, 0.18, 0.06], [0, 0, 0], [1.05, 1.0, 0.95]);
 {
   const R = rng(31), cols = [0xe0202a, 0xf2c018, 0x1f8fe0, 0xf4f4f4, 0x2ab04a, 0xff7a12];
@@ -655,25 +732,59 @@ mesh(mum.spine, boxG(0.03, 0.4, 0.02), std(0x5a2038, 0.8), [0, 0.24, 0.12]);
 // ───────────── karts ─────────────
 function makeKart(color) {
   const g = new THREE.Group(); scene.add(g);
-  const body = new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.2 });
-  const blk = std(0x141414, 0.7), steelM = std(0x9aa0a8, 0.35, 0.8);
-  mesh(g, boxG(0.82, 0.05, 1.45), steelM, [0, 0.1, 0]);
-  mesh(g, rboxG(0.6, 0.18, 0.5, 0.08), body, [0, 0.2, 0.52]);                      // nose pod
-  mesh(g, sphG(0.26, 18, 12), body, [0, 0.17, 0.72], [0, 0, 0], [1.2, 0.5, 0.6]);    // rounded front
-  for (const s of [-1, 1]) mesh(g, rboxG(0.16, 0.16, 0.8, 0.06), body, [s * 0.36, 0.2, -0.05]); // side pods
-  mesh(g, rboxG(0.42, 0.42, 0.12, 0.05), blk, [0, 0.33, -0.35], [-0.25, 0, 0]);    // seat back
-  mesh(g, boxG(0.4, 0.06, 0.36), blk, [0, 0.16, -0.2]);                             // seat pan
-  mesh(g, new THREE.CylinderGeometry(0.03, 0.03, 0.9, 8), blk, [0, 0.16, -0.78], [0, 0, PI / 2]); // rear bumper
-  mesh(g, new THREE.CylinderGeometry(0.018, 0.018, 0.4, 8), blk, [0, 0.33, 0.33], [-0.95, 0, 0]);  // column
+  const body = new THREE.MeshPhysicalMaterial({ color, roughness: 0.25, clearcoat: 1.0, clearcoatRoughness: 0.12 });
+  const dark = new THREE.Color(color).multiplyScalar(0.28);
+  const trim = std(dark.getHex(), 0.4), white = std(0xf4f4f0, 0.35);
+  const blk = std(0x141414, 0.7), rub = std(0x1a1a1c, 0.9), steelM = std(0xb4bac2, 0.25, 0.9);
+  // chassis: tube frame + floor tray
+  mesh(g, boxG(0.7, 0.03, 1.3), std(0x2a2c30, 0.5, 0.6), [0, 0.085, 0]);
+  for (const s of [-1, 1]) mesh(g, new THREE.CylinderGeometry(0.018, 0.018, 1.36, 8), steelM, [s * 0.36, 0.1, 0], [PI / 2, 0, 0]);
+  for (const z of [0.5, -0.52]) mesh(g, new THREE.CylinderGeometry(0.016, 0.016, 1.0, 8), steelM, [0, 0.11, z], [0, 0, PI / 2]);
+  // sculpted nose fairing: a squashed half-capsule with a contrasting chin spoiler
+  mesh(g, rboxG(0.64, 0.17, 0.42, 0.08), body, [0, 0.19, 0.56]);
+  mesh(g, sphG(0.3, 24, 14), body, [0, 0.18, 0.76], [0, 0, 0], [1.08, 0.42, 0.55]);
+  mesh(g, rboxG(0.78, 0.05, 0.16, 0.02), trim, [0, 0.09, 0.86]);                   // front spoiler
+  mesh(g, new THREE.CircleGeometry(0.085, 24), white, [0, 0.265, 0.7], [-1.1, 0, 0]); // number roundel
+  mesh(g, new THREE.RingGeometry(0.085, 0.1, 24), trim, [0, 0.266, 0.7], [-1.1, 0, 0]);
+  mesh(g, rboxG(0.5, 0.2, 0.08, 0.03), body, [0, 0.3, 0.38], [-0.4, 0, 0]);          // dash panel
+  // side pods with a racing stripe
+  for (const s of [-1, 1]) {
+    mesh(g, rboxG(0.15, 0.15, 0.78, 0.065), body, [s * 0.37, 0.19, -0.04]);
+    mesh(g, boxG(0.005, 0.035, 0.66), white, [s * 0.447, 0.21, -0.04]);
+    mesh(g, boxG(0.005, 0.012, 0.66), trim, [s * 0.447, 0.18, -0.04]);
+  }
+  // big plastic rear bumper
+  mesh(g, rboxG(0.98, 0.12, 0.14, 0.05), trim, [0, 0.15, -0.8]);
+  mesh(g, boxG(0.9, 0.02, 0.02), white, [0, 0.19, -0.875]);
+  // bucket seat with a padded rim
+  mesh(g, rboxG(0.44, 0.46, 0.1, 0.05), blk, [0, 0.34, -0.36], [-0.28, 0, 0]);
+  mesh(g, new THREE.TorusGeometry(0.2, 0.03, 8, 20, PI), std(0x262628, 0.8), [0, 0.47, -0.4], [-0.28, 0, 0]);
+  mesh(g, rboxG(0.42, 0.08, 0.36, 0.035), blk, [0, 0.15, -0.2]);
+  // engine on the left behind the seat, exhaust out the right; fuel tank up front
+  mesh(g, rboxG(0.2, 0.2, 0.22, 0.04), std(0x5c6068, 0.4, 0.6), [-0.24, 0.24, -0.6]);
+  mesh(g, new THREE.CylinderGeometry(0.07, 0.07, 0.04, 14), std(0x9a1b1b, 0.5), [-0.36, 0.26, -0.6], [0, 0, PI / 2]);
+  mesh(g, new THREE.CylinderGeometry(0.035, 0.03, 0.26, 10), steelM, [0.2, 0.2, -0.66], [PI / 2, 0, 0]);
+  mesh(g, new THREE.CylinderGeometry(0.05, 0.05, 0.1, 10), steelM, [0.2, 0.2, -0.82], [PI / 2, 0, 0]);
+  // column + wheel
+  mesh(g, new THREE.CylinderGeometry(0.018, 0.018, 0.4, 8), blk, [0, 0.33, 0.33], [-0.95, 0, 0]);
   const wheel = new THREE.Group(); wheel.position.set(0, 0.46, 0.22); wheel.rotation.x = -1.0; g.add(wheel);
-  mesh(wheel, new THREE.TorusGeometry(0.13, 0.018, 8, 22), blk);
+  mesh(wheel, new THREE.TorusGeometry(0.13, 0.02, 8, 24), blk);
   mesh(wheel, boxG(0.24, 0.03, 0.02), blk);
+  mesh(wheel, new THREE.CylinderGeometry(0.035, 0.035, 0.025, 12), std(color, 0.4), [0, 0, 0.005], [PI / 2, 0, 0]);
+  // tyres: lathed rounded-shoulder profile, coloured rims
+  const rimM = std(color, 0.3, 0.5);
   const wheels = [];
   for (const [x, z, r, w] of [[-0.48, 0.5, 0.12, 0.13], [0.48, 0.5, 0.12, 0.13], [-0.5, -0.52, 0.135, 0.2], [0.5, -0.52, 0.135, 0.2]]) {
     const wg = new THREE.Group(); wg.position.set(x, r, z); g.add(wg);
-    mesh(wg, new THREE.CylinderGeometry(r, r, w, 18), blk, [0, 0, 0], [0, 0, PI / 2]);
-    mesh(wg, new THREE.CylinderGeometry(r * 0.55, r * 0.55, w + 0.01, 10), std(0xc8ccd2, 0.3, 0.8), [0, 0, 0], [0, 0, PI / 2]);
-    mesh(wg, boxG(w + 0.02, 0.03, r * 1.2), std(0x8a8e96, 0.4, 0.7), [0, 0, 0]); // spoke so the spin reads
+    const pts = [], h = w / 2, ri = r * 0.6, sh = 0.03;
+    pts.push(new THREE.Vector2(ri, -h));
+    for (let i = 0; i <= 6; i++) { const a = -PI / 2 + (i / 6) * PI / 2; pts.push(new THREE.Vector2(r - sh + sh * Math.cos(a), -h + sh + sh * Math.sin(a))); }
+    for (let i = 0; i <= 6; i++) { const a = (i / 6) * PI / 2; pts.push(new THREE.Vector2(r - sh + sh * Math.cos(a), h - sh + sh * Math.sin(a))); }
+    pts.push(new THREE.Vector2(ri, h));
+    mesh(wg, new THREE.LatheGeometry(pts, 26), rub, [0, 0, 0], [0, 0, PI / 2]);
+    mesh(wg, new THREE.CylinderGeometry(ri, ri, w - 0.02, 18), rimM, [0, 0, 0], [0, 0, PI / 2]);
+    mesh(wg, new THREE.CylinderGeometry(ri * 0.35, ri * 0.35, w + 0.01, 10), steelM, [0, 0, 0], [0, 0, PI / 2]);
+    for (const k of [0, 1]) mesh(wg, boxG(w + 0.004, 0.022, ri * 1.7), steelM, [0, 0, 0], [k * PI / 2, 0, 0]); // spokes so the spin reads
     wheels.push({ g: wg, r, front: z > 0 });
   }
   return { g, wheel, wheels, body };
@@ -684,16 +795,21 @@ const K = {
 };
 
 // ───────────── the race: every kart's distance along the track is precomputed by integration ─────────────
+// Daz starts on the back row and carves through the field, hitting every kid on the way:
+// Purple (launch), Orange (rear-ended into Hairpin East), Blue (into the tyres), Yellow (side-swiped out of the chicane),
+// Maisie (squeezed against the pit wall in front of Kyle), then Purple again as he laps her.
 const T0 = 13.6, FIN = 30.3, FINISH_S = LINE_S + 2 * LAP;
 const DT = 1 / 200, TMAX = 62, NT = Math.ceil((TMAX - 10) / DT) + 1;
 const ti = (t) => (t - 10) / DT;
 function tab(arr, t) { const x = clamp(ti(t), 0, NT - 1), i = Math.floor(x), u = x - i; return i >= NT - 1 ? arr[NT - 1] : lerp(arr[i], arr[i + 1], u); }
+const [HE0_, HE1_] = TRACK.marks;
 function cornerAt(s) {
   const m = ((s % LAP) + LAP) % LAP, [HE0, HE1, BS1, HW1] = TRACK.marks;
   const c = (a, b) => sseg(m, a - 4, a + 1) * (1 - sseg(m, b - 1, b + 3));
-  return { hair: Math.max(c(HE0, HE1), c(BS1, HW1)), chic: c(HE1 + 10.5, HE1 + 17.5) };
+  const cw = (a, b) => { const mm = m < 20 ? m + LAP : m; return sseg(mm, a - 4, a + 1) * (1 - sseg(mm, b - 1, b + 3)); }; // Hairpin West exits across the lap wrap
+  return { hair: Math.max(c(HE0, HE1), cw(BS1, HW1)), chic: c(HE1 + CHIC_S0, HE1 + CHIC_S1) };
 }
-const vAt = (s, V) => { const c = cornerAt(s); return V * (1 - 0.3 * c.hair - 0.1 * c.chic); };
+const vAt = (s, V) => { const c = cornerAt(s); return V * (1 - 0.3 * c.hair - 0.08 * c.chic); };
 function integrate(s0, V, f) {
   const a = new Float32Array(NT); let s = s0;
   for (let i = 0; i < NT; i++) {
@@ -702,31 +818,60 @@ function integrate(s0, V, f) {
   }
   return a;
 }
-const TAP_T = 24.3; // he runs into the back of Purple, lifts, then swerves past
-const dazDip = (t) => (1 - 0.5 * sseg(t, 25.1, 25.5) * (1 - sseg(t, 26.6, 27.2))) * (1 - 0.7 * sseg(t, TAP_T - 0.06, TAP_T + 0.04) * (1 - sseg(t, TAP_T + 0.4, TAP_T + 0.75))); // turning round to gloat
 const crossT = (arr, sTarget) => { for (let i = 1; i < NT; i++) if (arr[i] >= sTarget) return 10 + (i - 1 + (sTarget - arr[i - 1]) / Math.max(1e-6, arr[i] - arr[i - 1])) * DT; return 1e9; };
-// solve the racing speed so Daz crosses the line at FIN
-let VRACE = 12;
-{ let lo = 8, hi = 18; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (crossT(integrate(11, m, dazDip), FINISH_S) > FIN) lo = m; else hi = m; } VRACE = (lo + hi) / 2; }
-const S_NOM = integrate(11, VRACE, () => 1);
-const S_DAZ0 = integrate(11, VRACE, dazDip);
-const dazLagFin = FIN - crossT(S_NOM, FINISH_S);
-// Maisie runs the nominal line with a lag: she falls back early, then reels him in on the last hairpin
-const maisieLag = (t) => keys([[T0, 0.02], [16, 0.5], [24.6, 1.15], [26.6, 1.15], [28.7, dazLagFin + 0.06], [FIN + 1, dazLagFin + 0.1]], t, true);
-const S_MAI0 = new Float32Array(NT); for (let i = 0; i < NT; i++) { const t = 10 + i * DT; S_MAI0[i] = tab(S_NOM, t - maisieLag(t)); }
-// key moments, from Daz's own run
-const T_HIT = crossT(S_DAZ0, TRACK.marks[0] + 5.5);                      // Blue, outside him into Hairpin East (lap 1)
-const T_CHIC = crossT(S_DAZ0, TRACK.marks[1] + 14.2);                    // the chicane he cuts (lap 1)
-const T_TAP = TAP_T;                                                    // he catches Purple (lap 2, Hairpin East exit)
-// Blue: quick off the line, alongside Daz by the hit; stalled on the tyres; then a steady 0.9
-function solve(fn, lo, hi, target) { for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (fn(m) < target) lo = m; else hi = m; } return (lo + hi) / 2; }
-const BLUE_STALL = [T_HIT + 0.25, T_HIT + 1.9];
-const blueF = (fb) => (t) => t < BLUE_STALL[0] ? fb : t < BLUE_STALL[1] ? Math.max(0, 1 - (t - BLUE_STALL[0]) / 0.3) * fb : 0.9 * smooth((t - BLUE_STALL[1]) / 0.9);
-const FB = solve((fb) => tab(integrate(8.0, VRACE, blueF(fb)), T_HIT), 0.8, 1.5, tab(S_DAZ0, T_HIT) - 0.25);
-const S_BLUE0 = integrate(8.0, VRACE, blueF(FB));
-const S_YEL0 = integrate(8.0, VRACE, () => 0.87), S_ORA0 = integrate(5.0, VRACE, () => 0.82);
-const FP = solve((fp) => tab(integrate(5.0, VRACE, () => fp), T_TAP), 0.2, 0.9, tab(S_DAZ0, T_TAP) - LAP + 2.25);
-const S_PUR0 = integrate(5.0, VRACE, (t) => FP * (t > T_TAP ? 1 - 0.2 * Math.exp(-(t - T_TAP) * 2) : 1));
+function solve(fn, lo, hi, target) { for (let k = 0; k < 44; k++) { const m = (lo + hi) / 2; if (fn(m) < target) lo = m; else hi = m; } return (lo + hi) / 2; }
+const dip = (t, T, a, hold = 0.3) => 1 - a * sseg(t, T - 0.05, T + 0.05) * (1 - sseg(t, T + hold, T + hold + 0.45));
+
+// where each hit happens, as a distance along Daz's run (Purple at the launch is a time)
+const GLOAT = [25.1, 25.5, 26.6, 27.2];
+const HIT_AT = { orange: HE0_ - 1.2, blue: HE0_ + 5.5, yellow: HE1_ + 21.5, maisie: LAP + LINE_S - 3.0, purple2: LAP + HE0_ + 12 };
+const H = { purple: T0 + 0.8 };
+const DAZ_S0 = 5.0;
+let VRACE = 12, S_DAZ0 = null;
+const dazDip = (t) => dip(t, H.purple, 0.25) * dip(t, H.orange, 0.4) * dip(t, H.blue, 0.3) * dip(t, H.yellow, 0.3) * dip(t, H.maisie, 0.22) * dip(t, H.purple2, 0.6, 0.35)
+  * (1 - 0.5 * sseg(t, GLOAT[0], GLOAT[1]) * (1 - sseg(t, GLOAT[2], GLOAT[3]))); // turning round to gloat
+for (const k in HIT_AT) H[k] = 1e9;
+for (let it = 0; it < 4; it++) { // hit times depend on Daz's run and his run dips at the hits: iterate to a fixed point
+  let lo = 8, hi = 22; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (crossT(integrate(DAZ_S0, m, dazDip), FINISH_S) > FIN) lo = m; else hi = m; }
+  VRACE = (lo + hi) / 2; S_DAZ0 = integrate(DAZ_S0, VRACE, dazDip);
+  for (const k in HIT_AT) H[k] = crossT(S_DAZ0, HIT_AT[k]);
+}
+const S_NOM = integrate(DAZ_S0, VRACE, () => 1);
+const T_HIT = H.blue, T_CHIC = crossT(S_DAZ0, HE1_ + (CHIC_S0 + CHIC_S1) / 2), T_TAP = H.purple2;
+
+// a victim: runs at `base` until the hit, is shoved, stops dead for `stall` s, then rejoins at `after`
+const victimF = (T, base, stall, after, carry = 0.35) => (t) => t < T ? base
+  : t < T + stall ? base * Math.max(0, 1 - (t - T) / carry)
+  : after * smooth((t - T - stall) / 0.9);
+// grid: (s, lateral offset); + offset = the inside of the loop
+const GRID = { maisie: [11, 1.0], yellow: [11, -1.0], orange: [8, 1.0], blue: [8, -1.0], purple: [5, 1.0], daz: [5, -1.0] };
+const gapAt = (name, T, gap) => tab(S_DAZ0, T) + gap; // victim's distance at the hit: ahead (+) or behind (-) Daz
+function victim(name, T, gap, stall, after, sTarget, tTarget, carry = 0.35) {
+  const s0 = GRID[name][0];
+  const base = solve((b) => tab(integrate(s0, VRACE, victimF(T, b, 1e9, 0, carry)), T), 0.05, 1.6, gapAt(name, T, gap));
+  if (sTarget == null) return { base, after, s: integrate(s0, VRACE, victimF(T, base, stall, after, carry)) };
+  const af = solve((a) => -crossT(integrate(s0, VRACE, victimF(T, base, stall, a, carry)), sTarget), 0.3, 1.8, -tTarget);
+  return { base, after: af, s: integrate(s0, VRACE, victimF(T, base, stall, af, carry)) };
+}
+const VIC = {
+  orange: victim('orange', H.orange, 1.5, 1.7, 0, FINISH_S, 32.8, 0.8),
+  blue: victim('blue', H.blue, -0.25, 1.6, 0, FINISH_S, 32.4),
+  yellow: victim('yellow', H.yellow, 0.15, 1.4, 0, FINISH_S, 31.5),
+};
+// Purple: barged on the launch, spins, then trundles; lapped and rear-ended on lap 2
+const PUR_STALL = 1.5;
+const PUR_B = solve((b) => tab(integrate(GRID.purple[0], VRACE, () => b), H.purple), 0.1, 1.2, tab(S_DAZ0, H.purple) - 0.15);
+const purF = (fp) => (t) => t < H.purple ? PUR_B : t < H.purple + PUR_STALL ? PUR_B * Math.max(0, 1 - (t - H.purple) / 0.3)
+  : fp * smooth((t - H.purple - PUR_STALL) / 1.0) * (t > T_TAP ? 1 - 0.15 * Math.exp(-(t - T_TAP) * 2) : 1);
+const FP = solve((fp) => tab(integrate(GRID.purple[0], VRACE, purF(fp)), T_TAP), 0.1, 1.2, tab(S_DAZ0, T_TAP) - LAP + 2.25); // on the hairpin's inside line, so the centreline gap is longer than the real one
+const S_PUR0 = integrate(GRID.purple[0], VRACE, purF(FP));
+// Maisie: leads lap 1, gets squeezed at H.maisie, then reels him in to lose by a helmet
+const M_K1 = 0.8, M_K2 = 1.12;             // shaken after the squeeze, then she comes at him
+const maiF = (b, a2) => (t) => t < H.maisie ? b : t < H.maisie + 1.1 ? b * (1 - 0.75 * Math.sin(PI * (t - H.maisie) / 1.1)) : a2 * lerp(M_K1, M_K2, sseg(t, 26.8, 27.6)) * (t < 29.4 ? 1 : 0.985);
+const M_BASE = solve((b) => tab(integrate(GRID.maisie[0], VRACE, maiF(b, b)), H.maisie), 0.5, 1.4, tab(S_DAZ0, H.maisie) + 0.35);
+const M_AFTER = solve((a) => -crossT(integrate(GRID.maisie[0], VRACE, maiF(M_BASE, a)), FINISH_S), 0.6, 1.6, -(FIN + 0.035));
+const S_MAI0 = integrate(GRID.maisie[0], VRACE, maiF(M_BASE, M_AFTER));
+const dazLagFin = 0.035;
 
 // after the flag each kart coasts to a stop (kids by the pit wall, Daz across the inside into the run-off tyres)
 function withFinish(raw, finishS, stopX, pw = 2, minT = FIN) {
@@ -741,49 +886,71 @@ function withFinish(raw, finishS, stopX, pw = 2, minT = FIN) {
 const RACE = {
   daz: withFinish(S_DAZ0, FINISH_S, 10.3, 3),
   maisie: withFinish(S_MAI0, FINISH_S, 12.6),
-  yellow: withFinish(S_YEL0, FINISH_S, 10.9),
-  blue: withFinish(S_BLUE0, FINISH_S, 7.1),
-  orange: withFinish(S_ORA0, FINISH_S, 5.4),
+  yellow: withFinish(VIC.yellow.s, FINISH_S, 10.9),
+  blue: withFinish(VIC.blue.s, FINISH_S, 7.1),
+  orange: withFinish(VIC.orange.s, FINISH_S, 5.4),
   purple: withFinish(S_PUR0, LINE_S + LAP, 3.7),
 };
 const T_CROSS_M = RACE.maisie.tc;
+const BLUE_STALL = [H.blue + 0.25, H.blue + 1.6];
+// the bulge of the chicane, as an offset: adding it to a kart's offset drives it dead straight through
+const chicBulge = (s) => { const m = ((s % LAP) + LAP) % LAP - HE1_; return m > CHIC_S0 - 1 && m < CHIC_S1 + 1 ? trackAt(s, 0, {}).z - 6 : 0; };
 // lateral offsets (+ = inside)
 function offOf(name, t) {
   const r = RACE[name], s = tab(r.s, t), done = t > r.tc;
-  const chic = (s) => { const m = ((s % LAP) + LAP) % LAP - TRACK.marks[1]; const u = clamp((m - 11.0) / 6.3); return 1.5 * Math.sin(PI * u) ** 2; };
   let o;
   switch (name) {
     case 'daz':
-      o = keys([[T0 + 0.2, 1.0], [T0 + 1.3, -0.3], [T_HIT - 0.4, -0.3], [T_HIT, -0.85], [T_HIT + 0.5, -0.5], [T_HIT + 2.2, 0.6]], t, true);
-      if (t > T_CHIC - 2 && t < T_CHIC + 2) o += chic(s);                    // straight over the kerbs
-      o = lerp(o, 1.9, sseg(t, T_TAP - 1.0, T_TAP - 0.25) * (1 - sseg(t, T_TAP + 0.1, T_TAP + 0.7)));
-      o = lerp(o, -0.5, sseg(t, T_TAP + 0.02, T_TAP + 0.45) * (1 - sseg(t, T_TAP + 1.4, T_TAP + 2.4)));
-      o = lerp(o, 1.15, sseg(t, 27.6, 28.6));
+      o = keys([[T0 + 0.25, -1.0], [H.purple, 0.02], [H.purple + 0.6, 0.3], [H.orange - 0.9, 0.4], [H.orange + 0.1, 0.4], [H.orange + 0.4, -0.35], [H.blue - 0.05, -0.87], [H.blue + 0.5, -0.6],
+        [T_CHIC - 1.3, 1.3], [H.yellow - 0.45, 1.3], [H.yellow, 0.12], [H.yellow + 0.6, -0.2], [H.maisie - 0.9, -0.55], [H.maisie, -0.62], [H.maisie + 0.7, -0.2],
+        [T_TAP - 0.9, 1.92], [T_TAP, 1.95], [T_TAP + 0.32, -0.4], [T_TAP + 0.9, 0.4], [27.6, 0.6], [28.6, 1.15]], t, true);
+      if (t > T_CHIC - 2.5 && t < T_CHIC + 2.5) o += chicBulge(s) * (1 - sseg(t, H.yellow - 0.45, H.yellow)); // straight over the kerbs, then swings out at Yellow
       if (done) o = lerp(1.15, 3.05, sseg(t, r.tc + 0.15, r.tc + 1.5));
       return o;
-    case 'maisie': o = lerp(-1.0, -1.15, sseg(t, 27.6, 28.6)); break;
-    case 'blue': o = keys([[T0 + 0.1, -1.0], [T0 + 0.7, -2.05], [T_HIT - 0.5, -1.85], [T_HIT, -1.85], [T_HIT + 0.3, -2.55]], t, true); if (t > BLUE_STALL[1]) o = lerp(-2.55, 0.15, sseg(t, BLUE_STALL[1], BLUE_STALL[1] + 2.0)); break;
-    case 'yellow': o = keys([[T0, 1.0], [T0 + 2, 0.55]], t, true); break;
-    case 'orange': o = keys([[T0, -1.0], [T0 + 2, -1.0]], t, true); break;
-    case 'purple': o = keys([[T0, 1.0], [T0 + 3, 1.9]], t, true); if (t > T_TAP) o += 0.35 * Math.sin((t - T_TAP) * 9) * Math.exp(-(t - T_TAP) * 2.5); break;
+    case 'maisie':
+      o = keys([[T0 + 0.2, 1.0], [T0 + 2.0, 0.6], [H.maisie - 2.5, 0.6], [H.maisie - 1.2, -1.62], [H.maisie, -1.62], [H.maisie + 0.25, -1.98], [H.maisie + 1.3, -1.3], [27.6, -1.0], [28.6, -1.15]], t, true);
+      o += 0.12 * Math.sin((t - H.maisie) * 12) * Math.exp(-(t - H.maisie) * 3) * (t > H.maisie ? 1 : 0);
+      break;
+    case 'blue': o = keys([[T0 + 0.1, -1.0], [T0 + 1.5, -1.87], [H.blue, -1.87], [H.blue + 0.3, -2.55]], t, true); if (t > BLUE_STALL[1]) o = lerp(-2.55, -0.9, sseg(t, BLUE_STALL[1], BLUE_STALL[1] + 2.0)); break;
+    case 'orange': o = keys([[T0 + 0.1, 1.0], [T0 + 2.0, 0.4], [H.orange, 0.4], [H.orange + 0.45, 2.2], [H.orange + 1.7, 2.2], [H.orange + 3.4, 0.6]], t, true); break;
+    case 'yellow': o = keys([[T0 + 0.1, -1.0], [T0 + 2.0, -0.9], [H.yellow, -0.88], [H.yellow + 0.45, -2.35], [H.yellow + 1.4, -2.35], [H.yellow + 3.0, -0.6]], t, true); break;
+    case 'purple':
+      o = keys([[T0 + 0.1, 1.0], [H.purple, 1.0], [H.purple + 0.5, 2.15], [H.purple + PUR_STALL, 2.15], [H.purple + PUR_STALL + 1.5, 1.95]], t, true);
+      if (t > T_TAP) o += 0.35 * Math.sin((t - T_TAP) * 9) * Math.exp(-(t - T_TAP) * 2.5);
+      break;
   }
   if (done) o = lerp(o, -2.05, sseg(t, r.tc + 0.1, r.tStop - 0.1));
   return o;
+}
+// spins and wobbles after a hit (added to the direction of travel)
+const spin = (t, T, amt, dur) => t > T ? amt * (1 - (1 - clamp((t - T) / dur)) ** 2) : 0;
+const wob = (t, T, amp, f = 2.6, k = 1.2) => { const a = t - T; return a > 0 ? amp * Math.sin(Math.min(a, 1.2) * f) * Math.exp(-a * k) : 0; };
+function yawExtra(name, t) {
+  switch (name) {
+    case 'purple': return spin(t, H.purple + 0.02, 2 * PI, 1.1) + wob(t, T_TAP, 0.3, 11, 2.2);
+    case 'orange': return spin(t, H.orange + 0.02, 2 * PI, 1.3);
+    case 'blue': return wob(t, H.blue + 0.25, 0.55);
+    case 'yellow': return spin(t, H.yellow + 0.02, -2 * PI, 1.2);
+    case 'maisie': return wob(t, H.maisie, -0.22, 9, 3);
+    case 'daz': return wob(t, H.purple, -0.12, 10, 4) + wob(t, H.orange, 0.1, 10, 4) + wob(t, H.blue, -0.12, 10, 4) + wob(t, H.yellow, -0.15, 10, 4) + wob(t, H.maisie, -0.1, 10, 4) + wob(t, T_TAP, 0.12, 10, 4);
+  }
+  return 0;
 }
 // pose of a kart at time t: position, yaw (with lateral drift and bump wobble), speed
 const _k = {};
 function kartState(name, t) {
   const r = RACE[name];
-  if (t > r.tStop - 0.12) t = Math.max(t, r.tStop); // parked: freeze on the final pose
-  const tt = Math.min(t, r.tStop - 0.12);
+  if (t > r.tStop) t = r.tStop; // parked
+  const tt = Math.min(t, r.tStop - 0.04);
   const s = tab(r.s, t), o = offOf(name, t);
   trackAt(s, o, _k);
   const x = _k.x, z = _k.z;
-  const a = trackAt(tab(r.s, tt), offOf(name, tt), {}), b = trackAt(tab(r.s, tt + 0.05), offOf(name, tt + 0.05), {});
-  const v = t >= r.tStop ? 0 : Math.hypot(b.x - a.x, b.z - a.z) / 0.05;
-  let yaw = Math.hypot(b.x - a.x, b.z - a.z) > 1e-4 ? Math.atan2(b.x - a.x, b.z - a.z) : _k.yaw;
-  if (name === 'blue') { const a = t - (T_HIT + 0.25); if (a > 0) yaw += 0.55 * Math.sin(Math.min(a, 1.2) * 2.6) * Math.exp(-a * 1.2); }
-  if (name === 'purple') { const a = t - T_TAP; if (a > 0) yaw += 0.3 * Math.sin(a * 11) * Math.exp(-a * 2.2); }
+  const a = trackAt(tab(r.s, tt - 0.04), offOf(name, tt - 0.04), {}), b = trackAt(tab(r.s, tt + 0.04), offOf(name, tt + 0.04), {});
+  const v = t >= r.tStop ? 0 : Math.hypot(b.x - a.x, b.z - a.z) / 0.08;
+  const ty = trackAt(s, o, {}).yaw, my = Math.hypot(b.x - a.x, b.z - a.z) > 1e-3 ? Math.atan2(b.x - a.x, b.z - a.z) : ty;
+  let d = my - ty; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI;
+  let yaw = ty + d * clamp(v / 2.5);       // slow or shoved sideways: keep pointing down the track
+  yaw += yawExtra(name, t);
   return { x, z, yaw, v, s, off: o, curv: curvAt(s) };
 }
 
@@ -916,7 +1083,7 @@ scene.attach(daz.helmet);
 const VOICE = [
   { name: 'daz-roar-slow', t: 0.1, d: 2.95, who: 'none', film: true, gain: 1.1 },
   { name: 'kyle-brief', t: 2.4, d: 4.47, who: 'kyle' },
-  { name: 'daz-sorry', t: 7.7, d: 3.16, who: 'daz' },
+  { name: 'daz-think', t: 7.6, d: 3.76, who: 'daz', thought: true, gain: 1.15 },
   { name: 'daz-pole', t: 25.15, d: 1.72, who: 'daz', gain: 1.1 },
   { name: 'daz-getin', t: 31.95, d: 2.4, who: 'daz', gain: 1.1 },
   { name: 'daz-roar2', t: 34.75, d: 1.75, who: 'daz' },
@@ -925,7 +1092,7 @@ const VOICE = [
   { name: 'kyle-over', t: 48.75, d: 1.33, who: 'kyle' },
   { name: 'maisie-birthday', t: 55.6, d: 3.0, who: 'maisie' },
 ];
-const talking = (who, t) => VOICE.some((v) => !v.film && v.who === who && t >= v.t && t <= v.t + v.d);
+const talking = (who, t) => VOICE.some((v) => !v.film && !v.thought && v.who === who && t >= v.t && t <= v.t + v.d);
 const talkMouth = (who, t, base = 0.05) => talking(who, t) ? 0.25 + 0.35 * Math.abs(Math.sin(t * 17)) * (0.6 + 0.4 * Math.sin(t * 5.3)) : base;
 const LAMP_T = [11.4, 11.8, 12.2, 12.6, 13.0];
 const KISS = 39.8, YANK = 40.5, BUTTON = 51.5, LEVER = 54.0;
@@ -985,12 +1152,12 @@ function seatPose(big, steer = 0) {
 // bumps: kerbs at the chicane, the hits
 function kartBump(name, t) {
   let b = 0;
-  if (name === 'daz') b += 0.025 * Math.abs(Math.sin(t * 61)) * (sseg(t, T_CHIC - 0.35, T_CHIC - 0.25) * (1 - sseg(t, T_CHIC + 0.3, T_CHIC + 0.4)));
-  if (name === 'daz' || name === 'blue') b += 0.03 * pulse(t, T_HIT, 0.08);
-  if (name === 'daz' || name === 'purple') b += 0.03 * pulse(t, T_TAP, 0.08);
+  if (name === 'daz') b += 0.025 * Math.abs(Math.sin(t * 61)) * (sseg(t, T_CHIC - 0.45, T_CHIC - 0.35) * (1 - sseg(t, T_CHIC + 0.35, T_CHIC + 0.45)));
+  for (const [v, T] of HIT_LIST) if (name === 'daz' || name === v) b += 0.035 * pulse(t, T, 0.08);
   if (t > 7.5 && t < T0) b += 0.004 * Math.sin(t * 90 + name.length); // engines idling on the grid
   return b;
 }
+const HIT_LIST = [['purple', H.purple], ['orange', H.orange], ['blue', H.blue], ['yellow', H.yellow], ['maisie', H.maisie], ['purple', T_TAP]];
 
 // ───────────── Daz ─────────────
 function dazState(t) {
@@ -1008,18 +1175,24 @@ function dazState(t) {
     kart = kartAt('daz', t); seat = true;
     { const sp = seatXZ(kart); x = sp[0]; z = sp[1]; yaw = kart.yaw; }
     p = seatPose(true, steerOf('daz', t));
-    visor = t < 10.6 ? -1.25 : lerp(-1.25, 0, sseg(t, 10.6, 10.7));
-    // 2: "Sorry, Maisie. Racing's racing." — turns to her, then the visor slap
-    const look = sseg(t, 7.6, 7.9) * (1 - sseg(t, 10.2, 10.45));
-    p.headY += 0.95 * look; p.headX -= 0.05 * look; p.brow = -0.4 * look;
-    mix(p, sseg(t, 10.35, 10.55) * (1 - sseg(t, 10.75, 10.95)), { aRX: -2.6, eRX: -0.9, aRZ: 0.2 });
-    p.mouth = talkMouth('daz', t);
+    visor = t < 10.78 ? -1.25 : lerp(-1.25, 0, sseg(t, 10.78, 10.88));
+    // 2: the thought ("Five kids. Two laps. No mercy."): looks down at tiny Purple beside him, then up the grid; slow nod
+    const atP = sseg(t, 7.65, 7.95) * (1 - sseg(t, 8.55, 8.85));
+    p.headY -= 0.85 * atP; p.headX += 0.3 * atP;
+    const ahead = sseg(t, 8.7, 9.0) * (1 - sseg(t, 10.5, 10.7));
+    p.headX += (-0.08 + 0.06 * Math.sin((t - 8.7) * 5)) * ahead; p.spineX += 0.08 * ahead;
+    mix(p, sseg(t, 9.4, 9.6) * (1 - sseg(t, 10.3, 10.5)), { aLX: -1.0, aRX: -1.0, eLX: -1.5, eRX: -1.5, aLZ: -0.35, aRZ: 0.35 }); // cracks his knuckles
+    mix(p, sseg(t, 10.6, 10.78) * (1 - sseg(t, 10.95, 11.15)), { aRX: -2.6, eRX: -0.9, aRZ: 0.2 }); // visor slap
+    p.mouth = 0.02;
     // revs on the grid: hunched, grinning
-    if (t > 11 && t < T0) { p.spineX = 0.18 + 0.03 * Math.sin(t * 9); p.brow = 0.6; }
-    // the hit on Blue: a little shoulder into it
-    p.spineZ -= 0.18 * pulse(t, T_HIT, 0.25);
-    // the tap on Purple: thrown forward
-    p.spineX += 0.25 * pulse(t, T_TAP + 0.05, 0.2);
+    if (t > 11 && t < T0) { p.spineX = 0.18 + 0.03 * Math.sin(t * 9); }
+    // every hit: shoulder into them, elbow out (+1 = victim on his right)
+    for (const [T, side] of [[H.purple, 1], [H.blue, -1], [H.yellow, -1], [H.maisie, -1]]) {
+      const w = pulse(t, T, 0.3);
+      p.spineZ -= side * 0.22 * w;
+      if (side > 0) mix(p, w, { aRZ: -0.9, eRX: -1.4 }); else mix(p, w, { aLZ: 0.9, eLX: -1.4 });
+    }
+    for (const T of [H.orange, T_TAP]) p.spineX += 0.28 * pulse(t, T + 0.05, 0.2); // rear-enders: thrown forward
     // 5: turns round to gloat, finger up — "Daddy's on POLE!"
     const g = sseg(t, 24.95, 25.25) * (1 - sseg(t, 26.75, 27.05));
     mix(p, g, { spineY: 0.65, headY: 1.25, headX: -0.15, aRX: -2.75, eRX: -0.1, aRZ: -0.1, spineX: -0.15 });
@@ -1194,13 +1367,14 @@ function kidState(name, t) {
     { const sp = seatXZ(kart); x = sp[0]; z = sp[1]; yaw = kart.yaw; }
     visor = t < 10.8 ? -1.2 : lerp(-1.2, 0, sseg(t, 10.8, 10.95));
     if (name === 'maisie') {
-      const look = sseg(t, 7.9, 8.2) * (1 - sseg(t, 10.4, 10.7));
-      p.headY -= 0.95 * look; p.brow = -0.1 * look; p.eyeS = -0.15 * look;
+      mix(p, sseg(t, 11.0, 11.3) * (1 - sseg(t, T0, T0 + 0.5)), { spineX: 0.2, headX: -0.1 }); // on pole, leaning on the wheel
       mix(p, sseg(t, 27.4, 27.9) * (1 - sseg(t, 30.4, 30.8)), { spineX: 0.35, headX: -0.2 });
       if (t > 30.5) mix(p, sseg(t, 30.5, 31.0), { spineX: -0.15, headX: 0.15, aLX: -0.6, aRX: -0.6 }); // deflates
     }
-    if (name === 'blue') { const a = t - (T_HIT + 0.25); if (a > 0 && a < 1.6) { const w = Math.exp(-a * 2); mix(p, w, { aLX: -2.6, aRX: -2.5, aLZ: 0.6, aRZ: -0.6, eLX: -0.3, eRX: -0.3, mouth: 0.8, eyeS: 0.5 }); p.headZ = 0.2 * Math.sin(a * 14) * w; } }
-    if (name === 'purple') { const a = t - T_TAP; if (a > 0 && a < 1.5) { const w = Math.exp(-a * 2.2); mix(p, w, { mouth: 0.7, eyeS: 0.5, spineX: -0.25, headX: -0.3 }); p.headZ = 0.25 * Math.sin(a * 13) * w; } }
+    // hit: arms fly up, head snaps about
+    for (const [v, T] of HIT_LIST) if (v === name) { const a = t - T; if (a > 0 && a < 1.6) { const w = Math.exp(-a * 2); mix(p, w, { aLX: -2.6, aRX: -2.5, aLZ: 0.6, aRZ: -0.6, eLX: -0.3, eRX: -0.3 }); p.headZ = 0.22 * Math.sin(a * 14) * w; p.spineX -= 0.2 * w; } }
+    // after a hit, the angry fist shaken at him
+    for (const [v, T] of HIT_LIST) if (v === name && name !== 'maisie') { const w = sseg(t, T + 1.0, T + 1.25) * (1 - sseg(t, T + 2.2, T + 2.5)); mix(p, w, { aRX: -2.4 + 0.3 * Math.sin(t * 16), eRX: -1.2, aRZ: -0.3 }); }
     if (t > exit) { // climb out on the track side
       const u = seg(t, exit, exit + 0.55), sp = seatXZ(kart);
       const ox = kart.x, oz = -7.25;
@@ -1290,7 +1464,7 @@ function kyleState(t) {
     yaw = 0;
     // eyes follow the nearest kart going past
     let best = 1e9, bx = 0;
-    for (const n of ['daz', 'maisie', 'blue']) { const k = kartAt(n, t); const d = Math.hypot(k.x - x, k.z - z); if (d < best) { best = d; bx = k.x; } }
+    for (const n of ['daz', 'maisie', 'yellow', 'blue', 'orange', 'purple']) { const k = kartAt(n, t); const d = Math.hypot(k.x - x, k.z - z); if (d < best) { best = d; bx = k.x; } }
     p.headY = clamp(-Math.atan2(bx - x, 4) * 0.8, -0.8, 0.8) * sseg(t, T0, T0 + 0.5);
     // the thumb hovering over the button
     const hov = sseg(t, 19.3, 19.5) * (1 - sseg(t, 23, 23.3));
@@ -1357,6 +1531,61 @@ function mumState(t) {
   return { x, y, z, yaw, pose: p, visible, mode };
 }
 
+// ───────────── faces: an emotion track per character, laid over the body pose ─────────────
+// F(p, t, a, b, exp, w): expression `exp` held from a to b (eased in and out over r)
+function F(p, t, a, b, exp, w = 1, r = 0.15) { const k = w * sseg(t, a - r, a) * (1 - sseg(t, b, b + r)); if (k > 0) mix(p, k, EXP[exp]); }
+function faceOf(who, t, p) {
+  const hitsOn = HIT_LIST.filter(([v]) => v === who).map(([, T]) => T);
+  if (who === 'daz') {
+    F(p, t, 0, 2.0, 'joy');                                   // the hook: the slide, in slow motion
+    F(p, t, 2.0, 7.5, 'smug'); F(p, t, 6.55, 7.45, 'grin');
+    F(p, t, 7.5, 8.7, 'smug'); F(p, t, 8.7, 10.6, 'determined'); F(p, t, 8.7, 10.6, 'smug', 0.45); // the thought
+    F(p, t, 10.6, T0, 'grin'); p.flush = Math.max(p.flush, 0.3 * sseg(t, 11, 11.5) * (1 - sseg(t, T0, T0 + 1)));
+    F(p, t, T0, 25.0, 'grin', 0.85);
+    for (const [, T] of HIT_LIST) F(p, t, T, T + 0.8, 'laugh', 1, 0.08);
+    F(p, t, 25.0, 27.05, 'laugh');
+    F(p, t, 27.05, 27.55, 'shock', 1, 0.08);                  // she's right there
+    F(p, t, 27.55, 30.45, 'rage');
+    F(p, t, 30.45, 34.4, 'joy'); F(p, t, 34.4, 35.8, 'rage'); F(p, t, 35.8, 39.25, 'joy');
+    F(p, t, 39.25, 40.35, 'smug'); F(p, t, 40.35, 48.0, 'joy'); F(p, t, 48.0, 48.5, 'smug');
+    F(p, t, 48.5, 51.6, 'excited');
+    F(p, t, 51.65, 52.3, 'shock', 1, 0.08); F(p, t, 52.3, 53.5, 'angry'); F(p, t, 53.5, 70, 'sad');
+  } else if (who === 'kyle') {
+    F(p, t, 0, 70, 'flat');
+    F(p, t, 5.25, 7.2, 'smug', 0.5);                          // "...and I've got the button."
+    F(p, t, 19.4, 23.3, 'annoyed', 0.8); F(p, t, H.maisie, H.maisie + 0.5, 'shock', 0.35, 0.08);
+    F(p, t, 31.6, 33.0, 'annoyed', 0.6);
+    F(p, t, 39.35, 40.4, 'disgust');                          // kissed on the head
+    F(p, t, 40.4, 41.2, 'annoyed');                           // flag nicked
+    F(p, t, SPRAY0 + 0.3, SPRAY1 + 0.2, 'disgust');           // sprayed
+    F(p, t, 51.3, 52.4, 'smug', 0.8);                         // presses the button
+    F(p, t, 53.9, 55.0, 'smug', 0.6);                         // pulls the lever
+  } else if (who === 'mum') {
+    F(p, t, 0, 30.4, 'worried', 0.7); F(p, t, 30.45, 31.4, 'happy', 0.6); F(p, t, 31.4, 50, 'wince');
+    F(p, t, 50, 70, 'happy', 0.85); F(p, t, 55.6, 58.6, 'annoyed', 0.6);
+  } else if (who === 'maisie') {
+    F(p, t, 2.0, 7.5, 'happy', 0.8); F(p, t, 6.6, 7.5, 'annoyed', 0.6);
+    F(p, t, 7.5, 11.0, 'excited', 0.8); F(p, t, 11.0, H.maisie, 'determined');
+    F(p, t, H.maisie, H.maisie + 0.5, 'shock', 1, 0.08); F(p, t, H.maisie + 0.5, 27.4, 'angry');
+    F(p, t, 27.4, 30.45, 'determined'); p.flush = Math.max(p.flush, 0.35 * sseg(t, 27.4, 28) * (1 - sseg(t, 30.4, 31)));
+    F(p, t, 30.45, 31.2, 'shock', 1, 0.08); F(p, t, 31.2, 33.2, 'sad');
+    F(p, t, 33.2, 39.3, 'annoyed'); F(p, t, 39.3, 40.4, 'disgust'); F(p, t, 40.4, 41.6, 'annoyed');
+    F(p, t, 41.6, 42.7, 'happy', 0.7); F(p, t, 42.75, 43.3, 'shock', 1, 0.08); F(p, t, 43.3, SPRAY0, 'angry');
+    F(p, t, SPRAY0, SPRAY1, 'disgust'); F(p, t, SPRAY1, 47.85, 'annoyed'); F(p, t, 47.85, 55.5, 'flat');
+    F(p, t, 55.5, 58.6, 'annoyed'); F(p, t, 58.6, 70, 'happy', 0.6);
+  } else { // the other kids
+    F(p, t, 2.0, 7.5, 'excited', 0.8); F(p, t, 7.5, 11.0, 'happy'); F(p, t, 11.0, 33.0, 'determined', 0.75);
+    for (const T of hitsOn) { F(p, t, T, T + 0.6, 'shock', 1, 0.06); F(p, t, T + 0.6, T + 3.2, 'angry'); }
+    if (who === 'purple') F(p, t, T_TAP + 3.2, 70, 'sad', 0.8);
+    else {
+      F(p, t, 33.0, 37.0, 'annoyed'); F(p, t, 37.0, 38.8, 'shock'); F(p, t, 38.8, SPRAY0, 'annoyed');
+      F(p, t, SPRAY0, SPRAY1 + 0.3, 'disgust'); F(p, t, SPRAY1 + 0.3, 48.6, 'annoyed'); F(p, t, 48.6, 70, 'happy');
+    }
+  }
+  if (talking(who, t)) p.mouth = Math.max(p.mouth, talkMouth(who, t));
+  return p;
+}
+
 // ───────────── cameras ─────────────
 const KYLE_HAND_GUESS = V3(-0.58, 1.6, -9.42);
 function cameraAt(t, film, live) {
@@ -1371,30 +1600,35 @@ function cameraAt(t, film, live) {
     pos = V3(-0.95, 1.35, -11.05); look = V3(-0.6, 2.3, -9.65); fov = 42;
   } else if (t < 7.5) { // 1c: Daz's finger guns
     pos = V3(-0.85, 1.7, -10.05); look = V3(-1.15, 1.55, -11.4); fov = 34;
-  } else if (t < 9.6) { // 2a: the front row, low, head-on
-    pos = V3(-0.4, 0.85, -6.0); look = V3(-3.0, 0.72, -6.0); fov = 32;
-  } else if (t < 11.0) { // 2b: Daz close; the visor slap
-    pos = V3(-1.7, 0.98, -4.7); look = V3(-3.0, 0.98, -5.0); fov = 30;
+  } else if (t < 9.6) { // 2a: the back row; Daz sizes up the field (a thought, not a word out loud)
+    const u = seg(t, 7.5, 9.6);
+    pos = V3(lerp(-7.55, -7.95, u), lerp(1.08, 1.02, u), lerp(-7.75, -7.45, u)); look = V3(-9.0, 0.98, -7.05); fov = lerp(34, 28, u);
+  } else if (t < 11.0) { // 2b: over his shoulder at the five kids ahead; the visor slap
+    pos = V3(-10.35, 1.45, -7.55); look = V3(-4.2, 0.55, -5.9); fov = 40;
   } else if (t < 12.45) { // 3a: the lights
     pos = V3(-2.6, 1.2, -5.3); look = V3(-0.2, 3.05, -6.0); fov = 30;
-  } else if (t < 13.6) { // 3b: the grid, low
-    pos = V3(1.8, 0.4, -6.0); look = V3(-3.0, 0.55, -6.0); fov = 28;
-  } else if (t < 14.3) { // 3c: away — they blast past
-    pos = V3(-1.0, 0.32, -3.2); look = V3(-4.0, 0.45, -6.0); fov = 46;
-  } else if (t < 17.6) { // 4a: Hairpin East, Blue into the tyres
+  } else if (t < 13.6) { // 3b: the grid, low, from in front; Daz at the back, looming
+    pos = V3(1.8, 0.4, -6.0); look = V3(-5.5, 0.6, -6.0); fov = 30;
+  } else if (t < 14.95) { // 3c: away — and straight into Purple
     const k = kartAt('daz', t);
-    pos = V3(22.6, 2.5, -7.8); look = V3(lerp(18.4, k.x, 0.5), 0.35, lerp(-3.2, k.z, 0.5)); fov = 40;
-  } else if (t < 19.4) { // 4c: the chicane, straight over the kerbs
+    pos = V3(-3.6, 0.7, -2.7); look = V3(lerp(-7.5, k.x, 0.6), 0.45, lerp(-5.6, k.z, 0.6)); fov = 44;
+  } else if (t < 17.6) { // 4a: Hairpin East — Orange rear-ended, Blue into the tyres
     const k = kartAt('daz', t);
-    pos = V3(-3.6, 0.45, 7.9); look = V3(lerp(1.0, k.x, 0.5), 0.4, lerp(6.2, k.z, 0.5)); fov = 38;
-  } else if (t < 20.9) { // 4b: Kyle's thumb, hovering
+    pos = V3(22.6, 2.5, -7.8); look = V3(lerp(17.0, k.x, 0.55), 0.35, lerp(-3.6, k.z, 0.55)); fov = 42;
+  } else if (t < 19.85) { // 4c: the chicane, straight over the kerbs, then Yellow
+    const k = kartAt('daz', t);
+    pos = V3(-10.6, 1.55, 10.1); look = V3(lerp(-2.0, k.x, 0.65), 0.4, lerp(6.6, k.z, 0.65)); fov = 40;
+  } else if (t < 21.0) { // 4b: Kyle's thumb, hovering
     const h = live ? kyle.hand.L.getWorldPosition(_hv) : KYLE_HAND_GUESS;
     pos = V3(h.x - 0.3, h.y + 0.18, h.z + 0.3); look = V3(h.x, h.y - 0.02, h.z); fov = 30;
-  } else if (t < 22.8) { // 4b: Kyle's face, karts flashing past behind him
-    pos = V3(0.75, 1.95, -8.5); look = V3(-0.6, 2.05, -9.65); fov = 34;
-  } else if (t < 25.0) { // 4d: out of Hairpin East, the tap on Purple
+  } else if (t < 22.75) { // 4e: over Kyle's shoulder — Daz squeezes Maisie into the pit wall right in front of him
     const k = kartAt('daz', t);
-    pos = V3(12.2, 0.55, 1.1); look = V3(lerp(16.5, k.x, 0.45), 0.4, lerp(3.2, k.z, 0.45)); fov = 40;
+    pos = V3(0.35, 2.3, -10.25); look = V3(clamp(k.x, -8, 2.5) - 0.8, 0.5, -7.3); fov = 44;
+  } else if (t < 23.5) { // 4f: Kyle's face
+    pos = V3(0.75, 1.95, -8.5); look = V3(-0.6, 2.05, -9.65); fov = 34;
+  } else if (t < 25.0) { // 4d: lap 2, Hairpin East: Purple again
+    const k = kartAt('daz', t);
+    pos = V3(12.2, 0.6, 0.4); look = V3(lerp(17.0, k.x, 0.5), 0.4, lerp(1.0, k.z, 0.5)); fov = 44;
   } else if (t < 27.5) { // 5: in front of Daz, looking back past him at Maisie
     const k = kartAt('daz', t), fx = Math.sin(k.yaw), fz = Math.cos(k.yaw);
     pos = V3(k.x + fx * 2.3 - fz * 0.35, 1.05, k.z + fz * 2.3 + fx * 0.35); look = V3(k.x - fx * 1.2, 0.72, k.z - fz * 1.2); fov = 42;
@@ -1456,12 +1690,16 @@ const _hp = new THREE.Vector3(), _hp2 = new THREE.Vector3(), _mA = new THREE.Mat
 const KART_NAMES = ['daz', 'maisie', 'blue', 'yellow', 'orange', 'purple'];
 const RUNOFF = W.stacks.filter((s) => s.runoff);
 RUNOFF[0].hit = 32.12;
-{ // tyre-wall hits: Blue at the hairpin, and (lightly) the run-off
-  const k = kartState('blue', T_HIT + 0.35); let best = null, bd = 9;
-  for (const st of W.stacks) { const d = Math.hypot(st.x - k.x, st.z - k.z); if (d < bd) { bd = d; best = st; } }
-  if (best) best.hit = T_HIT + 0.32;
+// tyre-wall hits: Blue at the hairpin, Yellow out of the chicane, and (lightly) the run-off
+for (const [name, at] of [['blue', H.blue + 0.32], ['yellow', H.yellow + 0.45]]) {
+  const k = kartState(name, at); let best = null, bd = 9;
+  for (const st of W.stacks) { const d = Math.hypot(st.x - k.x, st.z - k.z); if (d < bd && !st.hit) { bd = d; best = st; } }
+  if (best) best.hit = at;
 }
-const CONE_HIT = T_CHIC + 0.01;
+// the cone goes flying at Daz's closest pass
+const CONE_HIT = (() => { const c = W.cones[1].g.position; let bt = T_CHIC, bd = 9;
+  for (let t = T_CHIC - 0.6; t < T_CHIC + 0.6; t += 0.005) { const k = kartState('daz', t), d = Math.hypot(k.x - c.x, k.z - c.z); if (d < bd) { bd = d; bt = t; } }
+  return bt - 0.03; })();
 
 function placeRacer(r, st, kartName) {
   placeRoot(r, st.x, st.y || 0, st.z, st.yaw);
@@ -1591,6 +1829,7 @@ function buildSprayTab() {
 
 let dazNow = null, kyleNow = null, mumNow = null;
 const kyleFill = new THREE.PointLight(0xfff2e6, 0, 3.5, 1.5); kyleFill.position.set(-0.85, 1.75, -10.6); scene.add(kyleFill);
+if (window.DBG) Object.assign(window.DBG, { daz, maisie, kyle, mum, KID, applyPose, P, EXP, mix, P0, K });
 export function renderAt(film) {
   film = clamp(film, 0, DURATION);
   const t = toStory(film); tNow = t;
@@ -1598,26 +1837,26 @@ export function renderAt(film) {
   W.updateTyres(t);
   for (const n of KART_NAMES) placeKart(n, t);
   // people
-  dazNow = dazState(t);
+  dazNow = dazState(t); faceOf('daz', t, dazNow.pose);
   dazNow.run = (t > 32.75 && t < 34.4) || (t > 35.8 && t < 36.95) || (t > 40.75 && t < 41.95) || (t > 48.8 && t < 50.6);
   placeRacer(daz, dazNow, 'daz');
   for (const name of ['maisie', 'blue', 'yellow', 'orange', 'purple']) {
-    const r = name === 'maisie' ? maisie : KID[name], st = kidState(name, t);
+    const r = name === 'maisie' ? maisie : KID[name], st = kidState(name, t); faceOf(name, t, st.pose);
     r.root.visible = st.visible !== false;
     placeRacer(r, st, name);
     r.visor.rotation.x = st.visor;
   }
-  kyleNow = kyleState(t);
+  kyleNow = kyleState(t); faceOf('kyle', t, kyleNow.pose);
   placeRoot(kyle, kyleNow.x, kyleNow.y, kyleNow.z, kyleNow.yaw); applyPose(kyle, kyleNow.pose);
   kyle.lids.forEach((l) => { l.scale.y = 1.25 - 0.25 * sseg(t, 51.3, 51.45) * (1 - sseg(t, 51.7, 51.9)); });
-  mumNow = mumState(t);
+  mumNow = mumState(t); faceOf('mum', t, mumNow.pose);
   mum.root.visible = mumNow.visible;
   placeRoot(mum, mumNow.x, mumNow.y, mumNow.z, mumNow.yaw); applyPose(mum, mumNow.pose);
 
   // start lights
   kyleFill.intensity = film >= 4.6 && film < 6.4 ? 3.0 : 0; // fill on Kyle's face in the low-angle shot
   W.gantryLegs[1].visible = !(t >= 29.1 && t < 31.5); // cheat the near leg out of the photo-finish shot
-  W.gantryLegs[0].visible = !(t >= 20.9 && t < 22.8); // and the far leg out of Kyle's close-up
+  W.gantryLegs[0].visible = !(t >= 22.75 && t < 23.5); // and the far leg out of Kyle's close-up
   W.lamps.forEach((m, i) => { m.emissiveIntensity = i < 5 ? (t > LAMP_T[i] && t < T0 ? 1.6 : 0) : (t > T0 && t < T0 + 2.5 ? 1.6 : 0); });
   // the hall lights, row by row
   let on = 0;
@@ -1687,14 +1926,17 @@ function buildEvents() {
   LAMP_T.forEach((s) => ev.push({ t: s, type: 'beep', f: 660, d: 0.22 }));
   ev.push({ t: T0, type: 'beep', f: 1320, d: 0.5 });
   // the race
-  ev.push({ t: T_HIT, type: 'tonk', v: 0.8 });
-  ev.push({ t: T_HIT + 0.2, type: 'skid', d: 0.9, v: 0.7 });
-  ev.push({ t: T_HIT + 0.32, type: 'tyreThud', v: 1 });
+  // every hit: a plastic knock and a skid; the side-swipes into the tyres get the rubber boing; spinners screech
+  const SPIN = { purple: 1, orange: 1, yellow: 1 };
+  HIT_LIST.forEach(([v, T], i) => {
+    const rear = v === 'orange' || i === HIT_LIST.length - 1;
+    ev.push({ t: T, type: 'tonk', v: rear ? 0.95 : 0.8, f: 260 + 40 * i });
+    ev.push({ t: T + 0.06, type: 'skid', d: SPIN[v] && i < HIT_LIST.length - 1 ? 1.1 : 0.55, v: 0.6 });
+  });
+  ev.push({ t: H.blue + 0.32, type: 'tyreThud', v: 1 }, { t: H.yellow + 0.45, type: 'tyreThud', v: 0.9 });
   ev.push({ t: T_CHIC - 0.32, type: 'rattle', d: 0.68 });
   ev.push({ t: CONE_HIT, type: 'tonk', v: 0.45, f: 520 });
   ev.push({ t: CONE_HIT + 0.62, type: 'clatter', v: 0.35 });
-  ev.push({ t: T_TAP, type: 'tonk', v: 0.9 });
-  ev.push({ t: T_TAP + 0.05, type: 'skid', d: 0.6, v: 0.5 });
   ev.push({ t: 20.15, type: 'click', v: 0.15 }, { t: 21.45, type: 'click', v: 0.15 });
   for (let s = 29.7; s < 31.6; s += 0.35) ev.push({ t: s, type: 'whoosh', v: 0.35 });
   ev.push({ t: 30.3, type: 'whoosh', v: 1.0, d: 0.9 });
