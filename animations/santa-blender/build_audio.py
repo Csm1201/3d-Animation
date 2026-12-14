@@ -140,7 +140,8 @@ def main():
     # ---- music: starts as he sits back down, ducked under the talk, cut dead when the sleigh leaves ----
     mp = os.path.join(voice_dir, 'music_sleigh.mp3')
     add_new(load_music(mp, 0, A0 + .12 - 2.36, .15, .01), 2.36, 1.9)                               # stops dead when the reindeer turns round
-    add_new(load_music(mp, 7.5, C0 - A0, .3, .25), A0 + A_LEN, 1.9)                                # back for the round; fades for his smoke
+    add_new(load_music(mp, 7.5, C0 - A0, .3, .25), A0 + A_LEN, 1.9)                                # back for the round; dips for his smoke
+    add_new(load_music(mp, 0, C_LEN, .4, .3), E0, .85)                                             # quiet under the smoke break
     add_new(load_music(mp, 19.7, B0 - C0, .3, .01), E0 + C_LEN, 1.9)                               # then stops dead when the lead pair look round
     # ---- bed to the hang: high wind, harness bells at a trot, runners creaking ----
     d = n(JUMP) - 2.0; t = tt(d)
@@ -161,7 +162,7 @@ def main():
     add_new(creak(.25, 420), g0 + 1.4, .2)                                                         # the tail
     d = .75; t = tt(d); f = 82 - 22 * (t / d) + 9 * np.sin(2 * np.pi * 6 * t)
     ph = 2 * np.pi * np.cumsum(f) / SR; fart = lowpass(np.sign(np.sin(ph)) * (.6 + .4 * np.sin(2 * np.pi * 31 * t)), 700) + .25 * noise(d, 200, 1500)[: len(t)]
-    add_new(env(fart, .02, .12), g0 + 1.7, 1.3)
+    add_new(env(fart, .02, .12), g0 + 1.7, .2)
     add_new(ep1.whoosh(.4), g0 + 2.3, .25)                                                         # it arrives
     for t0 in (3.4, 6.2, 10.6, 12.9, 18.2, 20.2):
         add(creak(.35, 180 + 60 * rng.random()), t0, .04)
@@ -202,12 +203,12 @@ def main():
     add_new(env(lowpass(tone, 3000), .02, .02) * lowpass(lvl, 20), s0, .1)
     # ---- the lead pair agree on something (B0): no music, no bells ----
     # ---- the smoke break (E0): hat rustle, lighter, a long drag, the elf, the shove ----
-    add_new(env(noise(.25, 1500, 6000), .02, .15), E0 + .35, .12)                                  # out from under the hat
+    add_new(env(noise(.25, 1500, 6000), .02, .15), E0 + .35, .25)                                  # out from under the hat
     for k in range(3):
-        add_new(blip(2600, .015, 300) + noise(.015, 3000, 9000), E0 + 1.2 + k * .14, .3)           # the lighter, third time lucky
+        add_new(blip(2600, .015, 300) + noise(.015, 3000, 9000), E0 + 1.2 + k * .14, .55)           # the lighter, third time lucky
     add_new(env(noise(.5, 2000, 7000), .05, .3), E0 + 1.6, .05)
-    add_new(env(noise(.8, 800, 3000), .3, .1) * np.linspace(.4, 1, int(.8 * SR)), E0 + 1.7, .12)    # the drag
-    add_new(env(noise(1.0, 400, 2500), .1, .6), E0 + 2.5, .16)                                     # and out
+    add_new(env(noise(.8, 800, 3000), .3, .1) * np.linspace(.4, 1, int(.8 * SR)), E0 + 1.7, .25)    # the drag
+    add_new(env(noise(1.0, 400, 2500), .1, .6), E0 + 2.5, .3)                                     # and out
     add_new(ep1.whoosh(.25), E0 + 3.0, .4); add_new(bell(3100, .4, 9), E0 + 3.05, .16)              # up he pops
     add_new(env(noise(.5, 400, 2500), .05, .3), E0 + 5.7, .2)                                      # in his face
     for k in range(3):
