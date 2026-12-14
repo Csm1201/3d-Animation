@@ -384,9 +384,10 @@ def build_bench():
         info = json.load(open(os.path.join(vo_dir, "durations.json")))
         for key, t0 in json.load(open(vt_path)).items():
             x, sr = sf.read(os.path.join(vo_dir, key + ".wav")); x = resample_poly(x, SR, sr)
-            x = x / (np.max(np.abs(x)) + 1e-9)
             kind = info[key]["kind"]
-            if kind == "shout": x = np.tanh(2.2 * x) / np.tanh(2.2)          # pushed, a bit of grit
+            act = np.abs(x) > 0.05 * np.max(np.abs(x))                        # level each line by loudness, not peak
+            x = x * (0.2 / (np.sqrt(np.mean(x[act] ** 2)) + 1e-9)) * (1.25 if kind == "shout" else 1.0)
+            x = np.tanh(x)                                                    # soft-limit the loudest peaks
             G_["at"]({"say": say, "shout": shout, "thought": inner}[kind], x, t0, 1.0)
             G_["at"](talk, np.ones(len(x)), t0, 1.0)
     talk = lp(np.convolve(talk, np.ones(int(0.12 * SR)) / int(0.12 * SR), "same"), 20)
