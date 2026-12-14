@@ -183,27 +183,27 @@ def big_title(text, y=430):
 EPISODES["bench"] = [   # story seconds (hook 0-3, story 3-28.8, freeze from 28.8); bench_timing.W maps them to output
     ("bug76h", score_bug("76'"), 0.0, 3.0),
     ("title", big_title("CHAMPIONS LEAGUE\nFINAL."), 0.15, 3.0),
-    ("t0", thought("I'm 18, I've never played,\nand I'm being subbed on."), 0.2, 3.0),
+    ("t0", thought("My first ever game...\nis a Champions League final."), 0.2, 3.0),
     ("bug74", score_bug("74'"), 3.0, 8.4),
-    ("s1", subtitle("Only a YELLOW?!", "RED SUB", RED), 6.1, 7.2),
-    ("t1", thought("He's not getting up."), 7.3, 8.4),
+    ("s1", subtitle("Yellow?! He's done his leg!", "RED SUB", RED), 6.1, 7.2),
+    ("t1", thought("He's not moving."), 7.3, 8.4),
     ("bug75", score_bug("75'"), 8.4, 12.0),
-    ("s2", subtitle("Twenty-three. You're on.", "MANAGER", RED), 8.6, 9.8),
-    ("t2", thought("Me? I've never even played—", said=True), 9.9, 10.9),
-    ("s3", subtitle("You have now.", "MANAGER", RED), 11.0, 12.0),
+    ("s2", subtitle("Twenty-three. Bib off.\nYou're on.", "MANAGER", RED), 8.6, 9.8),
+    ("t2", thought("Gaffer, I've not even—", said=True), 9.9, 10.9),
+    ("s3", subtitle("I know. Go.", "MANAGER", RED), 11.0, 12.0),
     ("bug76", score_bug("76'"), 12.0, 16.0),
-    ("s4", subtitle("Their keeper always\ndives to his right.", "#10", RED), 12.3, 13.8),
-    ("s5", subtitle("If you get a chance,\nhit it the other way.", "#10", RED), 13.9, 15.3),
+    ("s4", subtitle("Keeper goes early.\nAlways to his right.", "#10", RED), 12.3, 13.8),
+    ("s5", subtitle("You get a sniff...\nother corner.", "#10", RED), 13.9, 15.3),
     ("bug79", score_bug("79'"), 16.0, 19.0),
-    ("s6", subtitle("I've won three of these.\nYou ain't winning this one, kid.", "#5", BLUE), 16.6, 18.8),
+    ("s6", subtitle("I've lifted this three times, kid.\nEnjoy the view.", "#5", BLUE), 16.6, 18.8),
     ("bug86", score_bug("86'"), 19.0, 24.2),
-    ("s7", subtitle("Fair shoulder! Play on!", "REF", BLACK), 20.05, 21.4),
-    ("s8", subtitle("That's two.", "#5", BLUE), 22.1, 23.1),
-    ("s9", subtitle("Stop fighting him. Run.", "#4", RED), 23.3, 24.2),
+    ("s7", subtitle("Shoulder to shoulder!\nPlay on!", "REF", BLACK), 20.05, 21.4),
+    ("s8", subtitle("Stay down, son.", "#5", BLUE), 22.1, 23.1),
+    ("s9", subtitle("Stop wrestling him.\nYou're quicker. RUN.", "#4", RED), 23.3, 24.2),
     ("bug93", score_bug("90+3'"), 24.2, 99),
-    ("t3", thought("I'm through.\nI'm actually through."), 25.3, 26.7),
-    ("t4", thought("He's catching me."), 27.1, 28.8),
-    ("t5", thought("Two seconds. What do I do?", y=1560), 28.9, 30.2),
+    ("t3", thought("Nobody's near me...\nI'm through."), 25.3, 26.7),
+    ("t4", thought("He's coming."), 27.1, 28.8),
+    ("t5", thought("Keeper's leaning.\nTwo seconds.", y=1560), 28.9, 30.2),
     ("opts", choices([("A", "Hit it right, now", "Trust #10. Wrong-foot him.", (40, 160, 80)),
                       ("B", "Round the keeper", "Take it wide. Risk #5 catching me.", (220, 160, 20)),
                       ("C", "Stop dead", "Let #5 fly past. Then pick my spot.", (200, 70, 60))], "What do I do?", top=900), 30.3, 99),
@@ -220,7 +220,8 @@ if EP == "bench":
     fitted, vo_at, prev_end, shift = [], {}, 0.0, 0.0
     for nm, im, a, b in ITEMS:
         if nm in VO:
-            a = max(a, prev_end + 0.1); b = max(b, a + VO[nm]["dur"] + 0.25); prev_end = b; vo_at[nm] = round(a, 3)
+            a = max(a, prev_end + 0.5); b = max(b, a + VO[nm]["dur"] + 0.3)   # room to breathe between lines
+            prev_end = b; vo_at[nm] = round(a, 3)
         elif nm in ("opts", "end"):
             shift = max(shift, prev_end + 0.1 - a) if nm == "opts" else shift; a += shift
         fitted.append((nm, im, round(a, 3), round(b, 3)))

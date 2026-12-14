@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Episode 4 voice lines: cut the multi-voice dialogue recording (vidIQ voiceover, one turn per line,
 same order as make_vo.LINES) into sfx/b4_vo/<key>.wav, and write durations.json.
-Source: sfx/b4_dialogue.mp3 (vidIQ voiceover 2ed4fbb4-2d7d-4ae4-adc0-65dd6c889e70).
+Source: sfx/b4_dialogue.mp3 (vidIQ voiceover 422edaa4-a40c-4445-baac-96b4216f0851, v2 script).
 Voices: ME Liam, SUB Charlie, MGR George, R10 Chris, B5 Callum, REF Daniel, R4 Harry."""
 import json, os, subprocess
 import numpy as np, soundfile as sf
@@ -10,8 +10,8 @@ from make_vo import LINES
 HERE = os.path.dirname(os.path.abspath(__file__))
 SFX = os.path.join(HERE, "sfx")
 OUT = os.path.join(SFX, "b4_vo")
-GAPS = [(4.14,4.44),(5.44,6.06),(7.12,7.60),(9.32,10.04),(11.58,11.92),(12.66,13.14),(15.26,15.88),
-        (17.78,18.28),(21.70,22.12),(23.68,24.10),(24.78,25.34),(26.84,27.32),(29.72,30.24),(31.16,31.58)]
+GAPS = [(3.70,4.08),(5.86,6.32),(7.24,7.74),(10.36,10.84),(12.52,12.76),(13.52,14.44),(16.7,17.5),
+        (19.18,19.92),(22.92,23.44),(25.26,25.62),(26.88,27.34),(29.94,30.34),(31.96,32.86),(33.24,33.8)]
 # silences between lines (from a word-timestamp transcription); each line is cut at the quietest point of its gap
 
 def load(path, sr=48000):

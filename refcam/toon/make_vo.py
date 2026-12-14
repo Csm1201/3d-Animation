@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Episode 4 voice lines with Kokoro (open-source TTS, runs locally via kokoro-onnx).
+"""Episode 4 voice lines (v2 script). The episode uses the acted recording cut by split_vo.py;
+this Kokoro version is the offline fallback.
+Episode 4 voice lines with Kokoro (open-source TTS, runs locally via kokoro-onnx).
 Model files: /home/user/dl/kokoro/{kokoro-v1.0.onnx,voices-v1.0.bin}
   (https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)
 Writes sfx/b4_vo/<key>.wav (keys match the overlay names in make_overlays.py) and durations.json.
@@ -22,21 +24,21 @@ VOICES = {   # one distinct voice per character
     "R4":  "am_fenrir",   # the captain
 }
 LINES = [    # (overlay key, speaker, text, speed, kind) kind: say | shout | thought
-    ("t0", "ME",  "I'm eighteen. I've never played... and I'm being subbed on.", 1.22, "thought"),
-    ("s1", "SUB", "Only a YELLOW?!", 1.05, "shout"),
-    ("t1", "ME",  "He's not getting up.", 0.95, "thought"),
-    ("s2", "MGR", "Twenty-three. You're on.", 0.95, "say"),
-    ("t2", "ME",  "Me? I've never even played—", 1.05, "say"),
-    ("s3", "MGR", "You have now.", 0.9, "say"),
-    ("s4", "R10", "Their keeper always dives to his right.", 0.9, "say"),
-    ("s5", "R10", "If you get a chance... hit it the other way.", 0.9, "say"),
-    ("s6", "B5",  "I've won three of these. You ain't winning this one, kid.", 0.92, "say"),
-    ("s7", "REF", "Fair shoulder! Play on!", 1.1, "shout"),
-    ("s8", "B5",  "That's two.", 0.85, "say"),
-    ("s9", "R4",  "Stop fighting him. Run!", 1.1, "shout"),
-    ("t3", "ME",  "I'm through. I'm actually through.", 1.1, "thought"),
-    ("t4", "ME",  "He's catching me.", 1.15, "thought"),
-    ("t5", "ME",  "Two seconds. What do I do?", 1.05, "thought"),
+    ("t0", "ME",  "My first ever game... is a Champions League final.", 1.22, "thought"),
+    ("s1", "SUB", "Yellow?! He's done his leg!", 1.05, "shout"),
+    ("t1", "ME",  "He's not moving.", 0.95, "thought"),
+    ("s2", "MGR", "Twenty-three. Bib off. You're on.", 0.95, "say"),
+    ("t2", "ME",  "Gaffer, I've not even—", 1.05, "say"),
+    ("s3", "MGR", "I know. Go.", 0.9, "say"),
+    ("s4", "R10", "Keeper goes early. Always to his right.", 0.9, "say"),
+    ("s5", "R10", "You get a sniff... other corner.", 0.9, "say"),
+    ("s6", "B5",  "I've lifted this three times, kid. Enjoy the view.", 0.92, "say"),
+    ("s7", "REF", "Shoulder to shoulder! Play on!", 1.1, "shout"),
+    ("s8", "B5",  "Stay down, son.", 0.85, "say"),
+    ("s9", "R4",  "Stop wrestling him. You're quicker. RUN!", 1.1, "shout"),
+    ("t3", "ME",  "Nobody's near me... I'm through.", 1.1, "thought"),
+    ("t4", "ME",  "He's coming.", 1.15, "thought"),
+    ("t5", "ME",  "Keeper's leaning. Two seconds.", 1.05, "thought"),
 ]
 
 if __name__ == "__main__":

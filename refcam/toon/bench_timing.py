@@ -8,15 +8,16 @@ FPS = 30
 HOOK = 3.0
 FREEZE = 10.0
 SEGS = [            # (story start, story end, rate)
-    (3.0, 5.0, 1.0),      # #10's run, the tackle
-    (5.0, 8.4, 0.7),      # aftermath, the yellow, "He's not getting up"
-    (8.4, 12.0, 0.55),    # the manager's call
-    (12.0, 14.75, 0.55),  # #10 on the stretcher
-    (14.75, 16.0, 0.8),   # walking on
-    (16.0, 19.0, 0.8),    # first touch, #5's line
-    (19.0, 20.9, 0.85),   # bodied once
-    (20.9, 24.2, 0.7),    # bodied twice, #4 hauls us up
-    (24.2, 28.8, 0.85),   # through on goal
+    (3.0, 3.9, 0.75),     # #10's run: time to see him and #5 coming
+    (3.9, 4.6, 0.4),      # the tackle, in slow motion
+    (4.6, 8.4, 0.6),      # aftermath, the yellow, "He's not moving"
+    (8.4, 12.0, 0.45),    # the manager's call
+    (12.0, 14.75, 0.45),  # #10 on the stretcher
+    (14.75, 16.0, 0.7),   # walking on
+    (16.0, 19.0, 0.65),   # first touch, #5's line
+    (19.0, 20.9, 0.75),   # bodied once
+    (20.9, 24.2, 0.6),    # bodied twice, #4 hauls us up
+    (24.2, 28.8, 0.75),   # through on goal
 ]
 # frame counts per segment (the timeline is built from these, so audio, overlays and frames agree)
 NSEG = [int(round((b - a) / r * FPS)) for a, b, r in SEGS]
