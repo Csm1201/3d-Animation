@@ -390,10 +390,10 @@ def build_bench():
             G_["at"]({"say": say, "shout": shout, "thought": inner}[kind], x, t0, 1.0)
             G_["at"](talk, np.ones(len(x)), t0, 1.0)
     talk = lp(np.convolve(talk, np.ones(int(0.12 * SR)) / int(0.12 * SR), "same"), 20)
-    duck_vo = (1 - 0.5 * np.clip(talk, 0, 1))[:, None]                        # crowd dips under the lines
+    duck_vo = (1 - 0.6 * np.clip(talk, 0, 1))[:, None]                        # crowd dips under the lines
     spoken = reverb(hp(say + shout * 1.2, 120), 0.6, 0.14, 4)                    # out on the pitch / at the bench
     thought = np.stack([hp(inner, 100)] * 2, 1)                                  # in his head: dry and close
-    vo = spoken * 0.55 + thought * 0.5
+    vo = spoken * 2.2 + thought * 1.8
     write_wav(os.path.join(OUT, "b4_main.wav"),
               master(crowd_st * duck_vo + fx_st * 1.1 + close * 0.8 + tense[:, None] + vo))
 
