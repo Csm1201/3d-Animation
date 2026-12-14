@@ -26,6 +26,7 @@ import {EP3_FPS, EP3_FRAMES, Episode3} from './films/youre-the-ref/Episode3';
 import {OfficeWalk3D} from './films/office-walk-3d/OfficeWalk3D';
 import {SleepExperiment, SleepExperimentChase, SleepExperimentSide} from './films/sleep-experiment/SleepExperiment';
 import {DC_FRAMES, GayCampDance} from './films/youre-the-ref/GayCampDance';
+import {CG_FRAMES, CageStill, GayCampCage} from './films/youre-the-ref/GayCampCage';
 import {SCENE1_FRAMES, Scene1Trapped} from './films/sleep-experiment/scenes/Scene1Trapped';
 
 export const RemotionRoot: React.FC = () => (
@@ -33,6 +34,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="GayCampExample" component={GayCampExample} durationInFrames={GC_FRAMES} fps={30} width={WIDTH} height={HEIGHT} />
     <Composition id="GayCampPart3" component={GayCampTrap} durationInFrames={TR_FRAMES} fps={30} width={WIDTH} height={HEIGHT} />
     <Composition id="GayCampPart5" component={GayCampDance} durationInFrames={DC_FRAMES} fps={30} width={WIDTH} height={HEIGHT} />
+    <Composition id="GayCampPart6" component={GayCampCage} durationInFrames={CG_FRAMES} fps={30} width={WIDTH} height={HEIGHT} />
+    <Composition id="GayCampPart6Still" component={CageStill} durationInFrames={1} fps={30} width={WIDTH} height={HEIGHT} />
     <Composition id="GayCampPart4" component={GayCampSelfie} durationInFrames={SF_FRAMES} fps={30} width={WIDTH} height={HEIGHT} />
     <Composition id="GayCampPart4Selfie" component={SelfieStill} durationInFrames={1} fps={30} width={WIDTH} height={HEIGHT} />
     <Composition id="GayCampPart3Title" component={TitleOnly} durationInFrames={1} fps={30} width={WIDTH} height={HEIGHT} />

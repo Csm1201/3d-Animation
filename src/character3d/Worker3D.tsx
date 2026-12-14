@@ -79,6 +79,11 @@ export type Style = {
   realistic?: boolean;
   /** Low-poly look: faceted, flat-shaded body (few segments per limb). */
   lowPoly?: boolean;
+  /**
+   * A glitter makeover in progress: 0 none, 0.5 one side done (the +z side: shaped, arched brow, pink lid,
+   * glitter on the cheek), 1 both sides done.
+   */
+  makeover?: number;
 };
 export const OFFICE_STYLE: Style = {outfit: 'office', skin: '#f2b996', hair: '#5a3a2c', hairStyle: 'short'};
 export const SCIENTIST_STYLE: Style = {outfit: 'scientist', skin: '#f0b892', hair: '#f4f1ea', hairStyle: 'wild', goggles: 'eyes'};
@@ -558,6 +563,27 @@ const Fedora: React.FC<{color: string; band: string}> = ({color, band}) => (
   </group>
 );
 
+/** The boss's glitter makeover (one side of the face): an arched, shaped brow, a pink lid and glitter on the cheekbone. */
+const makeBrow = () => keepMat('mkBrow', () => new MeshStandardMaterial({color: '#1c120c', roughness: 0.35}));
+const makeLid = () => keepMat('mkLid', () => new MeshStandardMaterial({color: '#ff4fb0', roughness: 0.4, emissive: '#ff2f9a', emissiveIntensity: 0.25}));
+const makeGlit = () => [
+  keepMat('mkG1', () => new MeshStandardMaterial({color: '#ffe27a', emissive: '#ffd23a', emissiveIntensity: 1.6, roughness: 0.2, metalness: 0.6})),
+  keepMat('mkG2', () => new MeshStandardMaterial({color: '#ffc0ea', emissive: '#ff6ec7', emissiveIntensity: 1.6, roughness: 0.2, metalness: 0.6})),
+];
+const GLIT = [[0.84, -0.04, 0.52], [0.8, -0.1, 0.6], [0.86, -0.13, 0.5], [0.78, -0.02, 0.64], [0.82, -0.18, 0.58], [0.88, -0.07, 0.44], [0.76, -0.12, 0.7], [0.82, 0.02, 0.6], [0.74, -0.06, 0.74], [0.86, -0.2, 0.42], [0.8, -0.15, 0.68], [0.9, -0.01, 0.4]];
+const Makeover: React.FC<{side: number; R: number; browY: number; brows: number}> = ({side, R, browY, brows}) => (
+  <group>
+    {/* the arch: three overlapping strokes, the middle one highest */}
+    {[0.28, 0.4, 0.52].map((zz, k) => (
+      <mesh key={k} geometry={sphere(0.012)} material={makeBrow()} position={surf(0.86, browY + (k === 1 ? 0.05 : k === 2 ? 0.02 : 0) + brows * 0.02 * (1 - k) * side, zz * side, R + 0.006)} rotation={[(k - 1) * 0.5 * side, 0, 0]} scale={[0.85, 0.95, 1.9]} />
+    ))}
+    <mesh geometry={sphere(0.024)} material={makeLid()} position={surf(0.9, 0.2, 0.38 * side, R - 0.008)} scale={[0.45, 0.55, 1.05]} />
+    {GLIT.map(([a, b, c], k) => (
+      <mesh key={k} geometry={sphere(0.0095)} material={makeGlit()[k % 2]} position={surf(a, b, c * side, R + 0.002)} />
+    ))}
+  </group>
+);
+
 const Head: React.FC<{pose: Pose; frame: number; look: Look; st: Style; M: Mats}> = ({pose, frame, look, st, M}) => {
   const neck = to3(pose.neck, 0);
   const R = 0.15;
@@ -591,13 +617,14 @@ const Head: React.FC<{pose: Pose; frame: number; look: Look; st: Style; M: Mats}
         )}
         {!blink ? <mesh geometry={sphere(0.006)} material={M.white} position={surf(0.93, 0.17, 0.33 * side, R + 0.012)} /> : null}
         {/* eyebrow: rotated so its inner end rises (worried) or drops (angry) */}
-        <mesh
+        {(st.makeover ?? 0) >= (side === 1 ? 0.5 : 1) ? null : <mesh
           geometry={sphere(0.012)}
           material={M.brow}
           position={surf(0.86, browY, 0.4 * side, R + 0.004)}
           rotation={[brows * 0.55 * side, 0, 0]}
           scale={st.hairStyle === 'wild' ? [0.9, 0.9, 3] : st.hairStyle === 'swept' ? [0.85, 0.8, 2.9] : [0.6, 0.6, 2.4]}
-        />
+        />}
+        {(st.makeover ?? 0) >= (side === 1 ? 0.5 : 1) ? <Makeover side={side} R={R} browY={browY} brows={brows} /> : null}
         {st.realistic ? null : <mesh geometry={sphere(0.03)} material={M.cheek} position={surf(0.8, -0.16, 0.55 * side, R - 0.012)} scale={[0.5, 0.8, 1]} />}
         <mesh geometry={sphere(0.038)} material={M.skin} position={surf(0, 0.02, side, R - 0.01)} scale={[0.75, 1.1, 0.5]} />
         {look.tired > 0.05 ? (
