@@ -11,8 +11,10 @@
 // Captions, the satnav's screen, vignette and title for "Bollocks to the Chimney", drawn on a transparent canvas.
 // Timings match scene.py and build_audio.py. render.js captures it; compose.sh lays it over the Cycles frames.
 (() => {
-const W = 1080, H = 1920, DUR = 38.6;
-const T = { hookEnd: 2.0, title: 37.1 };
+const W = 1080, H = 1920, DUR = 46.0;
+const T = { hookEnd: 2.0 };
+// first-cut seconds -> seconds in this cut (two reindeer scenes spliced in at 9.6 and 28.1)
+const n = t => t < 9.6 ? t : t < 28.1 ? t + 6.9 : t + 8.9;
 const HEAD = '"Anton", "Inter Display", sans-serif';      // condensed, heavy: hook text and captions
 const PUNCH = '"Bangers", "Anton", sans-serif';            // comic punch: title and rewind stamp
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -66,9 +68,12 @@ const SUBS = [
   [...page(32.07, 33.2, "YOU HAVE ARRIVED."), SAT],
   [...page(33.38, 34.95, "PLEASE ENJOY YOUR MINCE PIE."), SAT],
   [...page(35.38, 37.05, "OH, FUCK OFF."), MAN],
-];
+].map(([a, b, words, col]) => [n(a), n(b), words.map(([w, ts]) => [w, ts + n(a) - a]), col]).concat([
+  [...page(13.63, 14.5, "OH!"), MAN],
+  [...page(14.59, 16.4, "YOU DIRTY BASTARD."), MAN],
+]);
 // the satnav's screen, shown as a card while it talks in the two shots where its screen faces away from the camera
-const CARDS = [[2.1, 4.6, ['STOPS LEFT:', '2,000,000,000'], 852, 200, .66], [9.7, 13.25, ['NEXT: No. 4', 'USE CHIMNEY'], 540, 330, 1]];
+const CARDS = [[2.1, 4.6, ['STOPS LEFT:', '2,000,000,000'], 852, 200, .66], [n(9.7), n(13.25), ['NEXT: No. 4', 'USE CHIMNEY'], 540, 330, 1]];
 function satCard(t, a, b, lines, cx, cy, sc) {
   const k = sc * pop(t, a, .2) * (1 - prog(t, b - .15, b)); if (k <= 0) return;
   const c = octx, w = 560, h = 300; c.save(); c.translate(cx, cy); c.scale(k, k); c.rotate(-.03);
@@ -80,7 +85,7 @@ function satCard(t, a, b, lines, cx, cy, sc) {
   c.font = `86px ${HEAD}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = SAT; c.shadowBlur = 22; c.fillStyle = SAT;
   c.fillText(lines[0], 0, -50); if (bl) c.fillText(lines[1], 0, 54); c.restore();
 }
-const capY = t => t >= 30.7 ? 930 : 1330;   // in the fireplace shot the captions sit on his coat, clear of his face
+const capY = t => t >= n(30.7) ? 930 : 1330;   // in the fireplace shot the captions sit on his coat, clear of his face
 function caption(t, words, col) {   // word-by-word: each word pops in as it is said, the newest one in the speaker's colour
   const size = words.length > 3 ? 104 : 118, y = capY(t), gap = 48;
   octx.font = `${size}px ${HEAD}`;
@@ -121,26 +126,7 @@ function overlays(t) {
     if (col === SAT) { octx.save(); octx.translate(W / 2, capY(t) - 170); sticker('SATNAV', 0, 0, 62, SAT, '#06231b', -.03); octx.restore(); }
     caption(t, words, col);
   }
-  // title: dark wash over the held last frame, then the title stamps in
-  if (t >= T.title) {
-    const k = prog(t, T.title, T.title + .2);
-    octx.fillStyle = `rgba(6,10,28,${.7 * k})`; octx.fillRect(0, 0, W, H);
-    const s1 = pop(t, T.title + .02, .2), s2 = pop(t, T.title + .12, .24);
-    const draw = (txt, y, s, size) => {
-      octx.save(); octx.translate(W / 2, y); octx.scale(s, s); octx.rotate(-.05);
-      for (let d = 12; d > 0; d -= 2) bold(txt, d, d, size, '#5d0a12', PUNCH);   // extruded edge
-      octx.font = `${size}px ${PUNCH}`;
-      const g = octx.createLinearGradient(0, -size / 2, 0, size / 2); g.addColorStop(0, '#fff'); g.addColorStop(.5, '#ffe9a8'); g.addColorStop(1, '#ff4b4b');
-      bold(txt, 0, 0, size, g, PUNCH, { glow: 'rgba(255,60,60,.7)' }); octx.restore();
-    };
-    if (s1 > 0) draw('BOLLOCKS TO', 800, s1, 200);
-    if (s2 > 0) draw('THE CHIMNEY', 1010, s2, 200);
-    const ke = pop(t, T.title + .45, .2);
-    if (ke > 0) { octx.save(); octx.translate(W / 2, 1230); octx.scale(ke, ke); sticker('See you next year', 0, 0, 64, '#1f7a3c', '#fff', .03); octx.restore(); }
-  }
 }
-
-
 function render(t) { octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); overlays(clamp(t, 0, DUR - 1e-6)); }
 window.__anim = { duration: DUR, fps: 30, render, ready: fontsReady };
 })();

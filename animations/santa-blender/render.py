@@ -1,7 +1,7 @@
 """Renders 'Bollocks to the Chimney' with Cycles, frame by frame, resuming where it left off.
 
 Usage: <blender-venv>/bin/python render.py [first_frame] [last_frame] [--save-blend]
-Frames go to ./renders/f_0000.png ... Frames that repeat (the title sits over one held frame) are copied, not rendered.
+Frames go to ./renders/f_0000.png ... Frames unchanged since the first cut are copied from ./renders_v1 when it is there.
 """
 import os
 import shutil
@@ -14,13 +14,7 @@ import scene  # noqa: E402
 
 OUT = os.path.join(scene.HERE, 'renders')
 TOTAL = round(scene.DUR * scene.FPS)
-TITLE = range(round(scene.T['title'] * scene.FPS), TOTAL)   # the title card sits over one held frame
-
-
-def source_frame(f):
-    if f in TITLE:
-        return TITLE[0]
-    return f
+V1 = os.path.join(scene.HERE, 'renders_v1')                # frames of the first cut, reused where a shot has not changed
 
 
 def main():
@@ -37,17 +31,14 @@ def main():
         path = os.path.join(OUT, f'f_{f:04d}.png')
         if os.path.exists(path):
             continue
-        src = source_frame(f)
-        src_path = os.path.join(OUT, f'f_{src:04d}.png')
-        if src != f and os.path.exists(src_path):
-            shutil.copyfile(src_path, path); continue
+        src = scene.source_frame(f)
+        if src is not None and os.path.exists(os.path.join(V1, f'f_{src:04d}.png')):
+            shutil.copyfile(os.path.join(V1, f'f_{src:04d}.png'), path); continue
         t = time.time()
-        scene.update(src)
-        sc.render.filepath = os.path.join(OUT, f'tmp_{src:04d}.png')
+        scene.update(f)
+        sc.render.filepath = os.path.join(OUT, f'tmp_{f:04d}.png')
         bpy.ops.render.render(write_still=True)
-        os.replace(sc.render.filepath, os.path.join(OUT, f'f_{src:04d}.png'))
-        if src != f:
-            shutil.copyfile(os.path.join(OUT, f'f_{src:04d}.png'), path)
+        os.replace(sc.render.filepath, path)
         print(f'frame {f} ({time.time() - t:.1f}s)', flush=True)
 
 

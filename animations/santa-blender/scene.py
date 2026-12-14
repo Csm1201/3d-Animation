@@ -21,7 +21,7 @@ base = importlib.util.module_from_spec(_spec); sys.modules['ep1_scene'] = base; 
 from ep1_scene import (B, CONV, S, apply_person, box, clamp, cyl_mesh, ease, emissive, fk, hexc, hsh,  # noqa: E402
                        lerp, link, make_person, mat, new_obj, person_root, prog, set_emit, sphere_mesh, torso_mesh)
 
-FPS, DUR = 30, 38.6
+FPS, DUR = 30, 46.0
 base.FPS = FPS
 # the time each shot ends (seconds)
 T = dict(hook=2.0, a=9.6, b=15.5, snow=17.0, clip=19.3, stamp=21.8, sack=25.7, bomb=28.1, leave=29.1, chim=30.7, title=37.1)
@@ -50,6 +50,40 @@ SL_BOMB = Vector((2.0, 12.5, 0.0))           # and for the sack
 YAW = -math.pi / 2                           # it heads left (story -x)
 SEAT_ROOT = Vector((-.2, -.4, .25))          # Santa's feet-root when sitting, in sleigh coordinates
 SCALE = (1.15, 1, 1.2)
+# the cut: the old timeline with two reindeer scenes spliced in (frame numbers), and a wide shot of the team laid over 2.0-4.47 s
+TEAM_F = (60, 134)                           # the whole team from the front, while the satnav gives the bad news
+GAS_F = (288, 495)                           # the rear reindeer answers his moaning; he gets it in the face
+PLOT_F = (1050, 1110)                        # the lead pair agree to leave him behind
+GAS_CUT = 2.4                                # seconds into the gas scene when it cuts to Santa
+DEER_XZ = ((-.55, 4.3), (.55, 4.3), (-.55, 6.5), (.55, 6.5))
+BAST_TALK = [(12.2, 12.55), (12.77, 13.36), (13.63, 14.47), (14.59, 16.28)]
+
+
+def timeline(frame):
+    """New frame -> (mode, old-timeline seconds, seconds into the spliced scene)."""
+    if frame < GAS_F[0]:
+        return ('team' if TEAM_F[0] <= frame < TEAM_F[1] else None), frame / FPS, (frame - TEAM_F[0]) / FPS
+    if frame < GAS_F[1]:
+        return 'gas', GAS_F[0] / FPS - 1e-4, (frame - GAS_F[0]) / FPS
+    f = frame - (GAS_F[1] - GAS_F[0])
+    if frame < PLOT_F[0]:
+        return None, f / FPS, 0
+    if frame < PLOT_F[1]:
+        return 'plot', (PLOT_F[0] - (GAS_F[1] - GAS_F[0])) / FPS - 1e-4, (frame - PLOT_F[0]) / FPS
+    return None, (f - (PLOT_F[1] - PLOT_F[0])) / FPS, 0
+
+
+def source_frame(frame):
+    """The frame of the first cut (38.6 s, no reindeer scenes) that a new frame repeats, or None if it has to be rendered."""
+    if frame < TEAM_F[0] or TEAM_F[1] <= frame < GAS_F[0]:
+        return frame
+    if GAS_F[1] <= frame < 978:                               # up to the street shot, which now has the team in it
+        return frame - 207
+    if frame >= PLOT_F[1]:
+        return frame - 267
+    return None
+
+
 INT_X = 100.0                                # the living room is a separate set, well away from the street
 SNOWMAN = Vector((6.2, 0, 4.8))
 CAR = Vector((-2.2, 0, 10.5))
@@ -295,6 +329,7 @@ def build_sleigh():
     pastry = mat('pastry', hexc(0xd9a55a), rough=.7); S['pastry'] = pastry
     for k, (x, y, z) in enumerate(((-.12, 0, .0), (.02, 0, .08), (.14, 0, -.02), (-.06, 0, -.1), (.08, 0, -.12), (-.18, 0, -.09), (-.04, .06, -.02), (.07, .06, -.04), (.01, .12, -.03))):
         P.append(cyl(f'pie{k}', .055, .048, .05, (.05 + x * .95, 1.012 + y * .85, .98 + z), pastry, 12))
+    P.append(sb('pole', (.05, .05, 6.2), (0, -.05, 4.5), dark))             # the shaft the team is harnessed to
     S['sleigh'] = group('sleigh', P)
     point('lan_l', 70, (1.0, .72, .4), (-.6, 1.7, 1.1), .12, S['sleigh'])
     area('fill', 160, 2.5, (.85, .9, 1.0), (.6, 2.6, 3.6), (-.2, 1.0, .2), S['sleigh'])
@@ -321,6 +356,103 @@ def build_sleigh():
     tag = sb('sack_tag', (.62, .2, .02), (0, .25, .87), mat('tag', hexc(0xf2e6c8), rough=.7)); lumps.append(tag)
     lumps.append(text('sack_tag_t', 'PRESENTS\n(ALL OF THEM)', .062, (0, .25, .884), ink, extrude=.002, spacing=.95))
     S['sack'] = group('sack', lumps)
+
+
+def build_reindeer():
+    """Four of them in two pairs, facing story +z, feet at y = 0. Legs, neck, head and tail turn on pivots."""
+    fur = mat('deer', hexc(0x8a5a34), rough=.85); cream = mat('deer_cream', hexc(0xe6d5b5), rough=.85); dark = S['dark']
+    ant = mat('antler', hexc(0x7a5a3a), rough=.6); red = mat('harness', hexc(0xb3151d), rough=.5); gold = mat('gold', hexc(0xd0a040), rough=.3, metal=1.0)
+    white = mat('eye_white', (.95, .95, .95), rough=.3)
+    S['deer'] = []
+    def sball(name, r, loc, m, sc=(1, 1, 1), seg=14):
+        return ball(name, r, loc, m, (sc[0], sc[2], sc[1]), seg)
+    for i in range(4):
+        n = f'deer{i}'
+        def piv(name, parent, loc):
+            e = bpy.data.objects.new(f'{n}_{name}', None); link(e); e.parent = parent; e.location = B(*loc)
+            return e
+        def put(parent, *objs):
+            for o in objs:
+                o.parent = parent
+        root = bpy.data.objects.new(n, None); link(root)
+        put(root, sball(f'{n}_body', .34, (0, .92, 0), fur, (.85, .9, 1.9), 20), sball(f'{n}_chest', .2, (0, .8, .5), cream, (1, 1.1, 1)),
+            sb(f'{n}_strap', (.6, .05, .1), (0, 1.2, .15), red), sb(f'{n}_strap2', (.05, .62, .1), (.29, .92, .15), red), sb(f'{n}_strap3', (.05, .62, .1), (-.29, .92, .15), red))
+        legs = []
+        for fz in (.5, -.5):
+            for s_ in (-1, 1):
+                hip = piv(f'hip{fz}{s_}', root, (s_ * .17, .78, fz)); knee = piv(f'knee{fz}{s_}', hip, (0, -.4, 0))
+                put(hip, sb(f'{n}_up{fz}{s_}', (.1, .42, .13), (0, -.2, 0), fur))
+                put(knee, sb(f'{n}_lo{fz}{s_}', (.075, .36, .09), (0, -.18, 0), fur), sb(f'{n}_hoof{fz}{s_}', (.1, .09, .13), (0, -.38, .01), dark))
+                legs.append((hip, knee, fz > 0, s_))
+        neck = piv('neck', root, (0, 1.05, .52)); head = piv('head', neck, (0, .46, .1)); tail = piv('tail', root, (0, 1.02, -.6))
+        put(neck, sball(f'{n}_neck', .14, (0, .2, .06), fur, (1, 1.9, 1)), cyl(f'{n}_collar', .175, .175, .07, (0, .02, .03), red, 16), sball(f'{n}_bell', .05, (0, -.05, .2), gold, seg=10))
+        put(tail, sball(f'{n}_tail', .08, (0, .03, -.05), cream, (1, 1.4, .9), 10))
+        parts = [sball(f'{n}_head', .17, (0, .04, .05), fur, (1, 1, 1.2), 16), sball(f'{n}_snout', .115, (0, -.03, .26), cream, (1, .85, 1.25)), sball(f'{n}_nose', .05, (0, -.01, .4), dark, seg=10)]
+        lids = []
+        for s_ in (-1, 1):
+            parts += [sball(f'{n}_eye{s_}', .042, (s_ * .105, .1, .17), white, seg=10), sball(f'{n}_pupil{s_}', .021, (s_ * .118, .1, .2), dark, seg=8),
+                      sball(f'{n}_ear{s_}', .06, (s_ * .2, .13, -.02), fur, (1.7, .6, .7), 8),
+                      sb(f'{n}_ant{s_}a', (.04, .36, .04), (s_ * .09, .34, -.03), ant, rot=(0, -s_ * .25, 0)), sb(f'{n}_ant{s_}b', (.035, .2, .035), (s_ * .2, .44, -.03), ant, rot=(0, -s_ * .9, 0)),
+                      sb(f'{n}_ant{s_}c', (.035, .16, .035), (s_ * .06, .4, .04), ant, rot=(.6, 0, 0))]
+            lid = sb(f'{n}_lid{s_}', (.1, .05, .1), (s_ * .108, .135, .185), fur, rot=(0, -s_ * .35, 0)); lids.append(lid); parts.append(lid)
+        put(head, *parts)
+        S['deer'].append(dict(root=root, legs=legs, neck=neck, head=head, tail=tail, lids=lids))
+    S['gas'] = [ball(f'gas{k}', 1, (0, 0, 0), mat('gas', (.5, .68, .16), rough=.95, alpha=.55), seg=10) for k in range(12)]
+
+
+def pose_deer(tn, SM, mode, u, gone):
+    """Trot on the spot in the air; the spliced scenes turn heads, lift a tail and drop eyelids."""
+    for i, d in enumerate(S['deer']):
+        if gone:
+            hide(d['root']); continue
+        x, z = DEER_XZ[i]; ph = tn * 2 * math.pi * 1.3 + i * 1.7; amp = 1.0; yaw = 0.0; pitch = .07 * math.sin(ph); tail = .15 * math.sin(tn * 5 + i); lid = False; paw = 0.0
+        if mode == 'gas':
+            amp = .45
+            if i == 1:                                           # the one in front of his seat: a long look, then its answer
+                yaw = 2.5 * ease(prog(u, .1, .5)) * (1 - ease(prog(u, 1.1, 1.4))); lid = .4 <= u < 1.3
+                tail = 1.5 * ease(prog(u, 1.4, 1.65)) * (1 - ease(prog(u, 2.9, 3.3))); pitch = 0 if u < 1.4 else pitch
+            if i == 0:
+                yaw = -1.3 * ease(prog(u, .35, .7)) * (1 - ease(prog(u, 1.15, 1.45))); lid = .6 <= u < 1.3
+            if i == 3 and u > GAS_CUT:
+                yaw = 0
+        if mode == 'plot':
+            amp = .12
+            back = ease(prog(u, .05 + .06 * i, .4 + .06 * i)) * (1 - ease(prog(u, .75, 1.0)))
+            yaw = (2.3 if i % 2 else 2.0) * back
+            if i >= 2:                                           # the lead pair look at each other, nod, and face front
+                each = ease(prog(u, .75, 1.0)) * (1 - ease(prog(u, 1.5, 1.72)))
+                yaw += (1.25 if i == 2 else -1.25) * each
+                nod = math.sin(math.pi * prog(u, 1.08 + .14 * (i - 2), 1.36 + .14 * (i - 2))); pitch = .45 * nod
+                lid = u >= 1.6
+                if i == 3: paw = math.sin(math.pi * prog(u, 1.7, 2.0))
+            else:
+                lid = u >= 1.7
+        bob = .05 * math.sin(ph + .5) * amp
+        place(d['root'], SM @ Matrix.Translation((x, -.55 + bob, z)))
+        for k, (hip, knee, front, s_) in enumerate(d['legs']):
+            a = ph + (0 if front else math.pi) + s_ * .5
+            hip.rotation_euler = (.5 * amp * math.sin(a), 0, 0)
+            knee.rotation_euler = ((-.9 if front else .7) * amp * max(0, math.sin(a - 1.2)), 0, 0)
+            if paw and front and s_ == 1:
+                hip.rotation_euler = (.7 * paw, 0, 0); knee.rotation_euler = (-1.1 * paw, 0, 0)
+        d['neck'].rotation_euler = (.25 + pitch * .5 - .15 * min(abs(yaw), 1), 0, yaw * .48)
+        d['head'].rotation_euler = (-.1 + pitch, 0, yaw * .52)
+        d['tail'].rotation_euler = (tail, 0, 0)
+        for o in d['lids']:
+            o.scale = (1, 1, 1) if lid else (0, 0, 0)
+    for k, o in enumerate(S['gas']):
+        if mode != 'gas' or u < 1.7:
+            o.scale = (0, 0, 0); continue
+        d = u - 1.7 - .03 * (k % 4); a = k * 2.4
+        if u < GAS_CUT:                                          # out from under the tail, back towards the sleigh
+            src = Vector((.55, .55, 3.6)); r = (.1 + .22 * prog(d, 0, .6)) * (.7 + .6 * hsh(k, 91)) if d > 0 else 0
+            p = src + Vector((.25 * math.cos(a) * prog(d, 0, .6), .2 * math.sin(a) * prog(d, 0, .6) + .25 * max(d, 0), -1.5 * max(d, 0) - .2 * hsh(k, 92)))
+        else:                                                    # and it finds his face
+            v = u - GAS_CUT; k1 = ease(prog(v, 0, .45)); fade = 1 - ease(prog(v, 3.4, 4.4))
+            rr = .24 + .14 * hsh(k, 93); a2 = k * math.pi / 6 + v * (.9 if k % 2 else -.7)
+            face = Vector((-.2 + rr * math.cos(a2), 1.47 + rr * math.sin(a2), .38 + .25 * hsh(k, 94)))
+            p = Vector((.4, 1.0, 2.6)).lerp(face, k1); r = (.065 + .05 * hsh(k, 91)) * (.6 + .4 * k1) * fade
+        place(o, SM @ Matrix.Translation(p)); o.scale = (r, r, r)
 
 
 def build_santa():
@@ -446,7 +578,7 @@ def build():
     base.setup_render()
     bpy.context.scene.render.use_persistent_data = False       # stale data left black patches in a long run once
     bpy.context.scene.cycles.samples = 12
-    build_world(); build_street(); build_sleigh(); build_santa(); build_props(); build_room(); build_camera()
+    build_world(); build_street(); build_sleigh(); build_reindeer(); build_santa(); build_props(); build_room(); build_camera()
 
 
 # ---------- animation ----------
@@ -564,7 +696,8 @@ def hide(obj):
 
 
 def update(frame):
-    t = min(frame / FPS, T['title'] - 1e-6)                # the title sits over the last frame
+    mode, t, u = timeline(frame); tn = frame / FPS
+    t = min(t, T['title'] - 1e-6)
     c = consts(); santa = S['santa']
     interior = t >= T['chim']
     SM = sleigh_matrix(t); SM0 = sleigh_matrix(t, bob=False)
@@ -572,7 +705,7 @@ def update(frame):
     place(S['sleigh'], SM)
     L = lambda x, y, z: SM @ Vector((x, y, z))           # sleigh coordinates -> story
     for i, a in enumerate(S['antlers']):
-        s_ = (-1, 1)[i]; vis = T['hook'] <= t < T['a'] or T['clip'] <= t < T['stamp']
+        s_ = (-1, 1)[i]; vis = (T['hook'] <= t < T['a'] or T['clip'] <= t < T['stamp']) and mode != 'team' and not (mode == 'gas' and u < GAS_CUT)
         if vis:
             place(a, SM0 @ Matrix.Translation((s_ * .42 + .2, .36 + .05 * math.sin(t * 6.2 + i * 1.9), 2.55)) @ Matrix.Rotation(.08 * math.sin(t * 3.1 + i), 4, 'Z'))
         else:
@@ -732,6 +865,15 @@ def update(frame):
         if t >= T['sack']:
             root_l = Vector((-.1, .47, .2)); rot_y = math.pi; pose = dict(stand); pose.update(c['heave']); bend = -.15; sack_state = 1.0
             drop = ease(prog(t, T['bomb'] - .5, T['bomb'])); pose.update(blend(c['heave'], c['grab'], drop)); bend = lerp(-.15, .1, drop)
+    if mode == 'gas':
+        pie_at = None
+        if u >= GAS_CUT:                                     # it reaches him: back in the seat, a hand flapping at it
+            v = u - GAS_CUT; k = ease(prog(v, .25, .55)); k2 = 1 - ease(prog(v, 3.9, 4.4))
+            arm = dict(c['faceR']); arm['shzR'] = arm.get('shzR', 0) + .4 * math.sin(tn * 15); pose.update(blend(c['restR'], arm, k * k2))
+            head = (-.22 * k * k2, .28 * math.sin(tn * 6.5) * k * k2, 0); bend = -.12 * k * k2
+            mouth = (5 if int(tn * 12) % 2 else 2) if any(a <= tn < b for a, b in BAST_TALK) else (3 if v > .3 else 1)
+    if mode == 'plot':                                       # shaking the last of it out, none the wiser
+        pose.update(blend(c['grab'], c['heave'], .35 + .3 * math.sin(tn * 10)))
     pose['bend'] = pose.get('bend', 0) + bend
     hat_on = True; specs_on = True; flop = 0.0
     if t >= JUMP and not interior:                           # left behind in mid-air
@@ -865,7 +1007,20 @@ def update(frame):
             hide(o); continue
         p0 = sleigh_matrix(JUMP) @ Vector((.05 + .08 * k - .2, 1.05, .95)); p = fall(p0, (-1.5 + .5 * k, 1.5 + .3 * k, .3 * (k - 2) + 1.2), d, 14)
         o.location = B(*p); o.rotation_euler = (d * 12, d * 8, k)
+    pose_deer(tn, SM, mode, u, t >= T['leave'])
     set_camera(t, SM0)
+    Lp = lambda x, y, z: tuple(SM0 @ Vector((x, y, z)))
+    if mode == 'team':
+        pos, look = aim(Lp(1.4, 1.5, 11.8), Lp(-.15, .45, 4.2), 46)
+        moon_behind(pos, Lp(-.6, 2.6, -1.5), r=24); snow(Lp(.5, .8, 6), (3, 3, 4), (0, -.35), tn, .02)
+    elif mode == 'gas' and u < GAS_CUT:
+        pos, look = aim(Lp(2.5, 1.6, 1.0), Lp(.5, .7, 4.0), 40)
+        moon_behind(pos, Lp(-1.5, 2.2, 9), r=22); snow(Lp(.6, .8, 4), (2, 2, 2.5), (0, -.35), tn, .012)
+    elif mode == 'gas':
+        snow(Lp(0, 1.2, .6), (2.2, 2.2, 2.6), (0, -.35), tn, .012)
+    elif mode == 'plot':
+        pos, look = aim(Lp(1.0, .9, 11.4), Lp(0, .62, 6.4), 44)
+        moon_behind(pos, Lp(-.8, 2.4, -2), r=24); snow(Lp(.5, .8, 7), (3, 3, 3), (0, -.35), tn, .02)
 
 
 # ---------- cameras ----------

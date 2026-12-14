@@ -5,3 +5,4 @@ node_modules/
 animations/*/assets/
 animations/*/renders/
 __pycache__/
+animations/*/renders_v1/

@@ -18,12 +18,23 @@ spec = importlib.util.spec_from_file_location('ep1_audio', os.path.join(HERE, '.
 ep1 = importlib.util.module_from_spec(spec); spec.loader.exec_module(ep1)
 
 SR = ep1.SR
-DUR = 38.6
+DUR = 46.0
 N = int(SR * DUR)
 ep1.N, ep1.DUR = N, DUR
 ep1.mix = np.zeros(N)
 mix = ep1.mix
-at, add, tt, lowpass, highpass = ep1.at, ep1.add, ep1.tt, ep1.lowpass, ep1.highpass
+at, add_new, tt, lowpass, highpass = ep1.at, ep1.add, ep1.tt, ep1.lowpass, ep1.highpass
+A0, A_LEN, B0, B_LEN = 9.6, 6.9, 28.1, 2.0        # the two reindeer scenes spliced into the first cut (scene.py GAS_F, PLOT_F)
+
+
+def n(t):
+    """First-cut seconds -> seconds in this cut."""
+    return t if t < A0 else (t + A_LEN if t < B0 else t + A_LEN + B_LEN)
+
+
+def add(sig, t0, gain=1.0):
+    add_new(sig, n(t0), gain)
+
 rng = np.random.default_rng(1225)
 
 T = dict(hook=2.0, a=9.6, b=15.5, snow=17.0, clip=19.3, stamp=21.8, sack=25.7, bomb=28.1, leave=29.1, chim=30.7, title=37.1)
@@ -33,8 +44,8 @@ JUMP, HANG, CHIM_IN, HEAD_IN, SAT_BONK, BLOW = 28.15, 28.4, 29.6, 31.0, 31.5, 35
 ROOF, DISH, JAV, CARHIT, DONK = 26.2, 26.5, 26.8, 27.2, 27.8
 SAT = 'highpass=f=320,lowpass=f=3600,acompressor=threshold=-18dB:ratio=3'                      # a small speaker on the dash
 BOX = 'aecho=0.8:0.5:22|41:0.35|0.22,lowpass=f=4200'                                          # head down in a fireplace
-# (file, cue, ffmpeg filter or None, gain)
-LINES = [('stops', 2.2, SAT, .8), ('mincepies', 4.5, None, 1.0), ('next', 9.7, SAT, .8), ('bollocks', 13.3, None, 1.0),
+# (file, cue in first-cut seconds, or minus the time in this cut, ffmpeg filter or None, gain)
+LINES = [('bastard', -(A0 + 2.5), None, 1.0), ('stops', 2.2, SAT, .8), ('mincepies', 4.5, None, 1.0), ('next', 9.7, SAT, .8), ('bollocks', 13.3, None, 1.0),
          ('alfie', 17.05, None, 1.0), ('wankers', 21.9, None, 1.0), ('arrived', 31.9, SAT, .85), ('off', 35.25, BOX, 1.0)]
 
 
@@ -124,15 +135,30 @@ def main():
     add(crunch(.5), 1.6, 1.4); add(rubble(.5, 1.4), 1.62, .9)
     add(blip(1900, .25, 14) + noise(.25, 3000, 8000) * np.exp(-tt(.25) * 30), 1.85, .35)              # the chimney pot
     # ---- music: starts as he sits back down, ducked under the talk, cut dead when the sleigh leaves ----
-    m_len = HANG - 2.36
-    m = load_music(os.path.join(voice_dir, 'music_sleigh.mp3'), 0, m_len, .15, .01)
-    add(m, 2.36, 1.9)
+    mp = os.path.join(voice_dir, 'music_sleigh.mp3')
+    add_new(load_music(mp, 0, A0 + .12 - 2.36, .15, .01), 2.36, 1.9)                               # stops dead when the reindeer turns round
+    add_new(load_music(mp, 7.5, B0 - A0, .3, .01), A0 + A_LEN, 1.9)                               # and again when the lead pair do
     # ---- bed to the hang: high wind, harness bells at a trot, runners creaking ----
-    d = JUMP - 2.0; t = tt(d)
+    d = n(JUMP) - 2.0; t = tt(d)
     wind = noise(d, 250, 1400)[: len(t)] * (.6 + .4 * np.sin(2 * np.pi * .23 * t) + .25 * np.sin(2 * np.pi * .61 * t + 1))
-    add(env(wind, .2, .1), 2.0, .09)
+    add_new(env(wind, .2, .1), 2.0, .09)
     for k in range(int(d / .42)):
-        add(bell(2500 + 250 * (k % 3), .3), 2.1 + k * .42, .028 if k % 2 else .045)
+        t0 = 2.1 + k * .42
+        if not B0 + A_LEN <= t0 < B0 + A_LEN + B_LEN:                                                        # the team stands still to plot
+            add_new(bell(2500 + 250 * (k % 3), .3), t0, .028 if k % 2 else .045)
+    # ---- the team, seen at last (2.0-4.47): hooves treading air ----
+    for k in range(9):
+        add_new(ep1.thud(150 + 30 * (k % 3), .05), 2.1 + k * .26, .22)
+    add_new(env(noise(.3, 150, 900), .03, .2), 3.3, .3)
+    # ---- the rear reindeer has heard enough (A0): a look, a tail, a long low note; then Santa gets it ----
+    g0 = A0
+    add_new(creak(.35, 300), g0 + .12, .25); add_new(bell(2300, .4, 8), g0 + .3, .12)               # the head comes round
+    add_new(env(noise(.35, 150, 800), .03, .25), g0 + .75, .45)                                    # a snort
+    add_new(creak(.25, 420), g0 + 1.4, .2)                                                         # the tail
+    d = .75; t = tt(d); f = 82 - 22 * (t / d) + 9 * np.sin(2 * np.pi * 6 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR; fart = lowpass(np.sign(np.sin(ph)) * (.6 + .4 * np.sin(2 * np.pi * 31 * t)), 700) + .25 * noise(d, 200, 1500)[: len(t)]
+    add_new(env(fart, .02, .12), g0 + 1.7, 1.3)
+    add_new(ep1.whoosh(.4), g0 + 2.3, .25)                                                         # it arrives
     for t0 in (3.4, 6.2, 10.6, 12.9, 18.2, 20.2):
         add(creak(.35, 180 + 60 * rng.random()), t0, .04)
     add(ep1.thud(90, .2), 2.2, .5); add(creak(.3), 2.25, .1)                                         # he sits
@@ -167,9 +193,16 @@ def main():
     add(crunch(.7), CARHIT, 2.2); add(glass(.6), CARHIT + .03, .6)
     add(blip(520, .12, 25), DONK, .7)
     # car alarm: own two-tone pattern, to the end of the chimney shot, then faint through the wall
-    d = T['chim'] - CARHIT - .15; t = tt(d); tone = np.where((t * 3.2) % 1 < .5, np.sin(2 * np.pi * 980 * t), np.sin(2 * np.pi * 740 * t)) * ((t * 6.4) % 1 < .82)
-    lvl = np.ones(len(t)); i0 = at(HANG - CARHIT - .15); i1 = at(T['leave'] - CARHIT - .15); lvl[i0:i1] = .25
-    add(env(lowpass(tone, 3000), .02, .02) * lowpass(lvl, 20), CARHIT + .15, .1)
+    d = n(T['chim']) - n(CARHIT + .15); t = tt(d); tone = np.where((t * 3.2) % 1 < .5, np.sin(2 * np.pi * 980 * t), np.sin(2 * np.pi * 740 * t)) * ((t * 6.4) % 1 < .82)
+    s0 = n(CARHIT + .15); lvl = np.ones(len(t)); lvl[at(B0 + A_LEN - s0):at(n(T['leave']) - s0)] = .25     # far below while we are up with the team
+    add_new(env(lowpass(tone, 3000), .02, .02) * lowpass(lvl, 20), s0, .1)
+    # ---- the lead pair agree on something (B0): no music, no bells ----
+    p0 = B0 + A_LEN
+    add_new(bell(2400, .3, 10), p0 + .15, .1); add_new(bell(2700, .3, 10), p0 + .3, .08)             # heads round
+    add_new(env(noise(.25, 150, 800), .03, .18), p0 + .85, .4)                                     # a snort between them
+    add_new(bell(2500, .25, 12), p0 + 1.2, .1); add_new(bell(2800, .25, 12), p0 + 1.36, .1)          # two nods
+    for k in range(2):
+        add_new(ep1.thud(170, .05), p0 + 1.72 + k * .13, .4)                                       # a hoof
     d = 2.6; t = tt(d); tone = np.where((t * 3.2) % 1 < .5, np.sin(2 * np.pi * 980 * t), np.sin(2 * np.pi * 740 * t)) * ((t * 6.4) % 1 < .82)
     add(env(lowpass(lowpass(tone, 500), 500), .02, 1.2), T['chim'], .05)
     # ---- it leaves without him ----
@@ -199,10 +232,6 @@ def main():
     for k, t0 in enumerate((SAT_BONK + .32, SAT_BONK + .48, SAT_BONK + .58)):
         add(blip(1800 - 200 * k, .04, 90) + noise(.04, 1500, 5000), t0, .3 - .08 * k)                # onto the hearth
     add(env(noise(.3, 500, 3000), .03, .2), BLOW, .3)                                                # he blows the beard clear
-    # ---- title ----
-    add(ep1.thud(80, .2), T['title'] + .04, 1.5); add(bell(2400, .9, 5), T['title'] + .05, .22)
-    add(lowpass(ep1.splat(), 700), T['title'] + .8, .3)
-
     mix[:] = np.tanh(mix / 2.2) * 2.2                                                             # soft-clip the big hits so the quiet parts are not buried
     voice = np.zeros(N)
     for name, t0, flt, gain in LINES:
@@ -210,7 +239,7 @@ def main():
         raw = subprocess.run(cmd, capture_output=True, check=True).stdout
         v = np.frombuffer(raw, dtype=np.float32).astype(np.float64)
         v = v / max(np.abs(v).max(), 1e-9) * gain
-        i = at(t0); v = v[: N - i]
+        i = at(n(t0) if t0 >= 0 else -t0); v = v[: N - i]
         voice[i:i + len(v)] += v
     active = (np.abs(voice) > .02).astype(float)
     win = int(.12 * SR)

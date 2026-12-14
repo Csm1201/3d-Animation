@@ -1,4 +1,4 @@
-# "Bollocks to the Chimney" (38.6-second clip, 3D, third person) — standalone Christmas short
+# "Bollocks to the Chimney" (46-second clip, 3D, third person) — standalone Christmas short
 
 **Format:** 1080×1920 vertical for TikTok/Shorts, 30 fps, 1158 frames (38.6 s; planned at 33.5 s, re-timed to the real voice lines, which run longer), with audio. Blender/Cycles, the house look (smooth mannequin people built from primitives, mouths that open and close). Third-person camera that cuts. Main set: the sleigh in a night sky over one snowy street. One simple interior shot at the end. Not part of any series; no game references.
 **Logline:** It is Christmas Eve, Santa is 1,700 years into a job that pays in mince pies, and he is still doing the round, just as badly as he can: presents kicked through chimneys, lobbed over his shoulder and finally tipped out by the sackful, while a calm satnav keeps telling him to use the chimney.
@@ -8,6 +8,20 @@
 **Cartoon rule:** Toy slapstick, no blood. Presents are solid boxes that go through brick like cannonballs. Nobody is hit: the only casualties are a chimney, a snowman, three roofs, a car and Santa.
 **Hook (frame 1):** Cold open on the first delivery, in slow motion, already happening: Santa is standing up in a flying sleigh in front of a huge moon, one leg high in the follow-through of a drop-kick, and a gift-wrapped box is punching through a chimney below him, bricks and soot bursting outward. No rewind: the film carries straight on from here and gets worse.
 **Hook caption (top of frame, 0.00–2.00):** **"SANTA, 1,700 YEARS INTO THE JOB"**
+
+## Second cut (46.0 s, 1380 frames) — as built
+
+Changes asked for after the first cut: a visible reindeer team, more to laugh at, and no end title. Times in the shot, dialogue and sound tables below are first-cut times; in this cut everything from 9.60 moves 6.90 s later and everything from 28.10 moves 8.90 s later.
+
+| Time (this cut) | Shot | What happens | Dialogue / caption |
+|---|---|---|---|
+| 0.00–2.00 | **Hook** (unchanged) | Santa drop-kicks a present through a chimney from the sleigh, against the moon | **"SANTA, 1,700 YEARS INTO THE JOB"** |
+| 2.00–4.47 | **The team** (replaces the first seconds of the front-on shot) | From ahead of the lead pair: four reindeer treading air in harness, the whole sleigh and the sack behind them, the moon behind that; bricks from the kicked chimney still sliding off the roof below | SATNAV: "Two billion stops remaining." |
+| 9.60–12.00 | **Reindeer scene 1a** (new) | From the sleigh's corner: the rear reindeer turns its head right round and gives him a long flat look, faces front, lifts its tail and lets one go; a green cloud rolls back at the sleigh. The music stops dead on the look | — |
+| 12.00–16.50 | **Reindeer scene 1b** (new) | Front on: the cloud finds Santa's face; he leans back, flapping a glove at it | SANTA (coughing): "Oh! You dirty bastard." |
+| 32.60–35.00 | **Street** (re-rendered) | The sack carpet-bombs the street as before, now with the team in front of the sleigh | — |
+| 35.00–37.00 | **Reindeer scene 2** (new) | From ahead: all four look back at him shaking out the sack, the lead pair look at each other, nod twice, face front with narrowed eyes, a hoof paws; no music, no bells. Cut to the sleigh leaving without him | — |
+| 37.00–46.00 | Leave, chimney, fireplace (unchanged) | Ends on "Oh, fuck off." | The end title is removed |
 
 ## Shot table
 
