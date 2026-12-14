@@ -1650,7 +1650,7 @@ export function renderAt(film) {
   scene.environmentIntensity = outside ? 0.15 : 0.35 + 0.3 * house;
   W.house.forEach((l) => { l.intensity = 70 * house; }); W.houseMat.emissiveIntensity = 2.5 * house;
   // the follow-spot: announcer, Osama, announcer, Johnny
-  W.follow.intensity = intro ? 9 : 0;
+  W.follow.intensity = intro ? (t > 6.3 && t < 9.7 ? 3.2 : 9) : 0; // softer on Osama so his skin tone reads
   const tgt = t < 6.3 ? announcer.root.position : t < 9.7 ? osama.root.position : t < 12.3 ? announcer.root.position : t < 14.0 ? johnny.root.position : announcer.root.position;
   W.follow.target.position.set(tgt.x, RY + 0.9, tgt.z);
   W.cabLight.intensity = t > CAB_OPEN - 0.1 ? 0.9 : 0; W.headBeam.intensity = 3; W.moon.intensity = 1.1; W.street.intensity = 9;
@@ -1945,12 +1945,12 @@ function makeSynth(ctx, out, voiceBufs = {}) {
       let bar = 0;
       for (let c = t; c < t + d - 1.2; c += 4 * b, bar++) {
         const [root, chord] = prog[bar % 4];
-        for (let i = 0; i < 8; i++) { const at = c + i * b / 2; if (at > t + d - 1.2) break; const fr = root * (i % 2 ? 2 : 1); const o = osc('square', fr), g = gain(0); chain(o, lp(900), g, out); o.start(at); o.stop(at + 0.2); env(g, at, 0.005, 0.03, 0.12, 0.05 * fade(at)); }
-        for (const k of [1, 3]) { const at = c + k * b; for (const fr of chord) { const o = osc('sawtooth', fr), g = gain(0); chain(o, lp(2200), g, out); o.start(at); o.stop(at + 0.25); env(g, at, 0.005, 0.04, 0.15, 0.018 * fade(at)); } }
-        for (let i = 0; i < 8; i++) { const at = c + i * b / 2, n = noise(), f = hp(7000), g = gain(0); chain(n, f, g, out); n.start(at); n.stop(at + 0.05); env(g, at, 0.001, 0.005, 0.03, 0.03 * fade(at)); }
+        for (let i = 0; i < 8; i++) { const at = c + i * b / 2; if (at > t + d - 1.2) break; const fr = root * (i % 2 ? 2 : 1); const o = osc('square', fr), g = gain(0); chain(o, lp(900), g, out); o.start(at); o.stop(at + 0.2); env(g, at, 0.005, 0.03, 0.12, 0.17 * fade(at)); }
+        for (const k of [1, 3]) { const at = c + k * b; for (const fr of chord) { const o = osc('sawtooth', fr), g = gain(0); chain(o, lp(2200), g, out); o.start(at); o.stop(at + 0.25); env(g, at, 0.005, 0.04, 0.15, 0.06 * fade(at)); } }
+        for (let i = 0; i < 8; i++) { const at = c + i * b / 2, n = noise(), f = hp(7000), g = gain(0); chain(n, f, g, out); n.start(at); n.stop(at + 0.05); env(g, at, 0.001, 0.005, 0.03, 0.08 * fade(at)); }
       }
       // the last chord, held
-      const end = t + d - 1.25; for (const fr of [130.8, 261.6, 329.6, 392, 523.3]) { const o = osc('sawtooth', fr), g = gain(0); chain(o, lp(1800), g, out); o.start(end); o.stop(end + 1.25); sw(g, end, [[0.02, 0.02], [0.8, 0.015], [1.2, 0]]); }
+      const end = t + d - 1.25; for (const fr of [130.8, 261.6, 329.6, 392, 523.3]) { const o = osc('sawtooth', fr), g = gain(0); chain(o, lp(1800), g, out); o.start(end); o.stop(end + 1.25); sw(g, end, [[0.02, 0.07], [0.8, 0.05], [1.2, 0]]); }
     },
     breath(t) { const n = noise(), f = bp(800, 0.8), g = gain(0); chain(n, f, g, out); n.start(t); n.stop(t + 0.9); sw(g, t, [[0.15, 0.05], [0.8, 0]]); },
     rip(t, { d }) { for (let c = t; c < t + d; c += 0.018 + R() * 0.012) { const n = noise(), f = bp(2200 + R() * 1500, 2), g = gain(0); chain(n, f, g, out); n.start(c); n.stop(c + 0.015); env(g, c, 0.001, 0.004, 0.01, 0.18); } },
