@@ -1,7 +1,7 @@
-"""Renders 'Life as a GTA 6 NPC' with Cycles, frame by frame, resuming where it left off.
+"""Renders 'Bollocks to the Chimney' with Cycles, frame by frame, resuming where it left off.
 
 Usage: <blender-venv>/bin/python render.py [first_frame] [last_frame] [--save-blend]
-Frames go to ./renders/f_0000.png ... Frames that repeat (the freeze and the title card) are copied, not rendered.
+Frames go to ./renders/f_0000.png ... Frames that repeat (the title sits over one held frame) are copied, not rendered.
 """
 import os
 import shutil
@@ -32,6 +32,7 @@ def main():
     if '--save-blend' in sys.argv:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(scene.HERE, 'renders', 'scene.blend'))
     sc = bpy.context.scene
+    sc.render.resolution_percentage = 85                     # 612x1088, upscaled in compose.sh: keeps the render inside a working day on 4 cores
     for f in range(first, last + 1):
         path = os.path.join(OUT, f'f_{f:04d}.png')
         if os.path.exists(path):

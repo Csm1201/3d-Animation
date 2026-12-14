@@ -34,6 +34,7 @@ LOOK_SAT = 11.7
 REACH, LOB = 13.4, 15.05
 SNOW_HIT = 15.85
 STAMP_T, CLIP_THROW = 20.95, 21.4
+INS = (STAMP_T, STAMP_T + .43)                               # a second look at the list, the moment the stamp lands
 STAND, CLIMB, GRAB, HEAVE = 22.5, 23.0, 23.9, 25.2
 JUMP = 28.15
 HANG = (28.4, 28.67)
@@ -425,7 +426,7 @@ def build_room():
     plate = mat('plate', (.9, .9, .92), rough=.2)
     cyl('plate', .13, .1, .02, (X + .27, .07, .62), plate, 24); cyl('rm_pie', .06, .052, .055, (X + .27, .107, .62), S['pastry'], 14)
     star_pts = ball('rm_pie_top', .028, (X + .27, .135, .62), mat('pastry_d', hexc(0xb07a3a), rough=.7), (1, 1, .3), 8)
-    cyl('milk_glass', .04, .034, .13, (X + .45, .125, .5), mat('milk', (.95, .95, .93), rough=.3), 16)
+    cyl('milk_glass', .04, .034, .13, (X + .37, .125, .45), mat('milk', (.95, .95, .93), rough=.3), 16)
     note = bpy.data.objects.new('note', None); link(note)
     nb = box('note_b', (.34, .2, .004), (0, 0, 0), mat('paper', (.93, .92, .88), rough=.6)); nb.parent = note
     ftext('note_t', 'FOR SANTA\nTHANK YOU x', .042, (0, 0), note, ink, spacing=1.0)
@@ -713,6 +714,8 @@ def update(frame):
         th = ease(prog(t, CLIP_THROW - .15, CLIP_THROW + .05)); thb = ease(prog(t, CLIP_THROW + .15, CLIP_THROW + .4))
         pose.update(blend(blend(c['clipL'], c['throwL'], th), c['reinsL'], thb))
         stamp_at = 'dash' if t < T['clip'] + .7 else 'hand'
+        if INS[0] <= t < INS[1]:
+            pose.update(c['clipL']); pose.update(c['restR']); head = (.32, 0, 0); bend = 0; stamp_at = None
     else:                                                   # the sack
         lookb = ease(prog(t, T['stamp'] + .1, T['stamp'] + .45)) * (1 - ease(prog(t, STAND, STAND + .3)))
         head = (0, 1.0 * lookb, 0)
@@ -764,6 +767,8 @@ def update(frame):
     S['hat_on'].scale = (1, 1, 1) if hat_on else (0, 0, 0)
     S['specs_on'].scale = (1, 1, 1) if specs_on else (0, 0, 0)
     S['beard'].rotation_euler = (-2.5 * flop, 0, 0)
+    if T['snow'] <= t < T['clip'] or INS[0] <= t < INS[1]:   # the list is seen from his eyes: keep his own beard out of the lens
+        santa['head'].matrix_world = santa['head'].matrix_world @ Matrix.Diagonal((0, 0, 0, 1))
     hl = M @ P['handL']; hr = M @ P['handR']               # Blender-space hand positions
     hwl = CONV.inverted() @ hl; hwr = CONV.inverted() @ hr  # and in story space
     # hat and glasses once they have left his head
@@ -895,18 +900,19 @@ def set_camera(t, SM0):
         k = t / T['hook']
         pos, look = aim((-4.15, 6.9, lerp(6.3, 5.9, k)), (-4.15, 8.25, -.3), 52)
         moon_behind(pos, (sl.x - .9, sl.y + 2.0, sl.z), r=38); snow(look, (5, 5, 4), (.02, -.05), t, .022)
-    elif t < T['a'] or T['clip'] <= t < T['stamp']:          # front on, from over the reindeer
+    elif t < T['a'] or (T['clip'] <= t < T['stamp'] and not INS[0] <= t < INS[1]):   # front on, from over the reindeer
         pos, look = aim(Lp(-.12, 1.4, 3.1), Lp(-.12, .86, 0), 38)
         moon_behind(pos, Lp(.9, 2.6, -2.5), r=22); snow(Lp(0, 1.2, .6), (2.2, 2.2, 2.6), (0, -.35), t, .012)
     elif t < T['b']:                                         # three-quarter from the passenger side, the satnav in front
-        pos, look = aim(Lp(.95, 1.5, 2.75), Lp(.08, 1.2, .25), 38)
+        pos, look = aim(Lp(1.0, 1.5, 3.7), Lp(.1, 1.2, .25), 38)
         moon_behind(pos, Lp(-2.2, 2.6, -1.6), r=22); snow(Lp(.3, 1.2, .8), (2.2, 2.2, 2.2), (0, -.35), t, .012)
     elif t < T['snow']:                                      # number four's garden
         sh = .06 * math.sin((t - SNOW_HIT) * 80) * (1 if 0 <= t - SNOW_HIT < .1 else 0)
         pos, look = aim((SNOWMAN.x + 2.4, 5.2 + sh, 11.8), (SNOWMAN.x, .9, SNOWMAN.z + .5), 40)
         snow(look, (5, 4, 5), (.03, -.3), t, .028)
-    elif t < T['clip']:                                      # the list, over his nose
-        pos, look = aim(Lp(-.2, 1.52, .42), Lp(-.31, 1.0, .82), 50)
+    elif t < T['clip'] or INS[0] <= t < INS[1]:              # the list, over his nose
+        sh = .03 * math.sin((t - STAMP_T) * 70) * math.exp(-(t - STAMP_T) * 14) if t >= STAMP_T else 0
+        pos, look = aim(Lp(-.2, 1.52 + sh, .42), Lp(-.31, 1.0 + sh, .82), 50 if t < T['clip'] else 44)
         snow(Lp(-.2, 1.2, 1.2), (1.5, 1.5, 1.5), (0, -.35), t, .008)
     elif t < T['sack']:                                      # from the footwell, up past him to the sack
         k = prog(t, T['stamp'], T['sack'])
@@ -922,8 +928,8 @@ def set_camera(t, SM0):
         moon_behind(pos, tuple(b @ Vector((-30, 6.0, -3.5))), r=26); snow(look, (3, 3, 3), (.05, -.3), t, .016)
     elif t < T['chim']:                                      # the roof of number four
         sh = .08 * math.sin((t - CHIM_IN) * 80) * (1 if 0 <= t - CHIM_IN < .13 else 0)
-        pos, look = aim((HX[2] + 2.7, 7.6 + sh, 7.2), (HX[2] + CH_DX, 7.0, CH_Z), 42)
+        pos, look = aim((HX[2] + 2.7, 7.9 + sh, 7.2), (HX[2] + CH_DX, 7.25, CH_Z), 29)
         moon_behind(pos, (HX[2] - .6, 9.6, -6), r=22); snow(look, (7, 6, 7), (.03, -.25), t, .036)
     else:                                                    # the living room
-        pos, look = aim((INT_X + .04, .62, 3.15), (INT_X + .04, .58, 0), 37)
+        pos, look = aim((INT_X - .03, .62, 3.15), (INT_X - .03, .58, 0), 37)
         snow((0, -90, 0), (1, 1, 1), (0, 0), t)
