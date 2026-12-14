@@ -1430,7 +1430,7 @@ function cameraAt(t, film, live) {
   } else if (t < 51.2) { // Daz sprints to the kart
     const d = dazState(t);
     pos = V3(13.0, 1.5, -0.8); look = V3(d.x, 0.9, d.z); fov = 44;
-  } else if (t < 51.9) { // 10b: the button
+  } else if (t < 51.8) { // 10b: the button (cut before the arm swings away)
     const h = live ? kyle.hand.L.getWorldPosition(_hv) : V3(3.2, 1.35, -10.1);
     pos = V3(h.x - 0.32, h.y + 0.12, h.z - 0.12); look = V3(h.x, h.y, h.z); fov = 30;
   } else if (t < 54.0) { // 10c: the crawl, from in front
@@ -1590,6 +1590,7 @@ function buildSprayTab() {
 }
 
 let dazNow = null, kyleNow = null, mumNow = null;
+const kyleFill = new THREE.PointLight(0xfff2e6, 0, 3.5, 1.5); kyleFill.position.set(-0.85, 1.75, -10.6); scene.add(kyleFill);
 export function renderAt(film) {
   film = clamp(film, 0, DURATION);
   const t = toStory(film); tNow = t;
@@ -1614,6 +1615,7 @@ export function renderAt(film) {
   placeRoot(mum, mumNow.x, mumNow.y, mumNow.z, mumNow.yaw); applyPose(mum, mumNow.pose);
 
   // start lights
+  kyleFill.intensity = film >= 4.6 && film < 6.4 ? 3.0 : 0; // fill on Kyle's face in the low-angle shot
   W.gantryLegs[1].visible = !(t >= 29.1 && t < 31.5); // cheat the near leg out of the photo-finish shot
   W.gantryLegs[0].visible = !(t >= 20.9 && t < 22.8); // and the far leg out of Kyle's close-up
   W.lamps.forEach((m, i) => { m.emissiveIntensity = i < 5 ? (t > LAMP_T[i] && t < T0 ? 1.6 : 0) : (t > T0 && t < T0 + 2.5 ? 1.6 : 0); });
@@ -1668,7 +1670,8 @@ function buildEvents() {
       if (s < T0) rpm += 0.35 * Math.max(0, Math.sin((s - 11) * 5.3)) * sseg(s, 11.2, 11.5); // revs on the grid
       if (name === 'daz' && s > HONOUR0) rpm = s < BUTTON ? 0.62 + k.v * 0.3 : lerp(1.4, 0.5, sseg(s, BUTTON, BUTTON + 0.5)) + 0.04 * Math.sin(s * 23);
       if (s > 30.1 && s < 30.5) rpm *= 0.55; // the photo finish, in slow motion
-      const g = clamp(3.2 / Math.max(d, 0.5), 0.03, 1) * level * (s < T0 ? 0.55 : 1);
+      const near = clamp(3.2 / Math.max(d, 0.5), 0.03, 1), bed = s > T0 && s < 32.1 ? 0.5 : 0; // a floor so the race is never silent in the wide shots
+      const g = Math.max(near, bed) * level * (s < T0 ? 0.55 : 1);
       curve.push([s, g, clamp(rpm * (1 - clamp(vr, -14, 14) * 0.012), 0.3, 3)]);
     }
     ev.push({ t: t0, type: 'engine', d: t1 - t0, curve, base: name === 'daz' ? 92 : 118 + KART_NAMES.indexOf(name) * 9 });
