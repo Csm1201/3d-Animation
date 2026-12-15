@@ -851,21 +851,16 @@ function placeCredits(film) {
 }
 // mouth openness per 1/30 s for each voice file (0..40, as chars from "0"), from the speech envelope
 const LIPS = {
-  'ann-blue': '0000VXNIGGIJH@@DJNEGIDBND:MKGHCHH;?:RMEHEEDFDFF<@?=:532000000000:?;;7WRHGHNJ?EBFGGEAA@<=;532588844HXPMHKKFCDDC@<?;<856443100000000000000000',
   'ann-me': '24?H?IIOJ@APR?88GQDQHMKF99:VNJILG>GEEACE<;5650000000000000IWXRKKHGGAIGJB;<94100000001=D99WSQFJCEDLPF=941XXRNFHBA@?<;:4787100000',
   'ann-red': '0?DK<@?CAGKOIIDHGCHD<=RHABEDGCBC=;9?UREE@FGA@BB><9;97642100000000XXXFC9DLC@<STFI8??>BKDEE?AC@<>99710000000000VXXJ?B?:6:WQJJ<DNJIGFJC@A@=70021EXULHKKEBFCLA:?;;51>IFFD@KNHKLJ?D@AD@=;><95520000000000000000',
   'corner': '02GXT71AWJEKLJ=>>=<<;>HSUTK@00KXXF>DFC<?DIFKJ?A@<?;500',
-  'doc': '0LTXH>930HQOIFIGCCCGP;9<2000',
-  'no-idea': '0AKNIFIGCAAB@??<89211PXTL?;NUU:0IOPJKHEBFGEEKMJA0=GKAB@BCELC;00',
   'osama-anywhere': '1:?ICGJIKJ>HKDIJFA;OTTM00:XTRQ?;FMM>;BFFE0',
   'osama-comeon': '0;FSHABCA>JM00KRWU10PUSTGA9GGIIHFFIFHFDB<GJFRN90',
   'osama-drive': '02PSPEHJKI?BDECE?00024:<03<ENTKJGFJADEDCED?EB:000',
   'osama-who': '000XXHFKMP?970PXRCGLRSE325VQKFBEJJC@BD>:<C;10',
-  'ref-clean': '00LUH6XX4<M7XQHIEFGBALHEDLLIGI95<;4000',
   'ref-count': '9>GHECEFC@>8000000000000000GNIOPKFHHHJCCCA=<9920000000000000CEXWPJJCCGEEAA@63100000000000000',
   'ref-iam': '<BGDACHKHKFDA;:@800',
   'ref-nicetry': '0710XXP75RXXM100XXUJFECBICEHIFH40037<FC900TVWJGKHILKD974=<XRGIGHHHGFHFTO70',
-  'taxi-shift': '009PSMJHJLC;;<8ULSTI4470<=8300',
   'taxi-where': '0AOXX:08XSFSG72JTSDHMMH800',
 };
 // ───────────── helpers ─────────────
@@ -1456,7 +1451,7 @@ function cameraAt(t, film) {
     const u = seg(t, 45.3, SITUP);
     pos = V3(0.35, 1.7, lerp(3.55, 3.7, u)); look = V3(0.35, 1.45, 5.1); fov = 52;
   } else if (t < 47.95) { // he sits up
-    pos = V3(-0.55, RY + 1.05, -0.6); look = V3(-1.95, RY + 0.8, 0.0);
+    pos = V3(-0.35, RY + 1.2, -0.95); look = V3(-1.95, RY + 0.7, 0.0); fov = 44;
   } else if (t < ESC) { // what he sees: three Johnnys, waving
     pos = V3(-1.6, RY + 0.85, 0.3); look = V3(0.35, 1.3, 5.1); fov = 34;
   } else if (t < 50.95 + D) { // through the ropes, from outside
