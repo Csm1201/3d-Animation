@@ -11,8 +11,8 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // Film 0-2.4 is the hook: the round-2 knockout punch (story 39.75-40.35) at 0.25x. After that story = film.
-const HOOK = 2.4, HOOK_S0 = 39.75, HOOK_RATE = 0.25;
-const WARP = [[HOOK, HOOK], [73.0, 73.0]];
+const HOOK = 0, HOOK_S0 = 0, HOOK_RATE = 1;
+const WARP = [[0, 0], [74.0, 74.0]];
 const END = WARP[WARP.length - 1][0];
 export const DURATION = WARP[WARP.length - 1][1];
 const toStory = (f) => {
@@ -261,7 +261,6 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
       for (const [sx, sz, yaw] of [[1, 0, -PI / 2], [-1, 0, PI / 2], [0, 1, PI], [0, -1, 0]]) {
         const x = sx ? sx * d : k, z = sz ? sz * d : k;
         if (sx === -1 && Math.abs(z) < 1.1) continue;               // the aisle
-        if (sz === -1 && row === 4 && Math.abs(k + 2.6) < 0.6) continue; // the hot-dog vendor stands here
         seats.push({ x: x + (R() - 0.5) * 0.08, y, z: z + (R() - 0.5) * 0.08, yaw, c: [0x2b3a5c, 0x5c2b2b, 0x2b5c3a, 0x3c3c3c, 0x6a5a2a, 0x1c1c22, 0x7a2a5a, 0x2a6a7a][R() * 8 | 0], ph: R() * 6.28, lean: (R() - 0.5) * 0.2 });
       }
     }
@@ -664,7 +663,7 @@ const FACE_PX = PI / 2, FACE_NX = 3 * PI / 2, FACE_NZ = PI;
 const toWorld = (cp, lx, lz) => [cp.x + lx * Math.cos(cp.yaw) + lz * Math.sin(cp.yaw), cp.z - lx * Math.sin(cp.yaw) + lz * Math.cos(cp.yaw)];
 // ───────────── cast ─────────────
 // Every Johnny shares one head: tanned, bald, short dark beard and moustache, dark brows.
-const SKIN = 0xd89c78, BEARD = 0x2a1c14;
+const SKIN = 0xd89c78, BEARD = 0x2a1c14, OSKIN = 0x8c5a38; // Johnny's tan; Osama's olive-brown
 const JOHNNY_HEAD = { skin: SKIN, hair: BEARD, hairStyle: 'bald', beard: BEARD, browColor: BEARD, lips: 0x9a5048 };
 const mk = (o) => { const r = makePerson({ ...JOHNNY_HEAD, ...o }); scene.add(r.root); return r; };
 // boxing gloves: the hands become big padded mitts with a cuff
@@ -682,8 +681,9 @@ const johnny = mk({ topSkin: true, top: SKIN, bottom: 0x111111, bareShins: true,
 gloveUp(johnny, 0x1f4fd0);
 mesh(johnny.hips, new THREE.CylinderGeometry(0.19, 0.19, 0.06, 18), std(0xf2f2f2, 0.5), [0, 0.09, 0], [0, 0, 0], [1, 1, 0.78]);
 
-// OSAMA: tall and thin, camo jacket as his robe, white shorts, red gloves. Underneath the beard and turban he is Johnny.
-const osama = mk({ top: 0x5a5e3a, longSleeves: true, bottom: 0xf0f0f0, bareShins: true, shoe: 0x111111, scale: 1.07 });
+// OSAMA: tall and thin, olive-brown skin, long grey beard, white turban, camo jacket as his robe, white shorts, red gloves
+function makeOsama(skin) {
+const osama = mk({ skin, top: 0x5a5e3a, longSleeves: true, bottom: 0xf0f0f0, bareShins: true, shoe: 0x111111, scale: 1.07 });
 gloveUp(osama, 0xc8141e);
 {
   // camo blotches on the jacket
@@ -704,13 +704,19 @@ gloveUp(osama, 0xc8141e);
   osama.greyBrows = osama.brows.map((b) => mesh(b, boxG(0.058, 0.016, 0.014), gb, [0, 0, 0.003]));
   osama.beard.visible = false;    // his own short beard hides under the long one until the unmasking
 }
+return osama;
+}
+const osama = makeOsama(OSKIN);
+// the last twist: Johnny, dressed as Osama
+const fakeOsama = makeOsama(SKIN);
+
 // the mouthguard that flies out in the hook
 const guard = new THREE.Group(); scene.add(guard);
 mesh(guard, new THREE.TorusGeometry(0.03, 0.012, 6, 14, PI), std(0x2a8af0, 0.3), [0, 0, 0], [PI / 2, 0, 0], [1, 1, 1.4]);
 guard.visible = false;
 
-// ALSO JOHNNY: the announcer (tux), the referee (blue-grey shirt, bow tie), the cornerman (black tee, towel),
-// the ring-card guy (gold trunks), the doctor (white coat, head mirror), the taxi driver (flat cap)
+// JOHNNY'S OTHER OUTFITS (one man, quick-changing): the announcer (tux), the referee (blue-grey shirt, bow tie),
+// the cornerman (black tee, towel), the taxi driver (flat cap)
 const announcer = mk({ top: 0x111114, longSleeves: true, bottom: 0x111114, shoe: 0x0a0a0a, muscle: 0.3 });
 mesh(announcer.spine, boxG(0.13, 0.32, 0.02), std(0xf4f4f4, 0.5), [0, 0.37, 0.12]);
 bowTie(announcer);
@@ -720,29 +726,16 @@ const cornerman = mk({ top: 0x151515, bottom: 0x2a3a5a, shoe: 0x222222, muscle: 
 const towelM = new THREE.MeshPhysicalMaterial({ color: 0xf2f2f2, roughness: 0.95, sheen: 0.8 });
 mesh(cornerman.spine, boxG(0.42, 0.05, 0.14), towelM, [0, 0.52, -0.02], [0, 0, 0]);
 for (const s of [-1, 1]) mesh(cornerman.spine, boxG(0.11, 0.3, 0.04), towelM, [s * 0.11, 0.38, 0.13]);
-const cardguy = mk({ topSkin: true, top: SKIN, bottom: 0xd4a020, bareShins: true, shoe: 0xf2f2f2, muscle: 0.7 });
-const doctor = mk({ top: 0xf6f6f4, longSleeves: true, bottom: 0x2a2a3a, shoe: 0x1a1a1a, muscle: 0.3 });
-mesh(doctor.spine, boxG(0.1, 0.42, 0.02), std(0xdadada, 0.6), [0, 0.28, 0.125]);                     // coat front
-{ const hm = new THREE.Group(); hm.position.set(0, 0.185, 0.02); doctor.head.add(hm);
-  mesh(hm, new THREE.TorusGeometry(0.126, 0.008, 6, 26), std(0x222222, 0.5), [0, 0, -0.02], [PI / 2 - 0.1, 0, 0]);
-  mesh(hm, new THREE.CylinderGeometry(0.042, 0.042, 0.008, 20), new THREE.MeshStandardMaterial({ color: 0xe8eef4, roughness: 0.15, metalness: 0.3, emissive: 0x8a96a4, emissiveIntensity: 0.4 }), [0.03, 0.005, 0.105], [PI / 2 - 0.35, 0, 0]); }
 const driver = mk({ top: 0x3a4632, longSleeves: true, bottom: 0x2a2a30, shoe: 0x1a1a1a, cap: 0x4a3a2a, muscle: 0.3 });
-const CAST = { johnny, osama, announcer, ref, cornerman, cardguy, doctor, driver };
+const CAST = { johnny, osama, announcer, ref, cornerman, driver, fakeOsama };
 
 // ── props carried by people ──
-const card = new THREE.Group(); scene.add(card);
-mesh(card, boxG(0.5, 0.36, 0.015), new THREE.MeshStandardMaterial({ map: textTexture([{ text: '2', font: 'bold 220px Arial' }], { w: 360, h: 260, bg: '#ffffff', fg: '#c8141e', border: '#1f4fd0' }), roughness: 0.5 }), [0, 0.2, 0]);
-mesh(card, new THREE.CylinderGeometry(0.01, 0.01, 0.25, 6), std(0x222222, 0.5), [0, -0.07, 0]);
 const sponge = mesh(scene, rboxG(0.12, 0.07, 0.09, 0.025), std(0xf2d23a, 0.9), [0, 0, 0]);
-const torch = new THREE.Group(); scene.add(torch);
-mesh(torch, new THREE.CylinderGeometry(0.008, 0.008, 0.13, 8), std(0xc8ccd2, 0.25, 0.9), [0, 0, 0], [PI / 2, 0, 0]);
-const torchBeam = new THREE.SpotLight(0xffffff, 0, 1.2, 0.25, 0.4, 1); torchBeam.position.set(0, 0, 0.07); torch.add(torchBeam); torchBeam.target.position.set(0, 0, 1); torch.add(torchBeam.target);
 const water = (() => { // the spit: a spray of droplets
   const m = new THREE.InstancedMesh(sphG(0.012, 6, 5), new THREE.MeshStandardMaterial({ color: 0xcfe8ff, emissive: 0x4a6a8a, roughness: 0.05, transparent: true, opacity: 0.85 }), 90); m.castShadow = false; m.frustumCulled = false; scene.add(m); m.count = 0; return m;
 })();
 // ───────────── more Johnnys: every other job in the building ─────────────
 // Osama's own skin under the disguise make-up: olive-brown; it turns out to be Johnny's at the unmasking
-const OSKIN = 0x8c5a38;
 const hatOn = (r) => { const g = new THREE.Group(); g.position.set(0, 0, 0); r.head.add(g); return g; };
 const glow = (c, e = 0.25) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, emissive: c, emissiveIntensity: e });
 function hardHat(r, c = 0xf2c418) { const g = hatOn(r), m = glow(c, 0.15);
@@ -785,30 +778,39 @@ mesh(judgeC.spine, boxG(0.05, 0.3, 0.01), std(0x1a2544, 0.5), [0, 0.32, 0.125]);
 // the scorecards
 const SCORE = [judgeA, judgeB, judgeC].map(() => { const g = new THREE.Group(); scene.add(g);
   mesh(g, boxG(0.34, 0.26, 0.01), textBoard([{ text: '10', font: 'bold 190px Arial' }], 0, 0, { w: 300, h: 230, bg: '#ffffff', fg: '#111111', border: '#c8141e' }), [0, 0, 0]); g.visible = false; return g; });
-// the aisle: a janitor with his mop, bucket and wet-floor sign; security; a firefighter holding the fire exit
+// the janitor, with his mop
 const janitor = mk({ top: 0x6a7480, longSleeves: true, bottom: 0x6a7480, shoe: 0x1a1a1a, muscle: 0.3, cap: 0x6a7480 });
 const mop = new THREE.Group(); scene.add(mop);
 mesh(mop, new THREE.CylinderGeometry(0.014, 0.014, 1.3, 8), std(0xb08850, 0.6), [0, 0.65, 0]);
 mesh(mop, new THREE.CylinderGeometry(0.1, 0.13, 0.1, 12), std(0xe8e2d0, 0.95), [0, 0.02, 0]);
-const mopBucket = mesh(scene, new THREE.CylinderGeometry(0.17, 0.15, 0.32, 16), glow(0xf2c418, 0.2), [-8.35, 0.16, -0.75]);
-const wetSign = new THREE.Group(); scene.add(wetSign); wetSign.position.set(-8.6, 0, 0.35); wetSign.rotation.y = PI / 2;
-{ const m = textBoard([{ text: 'CAUTION', font: 'bold 64px Arial' }, { text: 'WET', font: 'bold 72px Arial' }, { text: 'FLOOR', font: 'bold 72px Arial' }], 0, 0, { w: 256, h: 360, bg: '#f2c418', fg: '#111111' });
-  for (const s of [-1, 1]) mesh(wetSign, boxG(0.32, 0.6, 0.012), m, [0, 0.29, s * 0.1], [s * 0.17, s > 0 ? 0 : PI, 0]); }
-const wetPuddle = mesh(scene, new THREE.CircleGeometry(0.6, 24), new THREE.MeshStandardMaterial({ color: 0x5a7a9a, roughness: 0.02, metalness: 0.4, transparent: true, opacity: 0.55 }), [-8.9, 0.006, 0.05], [-PI / 2, 0, 0], [1.5, 1, 1]);
-const security = mk({ top: 0x111114, longSleeves: true, bottom: 0x111114, shoe: 0x0a0a0a, muscle: 0.55 }); hiVis(security);
-mesh(security.spine, boxG(0.2, 0.07, 0.01), textBoard([{ text: 'SECURITY', font: 'bold 50px Arial' }], 0, 0, { w: 256, h: 80, bg: '#d8f020', fg: '#111' }), [0, 0.38, 0.14]);
-const fireman = mk({ top: 0x2a2620, longSleeves: true, bottom: 0x2a2620, shoe: 0x111111, muscle: 0.4 }); fireHelmet(fireman);
-for (const y of [0.15, 0.32]) mesh(fireman.spine, new THREE.CylinderGeometry(0.205 - (y - 0.15) * 0.1, 0.2 - (y - 0.15) * 0.1, 0.035, 18, 1, true), glow(0xd8f020, 0.4), [0, y, 0], [0, 0, 0], [1, 1, 0.66]);
-// the car park: a traffic cop with a light wand
-const trafficCop = mk({ top: 0x1a2544, longSleeves: true, bottom: 0x1a2544, shoe: 0x0a0a0a, muscle: 0.4 }); pilotCap(trafficCop, 0x1a2544, 0xe8e8e8); hiVis(trafficCop);
-const wand = mesh(scene, new THREE.CylinderGeometry(0.02, 0.02, 0.4, 8), new THREE.MeshStandardMaterial({ color: 0xff7a1a, emissive: 0xff6a10, emissiveIntensity: 3 }), [0, 0, 0]);
-// the stands: a hot-dog vendor with a tray
-const vendor = mk({ top: 0xf4f4f4, bottom: 0xc8141e, shoe: 0x1a1a1a, muscle: 0.3 }); paperHat(vendor);
-const tray = new THREE.Group(); scene.add(tray);
-mesh(tray, boxG(0.5, 0.06, 0.3), std(0xd8d8d8, 0.4, 0.5), [0, 0, 0]);
-for (let i = 0; i < 4; i++) { mesh(tray, capG(0.022, 0.13), std(0xb04a2a, 0.5), [-0.17 + i * 0.11, 0.05, 0], [0, 0, PI / 2]); mesh(tray, boxG(0.16, 0.03, 0.06), std(0xe0b070, 0.7), [-0.17 + i * 0.11, 0.035, 0]); }
-mesh(tray, boxG(0.5, 0.14, 0.01), textBoard([{ text: 'HOT DOGS', font: 'bold 70px Arial' }], 0, 0, { w: 360, h: 100, bg: '#c8141e', fg: '#ffffff' }), [0, 0.02, 0.155]);
-Object.assign(CAST, { timekeeper, judgeA, judgeB, judgeC, janitor, security, fireman, trafficCop, vendor });
+Object.assign(CAST, { timekeeper, judgeA, judgeB, judgeC, janitor });
+// the wet patch the mop leaves on the canvas
+const wetPatch = mesh(scene, new THREE.CircleGeometry(0.45, 24), new THREE.MeshStandardMaterial({ color: 0x8ab8e8, roughness: 0.02, metalness: 0.3, transparent: true, opacity: 0.6 }), [0.25, RY + 0.006, 0], [-PI / 2, 0, 0], [1.4, 1, 1]);
+wetPatch.visible = false;
+// Osama's cheats: a horseshoe for his glove, a banana peel
+const horseshoe = new THREE.Group(); scene.add(horseshoe);
+mesh(horseshoe, new THREE.TorusGeometry(0.09, 0.022, 10, 24, PI * 1.35), new THREE.MeshStandardMaterial({ color: 0xc8ccd4, roughness: 0.25, metalness: 0.6, emissive: 0x30343a }), [0, 0, 0], [0, 0, PI / 2 + PI * 0.325 - PI / 2]);
+horseshoe.visible = false;
+const peel = new THREE.Group(); scene.add(peel);
+{ const pm = std(0xf0d030, 0.6), im = std(0xf6eccc, 0.8);
+  mesh(peel, sphG(0.05, 12, 8), pm, [0, 0.03, 0], [0, 0, 0], [1, 0.6, 1]);
+  for (let i = 0; i < 4; i++) { const a = i * PI / 2 + 0.4; mesh(peel, capG(0.02, 0.11), i % 2 ? pm : pm, [Math.cos(a) * 0.08, 0.012, Math.sin(a) * 0.08], [PI / 2, 0, 0], [1, 1, 0.35]).rotation.set(PI / 2, 0, -a + PI / 2);
+    mesh(peel, capG(0.012, 0.08), im, [Math.cos(a) * 0.075, 0.02, Math.sin(a) * 0.075], [0, 0, 0], [1, 1, 0.4]).rotation.set(PI / 2, 0, -a + PI / 2); }
+  mesh(peel, new THREE.CylinderGeometry(0.012, 0.014, 0.06, 8), std(0x5a4a20, 0.7), [0, 0.07, 0]); }
+peel.visible = false;
+// the quick-change puff: a cloud of white balls that bursts out and shrinks away
+const PUFF_N = 26, puffMesh = (() => { const m = new THREE.InstancedMesh(sphG(1, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, emissive: 0xdde4ee, emissiveIntensity: 0.55 }), PUFF_N * 4); m.castShadow = false; m.frustumCulled = false; m.count = 0; scene.add(m); return m; })();
+const PUFF_DIR = (() => { const R = rng(23); return Array.from({ length: PUFF_N }, () => { const a = R() * 2 * PI, e = (R() - 0.3) * 1.6; return [Math.cos(a) * Math.cos(e), Math.sin(e) * 0.8 + 0.2, Math.sin(a) * Math.cos(e), 0.6 + 0.6 * R()]; }); })();
+// the title card
+const title = (() => {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 512); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#ffffff'; g.font = 'bold 104px Georgia'; g.fillText('SINS OF THE RING', 512, 220);
+  g.fillStyle = '#d4a640'; g.font = 'italic 44px Georgia'; g.fillText('a one-man show', 512, 320);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.2), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false, transparent: true }));
+  m.position.set(0, -300, 0); m.visible = false; scene.add(m); return m;
+})();
 // the timekeeper's hammer, in his right fist
 const tkHammer = new THREE.Group(); timekeeper.hand.R.add(tkHammer);
 mesh(tkHammer, new THREE.CylinderGeometry(0.011, 0.011, 0.2, 6), std(0x6a4a2a, 0.6), [0, -0.1, 0.02]);
@@ -816,15 +818,13 @@ mesh(tkHammer, new THREE.CylinderGeometry(0.025, 0.025, 0.07, 10), std(0x3a2a1a,
 
 // ── the end credits: every part played by the same man ──
 const CREDITS = [
-  ['', 'SINS OF THE RING', 'title'], ['', ''], ['', 'STARRING', 'head'], ['', 'JOHNNY SINS', 'big'], ['', ''],
-  ['Ring announcer', 'JOHNNY SINS'], ['Referee', 'JOHNNY SINS'], ['Cornerman', 'JOHNNY SINS'], ['Ring card guy', 'JOHNNY SINS'],
-  ['Timekeeper', 'JOHNNY SINS'], ['Judge (astronaut)', 'JOHNNY SINS'], ['Judge (chef)', 'JOHNNY SINS'], ['Judge (pilot)', 'JOHNNY SINS'],
-  ['Ringside doctor', 'JOHNNY SINS'], ['Hot dog guy', 'JOHNNY SINS'], ['The crowd (all of them)', 'JOHNNY SINS'],
-  ['Janitor', 'JOHNNY SINS'], ['Wet floor sign', 'JOHNNY SINS'], ['Security', 'JOHNNY SINS'], ['Firefighter', 'JOHNNY SINS'],
-  ['Traffic cop', 'JOHNNY SINS'], ['Taxi driver', 'JOHNNY SINS'], ['', ''],
-  ['Osama bin Laden', 'JOHNNY SINS'], ['Osama\'s stunt double', 'JOHNNY SINS'], ['Osama\'s beard', 'JOHNNY SINS'], ['', ''],
-  ['Catering', 'JOHNNY SINS'], ['Written and directed by', 'JOHNNY SINS'], ['', ''],
-  ['', 'No Johnnys were harmed', 'small'], ['', 'in the making of this film.', 'small'], ['', '(One was punched quite hard.)', 'small'], ['', ''], ['', ''], ['', 'THE END', 'title'],
+  ['', 'SINS OF THE RING', 'title'], ['', 'a one-man show', 'small'], ['', ''], ['', 'STARRING', 'head'], ['', 'JOHNNY SINS', 'big'], ['', ''],
+  ['Ring announcer', 'JOHNNY SINS'], ['Fighter in the blue corner', 'JOHNNY SINS'], ['Referee', 'JOHNNY SINS'], ['Timekeeper', 'JOHNNY SINS'],
+  ['Janitor', 'JOHNNY SINS'], ['Cornerman', 'JOHNNY SINS'], ['Judge (pilot)', 'JOHNNY SINS'], ['Judge (chef)', 'JOHNNY SINS'],
+  ['Judge (astronaut)', 'JOHNNY SINS'], ['The crowd (all of them)', 'JOHNNY SINS'], ['Taxi driver', 'JOHNNY SINS'], ['', ''],
+  ['Osama bin Laden', 'OSAMA BIN LADEN'], ['Also Osama bin Laden', 'JOHNNY SINS'], ['', ''],
+  ['Horseshoe', 'JOHNNY SINS'], ['Banana peel', 'JOHNNY SINS'], ['Catering', 'JOHNNY SINS'], ['Written and directed by', 'JOHNNY SINS'], ['', ''],
+  ['', 'Johnny Sins appeared by kind permission of', 'small'], ['', 'Johnny Sins, Johnny Sins and Johnny Sins.', 'small'], ['', ''], ['', ''], ['', 'THE END', 'title'],
 ];
 const CRED_W = 1024, CRED_LH = 64, CRED_H = CREDITS.length * CRED_LH + 160;
 const credits = (() => {
@@ -846,19 +846,25 @@ const CRED_PH = 3.4 * CRED_H / CRED_W; // plane height in metres
 function placeCredits(film) {
   // scrolls up from below the frame; stops with THE END in the middle of the screen
   const startY = -200 - 1.75 - CRED_PH / 2, endY = -200 - CRED_PH / 2 + (80 + (CREDITS.length - 0.5) * CRED_LH) / CRED_H * CRED_PH;
-  const u = seg(film, 62.15, 71.6), e = u < 0.88 ? u / 0.88 * 0.94 : 0.94 + 0.06 * smooth((u - 0.88) / 0.12);
+  const u = seg(film, CRED0, CRED0 + 9.6), e = u < 0.88 ? u / 0.88 * 0.94 : 0.94 + 0.06 * smooth((u - 0.88) / 0.12);
   credits.position.set(0, lerp(startY, endY, e), 0);
 }
 // mouth openness per 1/30 s for each voice file (0..40, as chars from "0"), from the speech envelope
 const LIPS = {
   'ann-blue': '0000VXNIGGIJH@@DJNEGIDBND:MKGHCHH;?:RMEHEEDFDFF<@?=:532000000000:?;;7WRHGHNJ?EBFGGEAA@<=;532588844HXPMHKKFCDDC@<?;<856443100000000000000000',
+  'ann-me': '24?H?IIOJ@APR?88GQDQHMKF99:VNJILG>GEEACE<;5650000000000000IWXRKKHGGAIGJB;<94100000001=D99WSQFJCEDLPF=941XXRNFHBA@?<;:4787100000',
   'ann-red': '0?DK<@?CAGKOIIDHGCHD<=RHABEDGCBC=;9?UREE@FGA@BB><9;97642100000000XXXFC9DLC@<STFI8??>BKDEE?AC@<>99710000000000VXXJ?B?:6:WQJJ<DNJIGFJC@A@=70021EXULHKKEBFCLA:?;;51>IFFD@KNHKLJ?D@AD@=;><95520000000000000000',
   'corner': '02GXT71AWJEKLJ=>>=<<;>HSUTK@00KXXF>DFC<?DIFKJ?A@<?;500',
   'doc': '0LTXH>930HQOIFIGCCCGP;9<2000',
   'no-idea': '0AKNIFIGCAAB@??<89211PXTL?;NUU:0IOPJKHEBFGEEKMJA0=GKAB@BCELC;00',
+  'osama-anywhere': '1:?ICGJIKJ>HKDIJFA;OTTM00:XTRQ?;FMM>;BFFE0',
+  'osama-comeon': '0;FSHABCA>JM00KRWU10PUSTGA9GGIIHFFIFHFDB<GJFRN90',
   'osama-drive': '02PSPEHJKI?BDECE?00024:<03<ENTKJGFJADEDCED?EB:000',
+  'osama-who': '000XXHFKMP?970PXRCGLRSE325VQKFBEJJC@BD>:<C;10',
   'ref-clean': '00LUH6XX4<M7XQHIEFGBALHEDLLIGI95<;4000',
   'ref-count': '9>GHECEFC@>8000000000000000GNIOPKFHHHJCCCA=<9920000000000000CEXWPJJCCGEEAA@63100000000000000',
+  'ref-iam': '<BGDACHKHKFDA;:@800',
+  'ref-nicetry': '0710XXP75RXXM100XXUJFECBICEHIFH40037<FC900TVWJGKHILKD974=<XRGIGHHHGFHFTO70',
   'taxi-shift': '009PSMJHJLC;;<8ULSTI4470<=8300',
   'taxi-where': '0AOXX:08XSFSG72JTSDHMMH800',
 };
@@ -915,22 +921,24 @@ function place(r, s) {
 
 // ───────────── the lines (story time; md = how long the mouth moves) ─────────────
 const VOICE = [
-  { name: 'ann-red', t: 2.8, d: 6.77, md: 5.8, who: 'announcer' },
-  { name: 'ann-blue', t: 10.0, d: 4.68, md: 3.4, who: 'announcer' },
-  { name: 'ref-clean', t: 16.6, d: 1.31, md: 0.85, who: 'ref' },
-  { name: 'corner', t: 29.4, d: 1.85, md: 1.65, who: 'cornerman' },
-  { name: 'ref-count', t: 42.4, d: 3.13, md: 2.3, who: 'ref' },
-  { name: 'doc', t: 45.9, d: 0.99, md: 0.7, who: 'doctor' },
-  { name: 'osama-drive', t: 53.5, d: 1.67, md: 1.5, who: 'osama', gain: 1.1 },
-  { name: 'taxi-where', t: 55.25, d: 0.94, md: 0.7, who: 'driver' },
-  { name: 'taxi-shift', t: 57.85, d: 1.04, md: 0.62, who: 'driver' },
-  { name: 'no-idea', t: 59.15, d: 2.17, md: 1.75, who: 'osama' },
+  { name: 'ann-red', t: 2.8, d: 6.77, who: 'announcer' },
+  { name: 'ann-me', t: 10.0, d: 2.35, who: 'announcer' },               // "And in the blue corner... me."
+  { name: 'ann-me', t: 10.0, d: 4.28, from: 2.35, who: 'johnny' },      // "...Johnny Sins!" (said after the spin)
+  { name: 'osama-who', t: 15.0, d: 1.57, who: 'osama' },
+  { name: 'ref-iam', t: 17.35, d: 0.68, who: 'ref' },
+  { name: 'ref-nicetry', t: 25.3, d: 2.53, who: 'ref' },
+  { name: 'corner', t: 33.0, d: 1.85, who: 'cornerman' },
+  { name: 'ref-count', t: 42.2, d: 3.13, who: 'ref' },
+  { name: 'osama-drive', t: 52.2, d: 1.67, who: 'osama', gain: 1.1 },
+  { name: 'taxi-where', t: 54.1, d: 0.94, who: 'driver' },
+  { name: 'osama-anywhere', t: 55.6, d: 1.46, who: 'osama', gain: 1.1 },
+  { name: 'osama-comeon', t: 59.1, d: 1.67, who: 'osama', gain: 1.1 },
 ];
-const talking = (who, t) => VOICE.some((v) => v.who === who && t >= v.t && t <= v.t + v.d);
+const talking = (who, t) => VOICE.some((v) => v.who === who && t >= v.t + (v.from || 0) && t <= v.t + v.d);
 // lip sync: how open the mouth is, read from the voice file's own loudness (LIPS, 30 per second)
 function lipAt(who, t) {
   for (const v of VOICE) {
-    if (v.who !== who || t < v.t || t > v.t + v.d) continue;
+    if (v.who !== who || t < v.t + (v.from || 0) || t > v.t + v.d) continue;
     const L = LIPS[v.name]; if (!L) return 0;
     const f = (t - v.t) * 30, i = Math.floor(f), u = f - i;
     const at = (k) => (k >= 0 && k < L.length ? L.charCodeAt(k) - 48 : 0) / 40;
@@ -941,7 +949,7 @@ function lipAt(who, t) {
 const talkMouth = (who, t, base = 0.05) => { const l = lipAt(who, t); return l > 0 ? 0.04 + 0.62 * l : base; };
 
 // ───────────── life: breathing, idle drift, blinks, eye darts ─────────────
-const PH = { osama: 0.3, johnny: 1.7, announcer: 2.9, ref: 4.1, cornerman: 5.3, cardguy: 0.9, doctor: 2.2, driver: 3.6, timekeeper: 1.2, judgeA: 4.7, judgeB: 0.6, judgeC: 3.1, janitor: 2.5, security: 5.8, fireman: 1.9, trafficCop: 4.4, vendor: 0.1 };
+const PH = { osama: 0.3, johnny: 1.7, announcer: 2.9, ref: 4.1, cornerman: 5.3, driver: 3.6, timekeeper: 1.2, judgeA: 4.7, judgeB: 0.6, judgeC: 3.1, janitor: 2.5, fakeOsama: 0.9 };
 const nz = (t, ph) => Math.sin(t * 0.83 + ph) * 0.6 + Math.sin(t * 1.91 + ph * 2.3) * 0.3 + Math.sin(t * 3.7 + ph * 0.7) * 0.1; // smooth −1..1 drift
 function alive(who, t, p) {
   const ph = PH[who] || 0, br = Math.sin(t * 2 * PI / 3.4 + ph); // one breath every 3.4 s
@@ -958,8 +966,8 @@ function blinkOf(who, t) {
   for (let k = Math.floor((t - 6) / 2.2) - 1, n = 0; n < 6; k++, n++) { // candidate slots
     const at = k * 3.4 + ph * 1.3 + 2.4 * hash(k + ph * 10); b = Math.max(b, pulse(t, at, 0.075));
   }
-  if (who === 'osama') for (const h of [JAB, UPPER, CATCH, KO, LIGHTS]) b = Math.max(b, win(t, h, h + 0.1, 0.04));
-  if (who === 'johnny') for (const h of [JAB, UPPER, KO]) b = Math.max(b, pulse(t, h + 0.02, 0.06));
+  if (who === 'osama') for (const h of [TAP2, SLIP, KO, LAND]) b = Math.max(b, win(t, h, h + 0.1, 0.04));
+  if (who === 'johnny') b = Math.max(b, pulse(t, KO + 0.02, 0.06));
   return clamp(b);
 }
 // small eye darts: a new place to look every second or so
@@ -969,98 +977,125 @@ function dart(who, t) {
   const m = smooth(seg(u, 0.9, 1)); return [lerp(a[0], b[0], m), lerp(a[1], b[1], m)];
 }
 
-// ───────────── key moments ─────────────
-const DING1 = 20.2, JAB = 23.2, TAP = 24.8, UPPER = 25.35, DING2 = 27.5, SPONGE = 28.4, SPIT = 32.65, DING3 = 37.1;
-const LOWBLOW = 38.6, CATCH = 38.9, KO = 40.0, LAND = 40.85, COUNT = [42.4, 43.02, 44.3], BELLS = [44.85, 45.08, 45.31];
-const SITUP = 47.0, LIGHTS = 47.4, TURN = 48.1, ZOOM = 48.7, ESC = 49.9, DOOR_IN = 52.3, DOOR_OUT = 52.45, CAB_OPEN = 52.95, CAB_SHUT = 53.4;
-const SLIP = 51.62, UNMASK0 = 56.55, UNMASK1 = 57.55, PULL = 60.55;
+// ───────────── key moments (story time = film time) ─────────────
+const TITLE = 2.4, SPIN_ME = 12.35, DING1 = 19.9, TAP2 = 25.1, TOSS = 28.7, SLIP = 31.05, SLIP_LAND = 31.35, DING2 = 31.7;
+const DRINK0 = 33.1, DRINK1 = 34.0, SPIT = 34.7, DING3 = 36.3, KO = 39.2, LAND = 40.05;
+const COUNT = [42.2, 42.82, 44.1], BELLS = [44.65, 44.88, 45.11], SITUP = 47.3, ESC = 48.6;
+const D = -1.3; // the escape, as first built, shifted earlier by D
+const DOOR_IN = 52.3 + D, DOOR_OUT = 52.45 + D, CAB_OPEN = 52.95 + D, CAB_SHUT = 53.4 + D, FAKE = 57.9, PULL = 61.0, CRED0 = 63.0;
 const RED = [-2.4, -2.4], BLUE = [2.55, 2.55];
-const OS_LIE = [-1.95, 0];        // where Osama's hips land
+const OS_LIE = [-1.95, 0];
 const TAXI0 = { x: CP.x + 6.0, z: -0.6 };
 const taxiDX = (t) => { const u = Math.max(0, t - PULL); return 1.6 * u * u + 0.5 * u * u * u; };
+const MID = [0.1, 0.1], R1_OS = [-0.9, 0], R1_JO = [0.9, 0], REF2 = [-0.3, 0.05];
+const DESK_Z = 5.12;
+
+// ───────────── the quick-change: who is on, and the spin as they arrive and leave ─────────────
+const SCHED = {
+  announcer: [[0, SPIN_ME]],
+  johnny: [[SPIN_ME, 16.9], [18.05, 18.95], [20.85, 24.55], [28.2, 29.3], [30.55, 32.0], [36.0, 40.9]],
+  ref: [[16.9, 18.05], [24.85, 27.9], [40.9, 45.3]],
+  timekeeper: [[19.25, 20.55]],
+  janitor: [[29.3, 30.55]],
+  cornerman: [[32.45, 35.7]],
+  judgeC: [[45.5, 50]], judgeB: [[46.0, 50]], judgeA: [[46.5, 50]],
+  driver: [[50, FAKE]],
+  fakeOsama: [[FAKE, 99]],
+};
+const SPIN = 0.3;
+function presence(who, t) { // null = not on; else the extra spin (radians) for arriving / leaving
+  const iv = SCHED[who]; if (!iv) return { spin: 0 };
+  for (const [a, b] of iv) if (t >= a && t < b) {
+    let sp = 0;
+    if (a > 0 && t < a + SPIN) sp = 7 * PI * (1 - seg(t, a, a + SPIN)) ** 2;
+    if (b < 99 && t > b - SPIN) sp = 7 * PI * seg(t, b - SPIN, b) ** 2;
+    return { spin: sp };
+  }
+  return null;
+}
+// puffs of smoke: [time, x, y, z]
+const PUFFS = [
+  [SPIN_ME, MID[0], RY + 1.0, MID[1]], [16.9, MID[0], RY + 1.0, MID[1]], [18.05, MID[0], RY + 1.0, MID[1]], [18.95, MID[0], RY + 1.0, MID[1]],
+  [19.25, -1.35, 0.85, DESK_Z], [20.55, -1.35, 0.85, DESK_Z], [20.85, R1_JO[0], RY + 1.0, R1_JO[1]],
+  [24.55, R1_JO[0], RY + 1.0, R1_JO[1]], [24.85, REF2[0], RY + 1.0, REF2[1]], [27.9, REF2[0], RY + 1.0, REF2[1]], [28.2, R1_JO[0], RY + 1.0, R1_JO[1]],
+  [29.3, R1_JO[0], RY + 1.0, R1_JO[1]], [30.55, R1_JO[0], RY + 1.0, R1_JO[1]],
+  [32.45, -2.82, RY + 1.0, -2.82], [35.7, -2.82, RY + 1.0, -2.82], [36.0, BLUE[0], RY + 1.0, BLUE[1]],
+  [40.9, 0.2, RY + 1.0, 0], [45.5, 1.05, 0.85, DESK_Z], [46.0, 0.35, 0.85, DESK_Z], [46.5, -0.35, 0.85, DESK_Z],
+  [FAKE, TAXI0.x + 0.35, 1.25, -1.02],
+];
+const SWAPS = PUFFS.map((p) => p[0]); // every one gets a fwip
+
+// ───────────── helpers for the new moments ─────────────
+const easeOut = (u) => 1 - (1 - clamp(u)) ** 3;
+function guardAt(x, z, yaw, t, bob = 1, ph = 0) { return S0(x, z, yaw, guardP(t, bob, ph)); }
 
 // ───────────── Osama ─────────────
 const OS_SHUFFLE = [[6.4, -2.85, -2.85], [8.4, -1.95, -1.95]];
-const OS_HIDE = [[23.55, -0.75, -0.6], [24.35, -2.75, 2.75]];
-const OS_RD2 = [[37.3, RED[0], RED[1]], [38.2, -0.5, 0.0]];
-const OS_AISLE = [[51.2, -5.0, 0.0], [52.36, -13.7, 0.0]];
-const OS_CP = [[52.45, CP.x + 0.35, 0.0], [52.95, CP.x + 4.4, 1.35], [53.05, CP.x + 5.0, 1.45]];
+const OS_RD2 = [[36.5, RED[0], RED[1]], [37.4, -0.5, 0.0]];
+const OS_LUNGE = [[30.75, R1_OS[0], 0], [31.05, 0.05, 0]];
+const OS_AISLE = [[51.2 + D, -5.0, 0.0], [52.36 + D, -13.7, 0.0]];
+const OS_CP = [[52.45 + D, CP.x + 0.35, 0.0], [52.95 + D, CP.x + 4.4, 1.35], [53.05 + D, CP.x + 5.0, 1.45]];
 function osamaState(t) {
   let s;
-  if (t < 6.4) { // in the red corner, dancing on the spot
-    s = S0(-2.85, -2.85, PI / 4, guardP(t, 0.6));
-    s.pose.headY = 0.25 * Math.sin(t * 1.7);
+  if (t < 6.4) { // the red corner, dancing on the spot
+    s = S0(-2.85, -2.85, PI / 4, guardP(t, 0.6)); s.pose.headY = 0.25 * Math.sin(t * 1.7);
   } else if (t < 8.4) { // shuffles out, eyes everywhere
     const a = pathAt(OS_SHUFFLE, t);
     s = S0(a.x, a.z, PI / 4, guardP(t, 0.4)); s.pose.headY = 0.35 * Math.sin(t * 3.1);
-    const sh = Math.sin((t - 6.4) * 9); s.pose.kL += 0.15 * Math.max(0, sh); s.pose.kR += 0.15 * Math.max(0, -sh);
-  } else if (t < 15.8) {
+  } else if (t < 18.95) { // waits; the empty blue corner; the spin; "Who is the referee?"
     s = S0(-1.95, -1.95, PI / 4, guardP(t, 0.4));
-    s.pose.headY = t < 10 ? 0.3 * Math.sin(t * 2.4) : 0.15;
-    if (t > 14.9) { // the double take: announcer, Johnny, announcer
-      const u = t - 14.9; s.pose.headY = keys([[0, 0.15], [0.12, 0.9], [0.32, 0.9], [0.42, -0.1], [0.62, -0.1], [0.72, 0.9], [0.9, 0.9]], u);
-      s.pose.headX = -0.05 - 0.15 * pulse(u, 0.42, 0.15);
-    }
-  } else if (t < 20.5) { // the ref's instructions
-    s = S0(-0.75, -0.05, PI / 2, guardP(t, 0.3));
-    s.pose.headY = 0.35 * sseg(t, 16.2, 16.5) * (1 - sseg(t, 18.3, 18.6));
-  } else if (t < 22.0) { // round 1: dances, never comes close
-    const u = t - 20.5;
-    s = S0(-1.1 + 0.35 * Math.sin(u * 3.4), 0.45 * Math.sin(u * 2.3), PI / 2, guardP(t, 1.2));
-    s.pose.spineZ = 0.12 * Math.sin(u * 6.8);
-  } else if (t < 23.55) { // hides behind the ref, peeks out, takes a jab
-    const k = sseg(t, 22.0, 22.4);
-    s = S0(lerp(-1.1 + 0.35 * Math.sin(1.5 * 3.4), -0.75, k), lerp(0.45 * Math.sin(1.5 * 2.3), -0.6, k), PI / 2, guardP(t, 0.4));
-    mix(s.pose, 0.6, P.crouch(0.35)); s.pose.aLX = -0.9; s.pose.eLX = -2.3; s.pose.aRX = -0.9; s.pose.eRX = -2.3;
-    const peek = sseg(t, 22.75, 22.95);
-    s.pose.spineZ = -0.45 * peek; s.pose.headZ = -0.25 * peek; // leans out to his left (toward −z)
-    const hit = imp(t, JAB, 4.5, 10);
-    s.pose.headX -= 0.55 * hit; s.pose.spineX -= 0.25 * hit; s.pose.headZ += 0.2 * hit; s.pose.spineZ += 0.1 * hit;
-    s.x -= 0.08 * sseg(t, JAB, JAB + 0.2); s.pose.kL += 0.2 * Math.max(0, hit); s.pose.kR += 0.2 * Math.max(0, hit);
-  } else if (t < 24.35) { // runs for the far corner
-    const a = pathAt(OS_HIDE, t);
-    s = S0(a.x, a.z, a.yaw, gait(a.dist, a.speed, 0.8));
-  } else if (t < UPPER) { // crouched behind the corner post, facing it; the tap; turns round
-    const turn = sseg(t, TAP + 0.15, TAP + 0.4);
-    s = S0(-2.75, 2.75, lerpAng(-PI / 4, 3 * PI / 4, turn), mix(P.crouch(0.45), turn, guardP(t, 0)));
-    if (turn < 0.5) { s.pose.aLX = -2.6; s.pose.eLX = -1.6; s.pose.aRX = -2.6; s.pose.eRX = -1.6; s.pose.aLZ = 0.3; s.pose.aRZ = -0.3; } // gloves over his head
-    s.pose.headX -= 0.3 * imp(t, TAP + 0.02, 8, 14); s.pose.spineX -= 0.15 * imp(t, TAP + 0.02, 8, 14);
-  } else if (t < 26.25) { // the uppercut: up, spinning, across into the ropes, and bounced back
-    const u = seg(t, UPPER, 25.9), v = seg(t, 25.9, 26.25);
-    const x = t < 25.9 ? lerp(-2.6, -1.1, u) : lerp(-1.1, -1.05, v), z = t < 25.9 ? lerp(2.6, 3.0, u) : lerp(3.0, 2.72, v);
-    s = S0(x, z, 3 * PI / 4 + 2.6 * PI * easeOut(u), null, { y: RY + 0.45 * hop(u) });
-    s.pose = { ...P0(), aLZ: 1.2, aRZ: -1.2, aLX: -0.3, aRX: -0.3, eLX: -0.4, eRX: -0.4, headX: -0.5 * (1 - u) - 0.1, spineX: -0.25, lLX: 0.2, lRX: -0.3, kL: 0.4, kR: 0.2, lLZ: 0.2, lRZ: -0.25 };
-    if (t >= 25.9) s.yaw = PI;
-  } else if (t < 28.0) { // sagging on the ropes, arms over the top rope, dazed
-    s = S0(-1.05, 2.72 - 0.1 * imp(t, 25.9, 4, 13), PI, { ...P0(), aLZ: 1.35, aRZ: -1.35, aLX: 0.25, aRX: 0.25, eLX: -0.7, eRX: -0.7, spineX: -0.12, headX: 0.35, headZ: 0.25 * Math.sin(t * 2.2), kL: 0.5, kR: 0.45, lLX: -0.35, lRX: -0.3, fL: 0.1, fR: 0.1 });
-  } else if (t < 37.2) { // on the stool
+    s.pose.headY = 0.12 * Math.sin(t * 1.3);
+    if (t > 10.2 && t < 12.3) { s.pose.headY = 0.1; s.pose.headX = -0.1; s.pose.spineX = 0.05; } // squints at the empty corner
+    s.pose.headX -= 0.2 * pulse(t, SPIN_ME + 0.15, 0.25);                                                // the double take
+    if (t > 14.6 && t < 16.1) s.pose.headY = keys([[14.6, 0], [14.8, 0.8], [15.1, 0.8], [15.3, -0.8], [15.6, -0.8], [15.8, 0]], t); // where's the ref?
+    s.pose.headX -= 0.15 * win(t, 16.95, 17.6, 0.1); // leans back from the ref
+  } else if (t < 22.0) { // round 1: dancing, never comes close
+    s = S0(R1_OS[0], R1_OS[1], PI / 2, guardP(t, 1.1));
+  } else if (t < 28.2) { // turns his back: the horseshoe; then caught
+    const turn = sseg(t, 22.0, 22.3), back = sseg(t, 25.15, 25.45);
+    s = S0(R1_OS[0], R1_OS[1], lerpAng(lerpAng(PI / 2, -PI / 2, turn), PI / 2, back), mix(guardP(t, 0.3), 0.5 * turn, P.crouch(0.3)));
+    const hip = win(t, 22.35, 22.75, 0.12); mix(s.pose, hip, { aLX: 0.25, aLZ: 0.2, eLX: -0.5, spineZ: -0.1, headX: 0.3 }); // into his shorts
+    const stuff = win(t, 22.9, 23.4, 0.12); mix(s.pose, stuff, { aLX: -0.6, aLZ: -0.25, eLX: -1.2, aRX: -0.55, aRZ: 0.3, eRX: -1.3, headX: 0.45, spineX: 0.2 }); // into the glove
+    const sn = win(t, 23.5, 24.9, 0.1); s.pose.spineX += 0.06 * Math.abs(Math.sin(t * 22)) * sn; s.pose.headX += 0.05 * Math.sin(t * 22) * sn; // sniggering
+    const give = win(t, 25.95, 26.35, 0.1); mix(s.pose, give, { aRX: -1.2, aRZ: 0.1, eRX: -0.3 }); // hands it over
+    const sulk = win(t, 26.5, 28.2, 0.2); mix(s.pose, sulk, { ...P.stand(), headX: 0.3, spineX: 0.12, aLZ: 0.2, aRZ: -0.2, eLX: -0.6, eRX: -0.6 });
+  } else if (t < 30.75) { // the banana peel
+    s = S0(R1_OS[0], R1_OS[1], PI / 2, guardP(t, 0.5));
+    const toss = win(t, 28.45, 28.8, 0.1); mix(s.pose, toss, { aRX: lerp(0.4, -1.2, seg(t, 28.45, 28.8)), aRZ: -0.1, eRX: -0.3, spineX: 0.25 });
+    s.pose.spineX += 0.05 * Math.abs(Math.sin(t * 20)) * win(t, 29.0, 30.4, 0.1);
+  } else if (t < SLIP) { // the lunge
+    const a = pathAt(OS_LUNGE, t);
+    s = S0(a.x, a.z, PI / 2, mix(gait(a.dist, 4, 1), 0.4, guardP(t, 0)));
+    s.pose.aRX = -1.6; s.pose.eRX = -0.4; // fist out
+  } else if (t < 32.0) { // slips on the wet canvas: feet up, flat on his back
+    const u = seg(t, SLIP, SLIP_LAND);
+    const p = mix(guardP(SLIP, 0), sseg(t, SLIP, SLIP_LAND - 0.05), lying());
+    p.lLX -= 0.9 * hop(u); p.lRX -= 0.6 * hop(u); p.aLZ += 1.0 * hop(u); p.aRZ -= 1.0 * hop(u);
+    s = S0(lerp(0.05, -0.15, easeOut(u)), 0, PI / 2, p, { lift: 0.45 * hop(u) });
+    s.pitch = -0.35 * hop(u);
+    if (t > SLIP_LAND) { s.lift = 0.05 * Math.max(0, imp(t, SLIP_LAND, 7, 16)); s.pose.headX += 0.3 * imp(t, SLIP_LAND + 0.03, 6, 13); }
+  } else if (t < 36.5) { // on the stool
     s = S0(RED[0], RED[1], PI / 4, P.sit());
-    Object.assign(s.pose, { aLX: -0.5, aRX: -0.5, aLZ: 0.45, aRZ: -0.45, eLX: -0.6, eRX: -0.6, spineX: 0.25, headX: 0.15 });
-    s.pose.headX += 0.15 * win(t, SPONGE, SPONGE + 0.8) - 0.12 * sseg(t, 28.0, 28.3);
-    const drink = win(t, 30.5, 31.35, 0.1); s.pose.headX -= 0.35 * drink;
-    const up = win(t, 31.55, 32.55, 0.12); s.pose.headX -= 0.75 * up; s.pose.spineX -= 0.25 * up; s.pose.headY -= 0.35 * up;
+    Object.assign(s.pose, { aLX: -0.5, aRX: -0.5, aLZ: 0.45, aRZ: -0.45, eLX: -0.6, eRX: -0.6, spineX: 0.3, headX: 0.25 });
+    const drink = win(t, DRINK0, DRINK1, 0.1); s.pose.headX -= 0.4 * drink; s.pose.spineX -= 0.1 * drink;
+    const up = win(t, 34.15, 34.65, 0.1); s.pose.headX -= 0.8 * up; s.pose.spineX -= 0.25 * up; s.pose.headY -= 0.35 * up;
     const spit = pulse(t, SPIT, 0.16); s.pose.headX -= 0.25 * spit; s.pose.spineX += 0.25 * spit;
-    // the facepalm: left glove up over the eyes
-    const fp = win(t, 35.75, 36.85, 0.2);
-    mix(s.pose, fp, { aLX: -1.2, aLZ: -1.0, aLY: 0, eLX: -1.7, headX: 0.35, spineX: 0.35 });
-    if (t > 37.1) mix(s.pose, sseg(t, 37.1, 37.3), guardP(t, 0));
-  } else if (t < 38.2) { // round 2: out to the middle
+    if (t > 36.2) mix(s.pose, sseg(t, 36.2, 36.5), guardP(t, 0));
+  } else if (t < 37.4) { // round 2: out to the middle
     const a = pathAt(OS_RD2, t);
-    s = S0(a.x, a.z, lerpAng(a.yaw, PI / 2, sseg(t, 38.0, 38.2)), mix(gait(a.dist, a.speed, 0.2), 0.5, guardP(t, 0)));
-  } else if (t < KO) { // the low blow, caught; the tut; waiting for it
-    s = S0(-0.5, 0.0, PI / 2, guardP(t, 0.6));
-    const lb = sseg(t, LOWBLOW - 0.15, LOWBLOW);
-    mix(s.pose, lb, { aRX: -0.55, aRY: 0, aRZ: 0.12, eRX: -0.15, spineX: 0.42, headX: -0.25, kL: 0.5, kR: 0.5, spineY: 0.35 });
-    const caught = sseg(t, CATCH, CATCH + 0.08);
-    s.pose.spineX -= 0.1 * caught; s.pose.headX -= 0.25 * caught;
-    const look = sseg(t, 39.1, 39.3); s.pose.headX = lerp(s.pose.headX, -0.15, look);
-    if (t > 39.72) { s.pose.headY = 0.0; s.pose.spineX += 0.2 * sseg(t, 39.72, KO); }
+    s = S0(a.x, a.z, lerpAng(a.yaw, PI / 2, sseg(t, 37.2, 37.4)), mix(gait(a.dist, a.speed, 0.2), 0.5, guardP(t, 0)));
+  } else if (t < KO) { // the haymaker: winds up, and up, and up
+    s = S0(-0.5, 0, PI / 2, guardP(t, 0.4));
+    const w = sseg(t, 37.55, 37.8);
+    s.pose.aRX = lerp(s.pose.aRX, -1.2 - (t - 37.55) * 13, w); s.pose.eRX = lerp(s.pose.eRX, -0.3, w); s.pose.aRZ = lerp(s.pose.aRZ, -0.25, w); // windmill
+    s.pose.spineY = lerp(0, 0.35 + 0.15 * Math.sin(t * 13), w); s.pose.spineX -= 0.1 * w; s.x -= 0.15 * w;
+    s.pose.kL += 0.2 * w * Math.abs(Math.sin(t * 6.5)); s.pose.kR += 0.2 * w * Math.abs(Math.cos(t * 6.5));
   } else if (t < LAND) { // KO: flies back and lands flat
     const u = seg(t, KO, LAND), e = easeOut(u);
     const p = mix({ ...guardP(KO, 0) }, sseg(t, KO + 0.05, LAND - 0.15), lying());
     p.headY = 0.6 * pulse(t, KO + 0.06, 0.18) * (1 - u); p.headZ = -0.4 * pulse(t, KO + 0.08, 0.25);
     p.aLZ = lerp(0.42, 1.5, sseg(t, KO, KO + 0.3)); p.aRZ = lerp(-0.42, -1.5, sseg(t, KO, KO + 0.3)); p.eLX = lerp(-2.15, -0.3, e); p.eRX = lerp(-2.15, -0.3, e);
-    s = S0(lerp(-0.5, OS_LIE[0], e), 0.0, PI / 2, p, { lift: 0.75 * hop(u) * (1 - 0.3 * u) });
+    s = S0(lerp(-0.65, OS_LIE[0], e), 0.0, PI / 2, p, { lift: 0.75 * hop(u) * (1 - 0.3 * u) });
     s.pitch = -0.5 * hop(u);
   } else if (t < SITUP) { // out cold
     s = S0(OS_LIE[0], OS_LIE[1], PI / 2, lying());
@@ -1068,299 +1103,178 @@ function osamaState(t) {
     s.pose.headX += 0.35 * imp(t, LAND + 0.04, 6, 13); s.pose.aLX += 0.4 * imp(t, LAND + 0.03, 6, 12); s.pose.aRX += 0.4 * imp(t, LAND + 0.05, 6, 12);
     s.pose.lLX += 0.25 * imp(t, LAND + 0.02, 7, 12); s.pose.lRX += 0.2 * imp(t, LAND + 0.05, 7, 12);
     s.pose.headY = 0.25 * Math.sin(t * 0.8);
-  } else if (t < ESC) { // sits up, the lights, the crowd
+  } else if (t < ESC) { // sits up, sees three Johnnys at the desk
     const k = sseg(t, SITUP, SITUP + 0.45);
     s = S0(OS_LIE[0], OS_LIE[1], PI / 2, mix(lying(), k, floorSit()));
-    s.pose.headZ = 0.15 * Math.sin(t * 3) * (1 - sseg(t, LIGHTS, LIGHTS + 0.2));
-    // looks round at the stands: left, right, then the camera
-    s.pose.headY = keys([[47.8, 0], [48.0, 0.9], [48.3, 0.9], [48.45, -0.8], [48.65, -0.8], [48.75, 0]], t);
-    const hands = sseg(t, 48.75, 49.0); mix(s.pose, hands, { aLX: -1.2, aRX: -1.2, eLX: -1.5, eRX: -1.5, aLZ: 0.15, aRZ: -0.15 }); // gloves up by his cheeks
-  } else if (t < 50.3) { // up, turning for the ropes, two steps
-    const k = sseg(t, ESC, ESC + 0.25), u = seg(t, ESC + 0.15, 50.3);
+    s.pose.headZ = 0.15 * Math.sin(t * 3) * (1 - sseg(t, 47.7, 47.9));
+    s.pose.headY = keys([[47.75, 0], [47.9, -1.15], [48.3, -1.15], [48.45, 0]], t);
+    s.pose.headX -= 0.15 * win(t, 47.9, 48.3, 0.05);
+  } else if (t < 50.3 + D) { // up, turning for the ropes, two steps
+    const k = sseg(t, ESC, ESC + 0.25), u = seg(t, ESC + 0.15, 50.3 + D);
     s = S0(lerp(OS_LIE[0], -2.2, u), 0, lerpAng(PI / 2, -PI / 2, sseg(t, ESC, ESC + 0.2)), mix(floorSit(), k, gait(u * 1.2, 3, 1)));
-  } else if (t < 50.95) { // the dive between the ropes
-    const u = seg(t, 50.3, 50.8);
-    s = S0(lerp(-2.2, -3.7, u), 0, -PI / 2, { ...P0(), aLX: -2.9, aRX: -2.9, aLZ: -0.1, aRZ: 0.1, eLX: -0.1, eRX: -0.1, headX: -0.5, lLX: 0.15, lRX: 0.05 }, { y: t < 50.8 ? lerp(RY + 0.25, 0.75, u) + 0.3 * hop(u) : lerp(0.75, 0.18, seg(t, 50.8, 50.95)) });
+  } else if (t < 50.95 + D) { // the dive between the ropes
+    const u = seg(t, 50.3 + D, 50.8 + D);
+    s = S0(lerp(-2.2, -3.7, u), 0, -PI / 2, { ...P0(), aLX: -2.9, aRX: -2.9, aLZ: -0.1, aRZ: 0.1, eLX: -0.1, eRX: -0.1, headX: -0.5, lLX: 0.15, lRX: 0.05 }, { y: t < 50.8 + D ? lerp(RY + 0.25, 0.75, u) + 0.3 * hop(u) : lerp(0.75, 0.18, seg(t, 50.8 + D, 50.95 + D)) });
     s.pitch = PI / 2 - 0.12 * (1 - u);
-  } else if (t < 51.2) { // pops up
-    const u = seg(t, 50.95, 51.2);
+  } else if (t < 51.2 + D) { // pops up
+    const u = seg(t, 50.95 + D, 51.2 + D);
     s = S0(lerp(-3.7, -4.6, u), 0, -PI / 2, mix({ ...P0(), aLX: -2.9, aRX: -2.9, headX: -0.5 }, u, gait(0, 3, 1)), { y: lerp(0.18, 0, u) });
     s.pitch = lerp(PI / 2, 0.2, easeOut(u));
-  } else if (t < 52.45) { // the aisle
-    const a = pathAt(OS_AISLE, Math.max(t, 51.2));
+  } else if (t < 52.45 + D) { // the aisle
+    const a = pathAt(OS_AISLE, Math.max(t, 51.2 + D));
     s = S0(a.x, 0, -PI / 2, gait(a.dist, 7, 1), { y: 0 });
     s.pose.headY = 0.5 * Math.sin(t * 2.6); s.pitch = 0.15;
     s.pose.aLX = -1.0 + 0.5 * Math.sin(a.dist * 3); s.pose.aRX = -1.0 - 0.5 * Math.sin(a.dist * 3);
-    // the wet floor: feet go out from under him, arms windmill, somehow stays up and keeps running
-    const sl = win(t, SLIP, SLIP + 0.24, 0.06);
-    if (sl > 0) {
-      mix(s.pose, sl, { lLX: -1.3, lRX: -0.5, kL: 0.1, kR: 0.4, spineX: -0.35, headX: -0.3 });
-      s.pose.aLX = lerp(s.pose.aLX, -2.6 + 1.2 * Math.sin(t * 40), sl); s.pose.aRX = lerp(s.pose.aRX, -2.6 - 1.2 * Math.sin(t * 40), sl);
-      s.pose.aLZ = lerp(s.pose.aLZ, 0.8, sl); s.pose.aRZ = lerp(s.pose.aRZ, -0.8, sl);
-      s.pitch = lerp(0.15, -0.55, sl); s.y = 0.3 * sl;
-    }
-  } else if (t < 53.05) { // across the car park to the taxi
+  } else if (t < 53.05 + D) { // across the car park to the taxi
     const a = pathAt(OS_CP, t);
     s = S0(a.x, 0, a.yaw, gait(a.dist, 6, 1), { y: 0, pitch: 0.12 });
   } else if (t < CAB_SHUT) { // dives into the back seat
-    const u = sseg(t, 53.05, 53.38);
+    const u = sseg(t, 53.05 + D, 53.38 + D);
     s = S0(lerp(CP.x + 5.0, TAXI0.x - 0.75, u), 0, lerpAng(PI, PI / 2, u), mix(gait(0, 0, 1), u, P.sit()), { y: lerp(0, 0.24, u) });
     s.z = lerp(1.45, -0.25, u); s.pose.spineX = 0.4 * hop(u);
   } else { // in the back of the cab
     const dx = taxiDX(t);
     s = S0(TAXI0.x - 0.72 + dx, 0, PI / 2, P.sit(), { y: 0.24, z: -0.25 });
     Object.assign(s.pose, { aLX: -0.7, aRX: -0.7, eLX: -0.75, eRX: -0.75, aLZ: 0.25, aRZ: -0.25, spineX: 0.1 });
-    s.pose.spineX -= 0.25 * pulse(t, 53.55, 0.3); // "Drive!" — leans forward
-    s.pose.spineX += 0.3 * win(t, 53.45, 53.95, 0.1);
-    // pulls off the beard and turban
-    const up = win(t, UNMASK0, UNMASK1 - 0.35, 0.18), down = sseg(t, UNMASK1 - 0.35, UNMASK1);
-    mix(s.pose, up, { aLX: -2.55, aRX: -2.55, aLZ: 0.55, aRZ: -0.55, eLX: -1.3, eRX: -1.3, headX: 0.1 });
-    s.pose.headX -= 0.1 * up;
-    if (t > UNMASK1) { s.pose.spineX = -0.05; s.pose.headX = 0.08 + 0.06 * Math.sin(t * 1.3); }  // slumps back, weary
-    s.pose.spineX -= 0.08 * pulse(t, 56.35, 0.3); // a sigh
+    s.pose.spineX += 0.3 * win(t, 52.15, 52.65, 0.1);                         // "Drive! Drive!"
+    s.pose.spineX -= 0.2 * win(t, 54.0, 55.2, 0.15);                          // the driver turns round: he shrinks back
+    const any = win(t, 55.5, 57.0, 0.15); s.pose.spineX += 0.35 * any; mix(s.pose, any, { aLX: -1.4, aRX: -1.4, eLX: -1.2, eRX: -1.2 }); // "Anywhere he isn't!"
+    s.pose.spineX -= 0.3 * win(t, FAKE + 0.1, 59.0, 0.12);                     // two of him
+    const come = win(t, 59.05, 60.4, 0.15); mix(s.pose, come, { aLX: -2.6, aRX: -2.6, aLZ: 0.5, aRZ: -0.5, eLX: -0.4, eRX: -0.4, headX: -0.25 }); // "Oh, come on!"
+    if (t > 60.4) { s.pose.spineX = -0.1; s.pose.headX = 0.15; }              // slumps
   }
   return s;
 }
-const easeOut = (u) => 1 - (1 - clamp(u)) ** 3;
 
-// ───────────── Johnny ─────────────
-const JO_IN = [[9.8, BLUE[0], BLUE[1]], [11.0, 2.0, 2.0]];
-const JO_JAB = [[22.0, 0.85, 0.2], [22.9, -0.05, -1.35]];
-const JO_CORNER = [[23.6, -0.05, -1.35], [24.65, -2.28, 2.28]];
-const JO_BACK = [[25.9, -2.28, 2.28], [27.6, BLUE[0], BLUE[1]]];
-const JO_RD2 = [[37.3, BLUE[0], BLUE[1]], [38.2, 0.6, 0.0]];
-const JO_NEUTRAL = [[41.4, 0.05, 0.0], [42.6, 2.6, -2.6]];
+// ───────────── Johnny, the fighter ─────────────
+const JO_RD2 = [[36.5, BLUE[0], BLUE[1]], [37.4, 0.6, 0.0]];
+const CAM4 = [-1.9, 1.9];
 function johnnyState(t) {
   let s;
-  if (t < 11.0) {
-    const a = pathAt(JO_IN, t);
-    s = S0(a.x, a.z, -3 * PI / 4, t < 9.8 ? guardP(t, 0.4, 1) : gait(a.dist, a.speed));
-  } else if (t < 15.8) { // the flex on "SINS!"
-    s = S0(2.0, 2.0, -3 * PI / 4, guardP(t, 0.3, 1));
-    const f = win(t, 12.55, 14.0, 0.2);
+  if (t < 18.95) { // centre ring: "Johnny Sins!", the flex; turns to Osama
+    const toO = yawTo(MID[0], MID[1], -1.95, -1.95), toCam = yawTo(MID[0], MID[1], CAM4[0], CAM4[1]);
+    s = S0(MID[0], MID[1], lerpAng(toCam, toO, sseg(t, 14.4, 14.8)), guardP(t, 0.4, 1));
+    const f = win(t, 12.9, 14.3, 0.2);
     mix(s.pose, f, { aLX: -PI / 2, aLY: 0, aLZ: 1.45, eLX: -1.9, aRX: -PI / 2, aRY: 0, aRZ: -1.45, eRX: -1.9, spineX: -0.1, headX: -0.1, kL: 0.05, kR: 0.05 });
-    s.pose.spineY = 0.2 * Math.sin((t - 12.6) * 5) * f;
-  } else if (t < 20.5) {
-    s = S0(0.75, -0.05, -PI / 2, guardP(t, 0.3, 1));
-  } else if (t < 22.0) { // calm, turning with Osama
-    const o = osamaState(t);
-    s = S0(0.85, 0.2, yawTo(0.85, 0.2, o.x, o.z), guardP(t, 0.5, 1));
-  } else if (t < 23.6) { // round the ref, the jab
-    const a = pathAt(JO_JAB, t);
-    s = S0(a.x, a.z, lerpAng(a.yaw, yawTo(-0.05, -1.35, -0.72, -0.95), sseg(t, 22.7, 22.95)), mix(gait(a.dist, a.speed), sseg(t, 22.7, 22.95), guardP(t, 0.3, 1)));
-    const load = win(t, JAB - 0.32, JAB - 0.14, 0.07);
-    mix(s.pose, load, { aLX: -0.85, eLX: -2.45, spineY: 0.18, kL: 0.5, kR: 0.5 });
-    const j = sseg(t, JAB - 0.12, JAB) * (1 - sseg(t, JAB + 0.1, JAB + 0.3));
-    mix(s.pose, j, { aLX: -1.9, aLY: 0, aLZ: -0.12, eLX: -0.1, spineY: -0.35, spineX: 0.22 });
-  } else if (t < 25.9) { // follows him to the corner; tap tap; the uppercut
-    const a = pathAt(JO_CORNER, t);
-    s = S0(a.x, a.z, a.moving ? a.yaw : -PI / 4 - PI / 2 * 0 + 0, a.moving ? gait(a.dist, a.speed) : guardP(t, 0.2, 1));
-    if (!a.moving) s.yaw = yawTo(-2.28, 2.28, -2.75, 2.75);
-    const tap = win(t, TAP - 0.1, TAP + 0.12, 0.08);
-    mix(s.pose, tap, { aLX: -1.05, aLY: 0, aLZ: -0.05, eLX: -0.35, spineX: 0.25 });
-    const wind = win(t, UPPER - 0.35, UPPER - 0.1, 0.08), hit = win(t, UPPER - 0.08, UPPER + 0.25, 0.08);
-    mix(s.pose, wind, { aRX: 0.1, aRY: 0, aRZ: -0.2, eRX: -1.6, spineX: 0.25, kL: 0.55, kR: 0.55 });
-    mix(s.pose, hit, { aRX: -2.75, aRY: 0, aRZ: 0.25, eRX: -1.1, spineX: -0.15, spineY: 0.35, kL: 0.1, kR: 0.1 });
-  } else if (t < 37.3) { // back to his corner; leans on the ropes in the break
-    const a = pathAt(JO_BACK, t);
-    if (a.moving) s = S0(a.x, a.z, a.yaw, gait(a.dist, a.speed));
-    else {
-      s = S0(BLUE[0] + 0.15, BLUE[1] + 0.15, -3 * PI / 4, { ...P.stand(), aLZ: 1.25, aRZ: -1.25, aLX: 0.35, aRX: 0.35, eLX: -0.5, eRX: -0.5, spineX: -0.08 });
-      s.pose.headY = 0.2 * Math.sin(t * 0.9);
-      if (t > 37.1) mix(s.pose, sseg(t, 37.1, 37.3), guardP(t, 0, 1));
-    }
-  } else if (t < 38.2) {
-    const a = pathAt(JO_RD2, t);
-    s = S0(a.x, a.z, lerpAng(a.yaw, -PI / 2, sseg(t, 38.0, 38.2)), mix(gait(a.dist, a.speed), 0.5, guardP(t, 0, 1)));
-  } else if (t < 41.4) { // the catch, the tut, the punch
+    s.pose.spineY = 0.2 * Math.sin((t - 12.9) * 5) * f;
+  } else if (t < 29.3) { // round 1: bouncing, patient
+    s = S0(R1_JO[0], R1_JO[1], -PI / 2, guardP(t, 0.8, 1));
+    s.pose.headX += 0.5 * win(t, 28.9, 29.3, 0.1); // looks down at the peel
+  } else if (t < 32.0) {
+    s = S0(R1_JO[0], R1_JO[1], -PI / 2, guardP(t, 0.6, 1));
+    s.pose.headX += 0.45 * win(t, SLIP_LAND, 32.0, 0.15); // looks down at Osama on his back
+  } else if (t < 37.4) { // the blue corner, then out for round 2
+    const a = pathAt(JO_RD2, Math.max(t, 36.5));
+    s = S0(a.x, a.z, lerpAng(a.moving ? a.yaw : -3 * PI / 4, -PI / 2, sseg(t, 37.2, 37.4)), a.moving ? mix(gait(a.dist, a.speed), 0.5, guardP(t, 0, 1)) : guardP(t, 0.4, 1));
+  } else { // waits out the windmill; one punch
     const lunge = sseg(t, KO - 0.22, KO);
     s = S0(lerp(0.6, 0.2, lunge), 0.0, -PI / 2, guardP(t, 0.5, 1));
-    const c = win(t, CATCH - 0.05, KO - 0.3, 0.07);
-    mix(s.pose, c, { aLX: -0.75, aLY: 0, aLZ: -0.3, eLX: -0.3, spineX: 0.35 });
-    const tut = win(t, 39.15, 39.72, 0.1);
-    mix(s.pose, tut, { aRX: -1.45, aRY: 0, aRZ: 0.0, eRX: -1.75 });
-    s.pose.aRZ += 0.3 * Math.sin((t - 39.15) * 16) * tut; s.pose.headY = 0.25 * Math.sin((t - 39.15) * 14) * tut;
+    const fold = win(t, 37.7, 38.75, 0.15); mix(s.pose, fold, { ...P.stand(), aLX: -0.9, aRX: -0.9, eLX: -1.7, eRX: -1.7, aLZ: -0.15, aRZ: 0.15 }); // arms folded, waiting
+    s.pose.headY += 0.35 * Math.sin((t - 37.7) * 2.2) * fold;
     const wind = win(t, KO - 0.28, KO - 0.12, 0.05), hit = win(t, KO - 0.1, KO + 0.25, 0.06);
     mix(s.pose, wind, { aRX: -1.0, aRY: 0, aRZ: -0.4, eRX: -1.9, spineY: -0.4 });
     mix(s.pose, hit, { aRX: -2.2, aRY: 0, aRZ: 0.25, eRX: -0.05, spineY: 0.5, spineX: 0.12, lLX: -0.4, kL: 0.4 });
     s.pose.spineY += 0.12 * imp(t, KO + 0.12, 5, 9);
-    if (t > 40.6) { const k = sseg(t, 40.6, 41.0); mix(s.pose, k, { ...P.stand(), aLZ: 0.25, aRZ: -0.25 }); s.pose.headX = 0.25 * k; } // looks down at him
-  } else if (t < 49.9) {
-    const a = pathAt(JO_NEUTRAL, t);
-    if (a.moving) s = S0(a.x, a.z, a.yaw, gait(a.dist, a.speed));
-    else {
-      const o = OS_LIE;
-      s = S0(2.6, -2.6, yawTo(2.6, -2.6, o[0], o[1]), { ...P.stand(), aLX: -0.9, aRX: -0.9, eLX: -1.7, eRX: -1.7, aLZ: -0.15, aRZ: 0.15 }); // arms folded
-      if (t > 48.8) { const w = win(t, 49.0, 49.8, 0.1); mix(s.pose, w, { aRX: -2.7, aRZ: -0.3, eRX: -0.5 }); s.pose.aRZ += 0.3 * Math.sin(t * 14) * w; } // a friendly wave
-    }
-  } else s = S0(2.6, -2.6, -PI / 4, P.stand());
+    if (t > 39.8) { const k = sseg(t, 39.8, 40.2); mix(s.pose, k, { ...P.stand(), aLZ: 0.25, aRZ: -0.25 }); s.pose.headX = 0.25 * k; }
+  }
   s.pose.mouth = 0.03;
   return s;
 }
 
-// ───────────── the officials (all Johnny) ─────────────
+// ───────────── Johnny's other jobs ─────────────
 function announcerState(t) {
-  if (t > 15.0) return HIDE();
   let yaw = -3 * PI / 4;
-  if (t > 9.6) yaw = lerpAng(-3 * PI / 4, PI / 4, sseg(t, 9.6, 10.1));
-  if (t > 14.0) yaw = lerpAng(PI / 4, yawTo(0.1, 0.1, -1.1, 1.3), sseg(t, 14.0, 14.35));
-  const s = S0(0.1, 0.1, yaw, P.stand());
+  if (t > 9.6) yaw = lerpAng(-3 * PI / 4, PI / 4, sseg(t, 9.6, 10.1));             // to the blue corner
+  if (t > 11.5) yaw = lerpAng(PI / 4, yawTo(MID[0], MID[1], CAM4[0], CAM4[1]), sseg(t, 11.5, 11.8)); // to us
+  const s = S0(MID[0], MID[1], yaw, P.stand());
   Object.assign(s.pose, { aRX: -1.1, aRY: 0, aRZ: 1.2, eRX: -1.7 }); // the mic up at his mouth
-  const g1 = win(t, 5.0, 8.9, 0.2), g2 = win(t, 11.0, 13.9, 0.2); // the other arm out to the corner
-  const g = Math.max(g1, g2);
+  const g = Math.max(win(t, 5.0, 8.9, 0.2), win(t, 10.2, 11.4, 0.2)); // the other arm out to the corner
   mix(s.pose, g, { aLX: -1.35, aLZ: 0.55, eLX: -0.2 });
-  s.pose.spineX = -0.12 * Math.max(win(t, 6.4, 8.6, 0.2), win(t, 12.0, 13.4, 0.2)); // leans back to belt it out
+  s.pose.spineX = -0.12 * win(t, 6.4, 8.6, 0.2);
   s.pose.headX = s.pose.spineX * 0.5;
-  if (t > 14.0) { mix(s.pose, sseg(t, 14.0, 14.3), { aLX: 0, aLZ: 0.1, eLX: -0.15, aRX: -0.45, aRZ: 0.25, eRX: -1.3 }); } // mic down to his chest for the reveal
+  const me = win(t, 11.85, 12.3, 0.08); mix(s.pose, me, { aLX: -0.7, aLZ: -0.75, eLX: -2.1 }); // "...me." a thumb at his own chest
   return s;
 }
 function refState(t) {
-  if (t < 15.8) return HIDE();
   let s;
-  if (t < 20.5) {
-    let yaw = PI;
-    yaw = lerpAng(PI, 0.25, sseg(t, 18.15, 18.5));
-    s = S0(0, 0.42, yaw, P.stand());
-    const tk = win(t, 16.55, 17.55, 0.12); // points at one, then the other
-    mix(s.pose, tk, { aLX: -1.25, aLZ: 0.5, eLX: -0.4, aRX: -1.25, aRZ: -0.5, eRX: -0.4 });
-    s.pose.aLX += 0.25 * Math.sin((t - 16.55) * 9) * tk; s.pose.aRX -= 0.25 * Math.sin((t - 16.55) * 9) * tk;
-    s.pose.headY = 0.35 * Math.sin((t - 16.6) * 3.2) * tk;
-    if (t > 18.15) { s.pose.headX = -0.05; s.pose.spineY = 0.15 * sseg(t, 18.2, 18.5); }
-  } else if (t < 23.6) {
-    const k = sseg(t, 21.8, 22.2);
-    s = S0(lerp(0.15, -0.05, k), lerp(-1.4, -0.6, k), 0, P.stand());
-    s.pose.headY = 0.4 * Math.sin(t * 1.3) * (1 - k) - 0.5 * sseg(t, 22.6, 22.8);
-    s.pose.aLZ = 0.35; s.pose.aRZ = -0.35;
-  } else if (t < 28.0) {
-    const k = sseg(t, 23.6, 24.4);
-    s = S0(lerp(-0.05, 1.0, k), lerp(-0.6, 0.3, k), yawTo(1.0, 0.3, -2.0, 2.4), k > 0 && k < 1 ? gait((t - 23.6) * 1.6, 1.2) : P.stand());
-  } else if (t < 37.5) s = S0(2.55, -2.55, -PI / 4, { ...P.stand(), aLZ: 0.3, aRZ: -0.3 });
-  else if (t < LAND + 0.3) s = S0(0.0, -1.35, 0, P.stand());
-  else if (t < 45.6) { // kneels over him and counts
-    const k = sseg(t, LAND + 0.3, 41.6);
-    s = S0(lerp(-0.6, -2.2, k), lerp(-1.0, 0.78, k), lerpAng(0, PI, k), k < 1 ? gait((t - LAND) * 1.5, 1.5) : P.crouch(1.05));
-    if (k >= 1) {
+  if (t < 20) { // "I am."
+    s = S0(MID[0], MID[1], yawTo(MID[0], MID[1], -1.95, -1.95), P.stand());
+    const me = win(t, 17.3, 17.85, 0.1); mix(s.pose, me, { aLX: -0.7, aLZ: -0.75, eLX: -2.1 });
+    s.pose.headX -= 0.08 * me;
+  } else if (t < 30) { // behind Osama: the tap, the finger wag, the horseshoe
+    s = S0(REF2[0], REF2[1], -PI / 2, P.stand());
+    const tap = win(t, TAP2 - 0.12, TAP2 + 0.1, 0.06); mix(s.pose, tap, { aLX: -1.25, aLZ: -0.05, eLX: -0.2 });
+    const wag = win(t, 25.35, 25.95, 0.08); mix(s.pose, wag, { aRX: -1.5, aRZ: 0.1, eRX: -1.6 }); s.pose.aRZ += 0.3 * Math.sin(t * 20) * wag;
+    const palm = win(t, 25.95, 26.35, 0.08); mix(s.pose, palm, { aRX: -1.15, aRZ: 0, eRX: -0.35 });
+    const show = win(t, 26.45, 27.6, 0.12); mix(s.pose, show, { aRX: -2.5, aRZ: -0.15, eRX: -0.4 }); // holds it up for everyone
+  } else { // the count
+    const k = sseg(t, 41.0, 41.9);
+    s = S0(lerp(0.2, -2.2, k), lerp(0, 0.78, k), lerpAng(PI / 2, PI, k), k > 0.02 && k < 0.98 ? gait((t - 41.0) * 1.5, 1.5) : k >= 0.98 ? P.crouch(1.05) : P.stand());
+    if (k >= 0.98) {
       Object.assign(s.pose, { spineX: 0.5, headX: -0.1, aLX: -0.3, aLZ: 0.3, eLX: -0.4 });
-      // the counting arm: up, then down on each number
       let a = 0; for (const c of COUNT) a = Math.max(a, win(t, c - 0.35, c - 0.05, 0.08));
       s.pose.aRX = lerp(-0.6, -2.4, a); s.pose.eRX = -0.3; s.pose.aRZ = -0.15;
-      if (t > 44.3) { s.pose.aRX = lerp(-0.6, -2.9, win(t, 44.3, 45.2, 0.1)); s.pose.aRZ = -0.15 - 0.35 * win(t, 44.4, 45.2, 0.1); }
+      if (t > 44.1) { s.pose.aRX = lerp(-0.6, -2.9, win(t, 44.1, 45.0, 0.1)); s.pose.aRZ = -0.15 - 0.35 * win(t, 44.2, 45.0, 0.1); }
     }
-  } else if (t < 49.9) {
-    const k = sseg(t, 45.6, 46.2);
-    s = S0(lerp(-2.2, -1.2, k), lerp(0.78, 1.3, k), yawTo(-1.2, 1.3, OS_LIE[0], OS_LIE[1]), mix(P.crouch(1.05), k, P.stand()));
-  } else s = HIDE();
+  }
   return s;
 }
-function cornermanState(t) {
-  if (t < 27.8 || t > 37.2) return HIDE();
-  const s = S0(-2.82, -2.82, PI / 4, P.stand());
-  const sq = win(t, SPONGE - 0.25, SPONGE + 0.9, 0.2);
-  mix(s.pose, sq, { aLX: -1.55, aLZ: -0.25, eLX: -0.6, spineX: 0.22 });
-  const bottle = win(t, 30.3, 31.4, 0.2);
-  mix(s.pose, bottle, { aRX: -1.45, aRZ: 0.25, eRX: -0.9, spineX: 0.2 });
-  s.pose.headX = 0.3; // looking down at his fighter
-  if (t > 31.5) { s.pose.headX = lerp(0.3, 0.45, sseg(t, 31.5, 31.8)); }
-  const wave = win(t, 32.0, 32.5, 0.1); mix(s.pose, wave, { aLX: -2.6, aLZ: 0.5, eLX: -0.4 }); s.pose.aLZ += 0.35 * Math.sin(t * 16) * wave;
-  const wet = sseg(t, SPIT + 0.05, SPIT + 0.25); s.pose.headX -= 0.35 * wet * (1 - sseg(t, 33.2, 33.8)); s.pose.spineX -= 0.15 * wet;
-  return s;
-}
-const CARD_PATH = [[33.8, -2.3, 2.55], [36.6, 2.3, 2.55]];
-function cardguyState(t) {
-  if (t < 33.7 || t > 36.7) return HIDE();
-  const a = pathAt(CARD_PATH, t);
-  const s = S0(a.x, a.z, PI / 2, gait(a.dist, 1.0));
-  s.pose.spineY = 0.5; s.pose.headY = 0.8; // turned to the camera
-  Object.assign(s.pose, { aLX: -2.95, aLZ: -0.12, eLX: -0.25, aRX: -2.95, aRZ: 0.12, eRX: -0.25 });
-  s.pose.spineZ = 0.08 * Math.sin(a.dist * 5);
-  return s;
-}
-function doctorState(t) {
-  if (t < 44.9 || t > 49.9) return HIDE();
-  const k = sseg(t, 44.9, 45.35);
-  const s = S0(lerp(-3.1, -2.45, k), lerp(-1.5, -0.62, k), 0, P.crouch(1.05));
-  Object.assign(s.pose, { spineX: 0.55 + 0.15 * k, headX: 0.25, aRX: -1.15, aRZ: 0.25, eRX: -0.9, aLX: -0.5, aLZ: 0.2 });
-  if (t > 47.0) mix(s.pose, sseg(t, 47.0, 47.4), { spineX: 0.2, aRX: -0.4 });
-  return s;
-}
-function driverState(t) {
-  const dx = taxiDX(t);
-  const s = S0(TAXI0.x + 0.35 + dx, -1.02, PI / 2, P.sit(), { y: 0.24 });
-  Object.assign(s.pose, { aLX: -1.25, aRX: -1.25, eLX: -0.5, eRX: -0.5, aLZ: 0.05, aRZ: -0.05 }); // hands on the wheel
-  const look = Math.max(win(t, 54.85, 56.4, 0.22), win(t, 57.55, 59.0, 0.22));
-  s.pose.headY = -1.5 * look; s.pose.spineY = -0.3 * look;
-  mix(s.pose, look, { aLX: -0.55, aRX: -0.55, eLX: -0.9, eRX: -0.9 }); // hands off the wheel, into his lap
-  return s;
-}
-
-// ───────────── the rest of the staff (all Johnny) ─────────────
-const DESK_Z = 5.12, SCORE_UP = 41.0, SCORE_DN = 43.2;
-function deskS(x, t, ph) { // seated at the ringside desk, facing the ring, hands on the desk, watching the fight
+function deskS(x, t) { // seated at the ringside desk, facing the ring, hands on the desk, watching Osama
   const s = S0(x, DESK_Z, PI, P.sit(), { y: 0 });
   Object.assign(s.pose, { aLX: -1.05, aRX: -1.05, eLX: -0.9, eRX: -0.9, aLZ: 0.1, aRZ: -0.1, spineX: 0.12 });
   const o = osama.root.position; let hy = Math.atan2(o.x - x, o.z - DESK_Z) - PI; hy = Math.atan2(Math.sin(hy), Math.cos(hy));
   s.pose.headY = clamp(hy, -1.0, 1.0); s.pose.headX = -0.1;
   return s;
 }
-function judgeState(x, ph) { return (t) => {
-  const s = deskS(x, t, ph);
-  const up = win(t, SCORE_UP + ph * 0.08, SCORE_DN, 0.15);    // the scorecards: 10, 10, 10
+function judgeState(x, ph, at) { return (t) => {
+  const s = deskS(x, t);
+  const up = win(t, at + 0.15, ESC - 0.65, 0.15); // the scorecards: 10, 10, 10
   mix(s.pose, up, { aLX: -2.95, aLZ: -0.12, eLX: -0.25, aRX: -2.95, aRZ: 0.12, eRX: -0.25, spineX: -0.05, headY: 0, headX: -0.15 });
   s.pose.spineZ += 0.06 * Math.sin(t * 9 + ph) * up; s.y = 0.04 * Math.max(0, Math.sin(t * 9 + ph * 2)) * up;
+  const wave = win(t, ESC - 0.6, ESC + 0.4, 0.12); mix(s.pose, wave, { aRX: -2.7, aRZ: -0.3, eRX: -0.5 }); s.pose.aRZ += 0.35 * Math.sin(t * 14 + ph) * wave; // bye!
   return s;
 }; }
-const judgeAState = judgeState(-0.35, 0), judgeBState = judgeState(0.35, 1), judgeCState = judgeState(1.05, 2);
-const BELL_HITS = [DING1, DING2, DING3, ...BELLS];
+const judgeCState = judgeState(1.05, 2, 45.5), judgeBState = judgeState(0.35, 1, 46.0), judgeAState = judgeState(-0.35, 0, 46.5);
 function timekeeperState(t) {
-  const s = deskS(-1.35, t, 3);
+  const s = deskS(-1.35, t);
   s.pose.spineX = 0.35; s.pose.aRZ = 0;
-  // the hammer: raised over the bell, down on each ding
-  let near = 0; for (const b of BELL_HITS) near = Math.max(near, win(t, b - 0.35, b + 0.2, 0.2));
-  let hit = 0; for (const b of BELL_HITS) hit = Math.max(hit, pulse(t, b, 0.07));
+  const near = win(t, DING1 - 0.35, DING1 + 0.2, 0.2), hit = pulse(t, DING1, 0.07);
   s.pose.aRX = lerp(-1.05, lerp(-2.4, -1.8, hit), near); s.pose.eRX = lerp(-0.9, lerp(-0.4, -0.7, hit), near);
-  s.pose.headY = lerp(s.pose.headY, 0.55, near); s.pose.headX = lerp(s.pose.headX, -0.3, near); // a proud look to camera with each ding
+  s.pose.headY = lerp(s.pose.headY, 0.55, near); s.pose.headX = lerp(s.pose.headX, -0.3, near); // a proud look to camera
   return s;
 }
 function janitorState(t) {
-  if (t < 46 || t > 53) return HIDE();
-  const s = S0(-8.2, -0.7, 0, P.stand(), { y: 0 });
-  Object.assign(s.pose, { aLX: -0.7, aRX: -0.55, eLX: -0.9, eRX: -0.6, aLZ: -0.25, aRZ: 0.3, spineX: 0.25, headX: 0.25 }); // both hands on the mop
-  const sw = Math.sin(t * 5.5); s.pose.spineY = 0.25 * sw; // mopping, side to side
-  const o = osama.root.position, look = win(t, 51.35, 52.4, 0.15);
-  const a = Math.atan2(o.x - s.x, o.z - s.z); s.pose.headY = lerp(0, clamp(Math.atan2(Math.sin(a), Math.cos(a)), -1.3, 1.3), look); s.pose.headX = lerp(0.25, -0.05, look);
-  s.pose.spineY *= 1 - look;
+  const s = S0(R1_JO[0], R1_JO[1], -PI / 2, P.stand());
+  Object.assign(s.pose, { aLX: -0.7, aRX: -0.55, eLX: -0.9, eRX: -0.6, aLZ: -0.25, aRZ: 0.3, spineX: 0.25, headX: 0.3 }); // both hands on the mop
+  s.pose.spineY = 0.25 * Math.sin(t * 7);
   return s;
 }
-function securityState(t) {
-  if (t < 46 || t > 53) return HIDE();
-  const s = S0(-11.5, 0.85, PI, P.stand(), { y: 0 });
-  Object.assign(s.pose, { aLX: -0.6, aRX: -0.6, eLX: -1.5, eRX: -1.5, aLZ: -0.25, aRZ: 0.25 }); // arms folded
-  const sal = win(t, 51.85, 52.4, 0.1); mix(s.pose, sal, { aRX: -2.4, aRZ: 0.6, eRX: -2.2 }); // a smart salute as he goes by
-  s.yaw = lerpAng(PI, PI / 2 + 0.3, sseg(t, 51.6, 51.8));
+function cornermanState(t) {
+  const s = S0(-2.82, -2.82, PI / 4, P.stand());
+  const bottle = win(t, DRINK0 - 0.2, DRINK1 + 0.05, 0.2); mix(s.pose, bottle, { aRX: -1.45, aRZ: 0.25, eRX: -0.9, spineX: 0.2 });
+  s.pose.headX = 0.3;
+  const wave = win(t, 34.2, 34.65, 0.08); mix(s.pose, wave, { aLX: -2.6, aLZ: 0.5, eLX: -0.4 }); s.pose.aLZ += 0.35 * Math.sin(t * 16) * wave; // hi!
+  const wet = sseg(t, SPIT + 0.05, SPIT + 0.25); s.pose.headX -= 0.35 * wet * (1 - sseg(t, 35.2, 35.6)); s.pose.spineX -= 0.15 * wet;
   return s;
 }
-function firemanState(t) {
-  if (t < 46 || t > 53) return HIDE();
-  const s = S0(-13.3, 0.85, PI, P.stand(), { y: 0 });
-  const hold = sseg(t, 51.9, 52.1); // waves him through the fire exit, like an usher
-  mix(s.pose, hold, { aLX: -1.4, aLZ: -0.6, eLX: -0.2, spineY: 0.3 });
-  s.yaw = lerpAng(PI, PI / 2, hold);
+function driverState(t) {
+  const dx = taxiDX(t);
+  const s = S0(TAXI0.x + 0.35 + dx, -1.02, PI / 2, P.sit(), { y: 0.24 });
+  Object.assign(s.pose, { aLX: -1.25, aRX: -1.25, eLX: -0.5, eRX: -0.5, aLZ: 0.05, aRZ: -0.05 }); // hands on the wheel
+  const look = Math.max(win(t, 53.6, 55.25, 0.22), win(t, 55.45, FAKE, 0.22));
+  s.pose.headY = -1.5 * look; s.pose.spineY = -0.3 * look;
+  mix(s.pose, look, { aLX: -0.55, aRX: -0.55, eLX: -0.9, eRX: -0.9 });
+  s.pose.headX += 0.22 * (pulse(t, 57.3, 0.1) + pulse(t, 57.55, 0.1)); // a nod, a nod
   return s;
 }
-function trafficCopState(t) {
-  if (t < 52.3) return HIDE();
-  const s = S0(CP.x + 2.3, 2.7, yawTo(CP.x + 2.3, 2.7, CP.x + 2.0, 0.0), P.stand(), { y: 0 });
-  const wv = Math.sin(t * 7);
-  Object.assign(s.pose, { aRX: -1.4, aRZ: 1.0 + 0.45 * wv, eRX: -0.4 }); // the wand: this way, this way
-  if (t > PULL) { s.yaw = yawTo(CP.x + 2.3, 2.7, TAXI0.x + taxiDX(t), -0.6); s.pose.aRX = -2.6; s.pose.aRZ = 0.3 * wv; } // bye!
-  return s;
-}
-function vendorState(t) {
-  if (t < 46 || t > 50) return HIDE();
-  const s = S0(-2.6, -9.8, 0, P.stand(), { y: 0.25 + 4 * 0.5 + 0.05 });
-  Object.assign(s.pose, { aLX: -0.7, aRX: -0.7, eLX: -1.0, eRX: -1.0, aLZ: -0.05, aRZ: 0.05 });
-  const turnW = t > TURN ? sseg(t, TURN, TURN + 0.3) : 0, o = osama.root.position, a = Math.atan2(o.x - s.x, o.z - s.z);
-  s.pose.headY = lerp(0, clamp(Math.atan2(Math.sin(a), Math.cos(a)), -1.2, 1.2), turnW);
+function fakeOsamaState(t) {
+  const dx = taxiDX(t);
+  const s = S0(TAXI0.x + 0.35 + dx, -1.02, PI / 2, P.sit(), { y: 0.24 });
+  Object.assign(s.pose, { aLX: -0.55, aRX: -0.55, eLX: -0.9, eRX: -0.9, aLZ: 0.05, aRZ: -0.05 });
+  const look = 1 - sseg(t, 60.5, 60.9);
+  s.pose.headY = -1.5 * look; s.pose.spineY = -0.3 * look;
+  mix(s.pose, 1 - look, { aLX: -1.25, aRX: -1.25, eLX: -0.5, eRX: -0.5 }); // back to the wheel to drive off
+  const wave = win(t, 58.3, 58.9, 0.1); mix(s.pose, wave, { aLX: -2.4, aLZ: 0.3, eLX: -0.6 }); s.pose.aLZ += 0.3 * Math.sin(t * 14) * wave; // a little wave
   return s;
 }
 
@@ -1368,50 +1282,35 @@ function vendorState(t) {
 function F(p, t, a, b, exp, w = 1, r = 0.12) { const k = w * sseg(t, a - r, a) * (1 - sseg(t, b, b + r)); if (k > 0) mix(p, k, EXP[exp]); }
 function faceOf(who, t, p) {
   if (who === 'osama') {
-    F(p, t, 2.4, 14.9, 'worried', 0.8); F(p, t, 6.0, 9.6, 'annoyed', 0.4);
-    F(p, t, 14.9, 15.8, 'shock'); F(p, t, 15.8, 18.4, 'worried', 0.7); F(p, t, 18.4, 20.0, 'shock', 0.8);
-    F(p, t, 20.0, 22.0, 'determined', 0.8); F(p, t, 22.0, JAB, 'smug'); F(p, t, JAB, JAB + 0.8, 'wince', 1, 0.05);
-    F(p, t, JAB + 0.8, TAP, 'worried'); F(p, t, TAP + 0.1, UPPER, 'shock', 1, 0.06);
-    F(p, t, UPPER, 28.0, 'wince'); F(p, t, 28.0, 31.6, 'sad', 0.8); F(p, t, 31.6, 31.9, 'worried');
-    F(p, t, 31.9, SPIT + 0.2, 'shock', 1, 0.06); F(p, t, SPIT + 0.2, 35.7, 'disgust', 0.8); F(p, t, 35.7, 37.2, 'sad');
-    F(p, t, 37.2, LOWBLOW - 0.3, 'determined'); F(p, t, LOWBLOW - 0.3, CATCH, 'smug'); F(p, t, CATCH, 39.15, 'shock', 1, 0.05);
-    F(p, t, 39.15, KO, 'worried'); F(p, t, KO, LAND, 'wince', 1, 0.03);
-    F(p, t, LAND, SITUP, 'flat'); p.squint = Math.max(p.squint, 0.9 * win(t, LAND, SITUP, 0.1));
-    F(p, t, SITUP, LIGHTS, 'flat'); F(p, t, LIGHTS, 47.75, 'wince', 1, 0.05); F(p, t, 47.75, ESC, 'shock');
-    F(p, t, ESC, SLIP, 'worried'); F(p, t, SLIP, SLIP + 0.35, 'shock', 1, 0.04); F(p, t, SLIP + 0.35, 53.4, 'worried'); F(p, t, 53.4, 54.9, 'rage', 0.6); F(p, t, 54.9, 56.3, 'shock', 0.85);
-    F(p, t, 56.3, 59.1, 'sad', 0.75); F(p, t, 59.1, 70, 'sad', 0.45); F(p, t, 59.1, 70, 'smug', 0.35);
+    F(p, t, 2.4, 10.0, 'worried', 0.6); F(p, t, 6.0, 9.6, 'smug', 0.5);
+    F(p, t, 10.2, 12.35, 'annoyed', 0.5); F(p, t, SPIN_ME, 14.6, 'shock'); F(p, t, 14.6, 16.9, 'worried', 0.8);
+    F(p, t, 16.9, 18.95, 'annoyed', 0.9); F(p, t, 20.85, 22.0, 'determined', 0.8); F(p, t, 22.0, TAP2, 'smug');
+    F(p, t, TAP2, 25.9, 'shock', 1, 0.05); F(p, t, 25.9, 28.2, 'sad', 0.9);
+    F(p, t, 28.2, 30.75, 'smug'); F(p, t, 30.75, SLIP, 'rage', 0.7, 0.05); F(p, t, SLIP, 32.0, 'shock', 1, 0.04);
+    F(p, t, 32.0, 34.15, 'sad', 0.8); F(p, t, 34.15, SPIT + 0.2, 'shock', 1, 0.06); F(p, t, SPIT + 0.2, 36.3, 'disgust', 0.8);
+    F(p, t, 36.3, 37.5, 'determined'); F(p, t, 37.5, KO - 0.1, 'rage', 0.8); F(p, t, KO - 0.1, LAND, 'wince', 1, 0.03);
+    F(p, t, LAND, SITUP + 0.3, 'flat'); p.squint = Math.max(p.squint, 0.9 * win(t, LAND, SITUP, 0.1));
+    F(p, t, 47.85, 53.5, 'shock', 0.9); F(p, t, 53.5, 55.4, 'shock'); F(p, t, 55.4, 57.1, 'worried');
+    F(p, t, FAKE, 59.05, 'shock'); F(p, t, 59.05, 61, 'angry', 0.8); F(p, t, 61, 70, 'sad', 0.8);
   } else if (who === 'johnny') {
-    F(p, t, 0, 70, 'smug', 0.7); F(p, t, 12.5, 14.2, 'grin'); F(p, t, 39.1, 39.75, 'annoyed', 0.55); F(p, t, 39.85, 40.3, 'determined');
-    F(p, t, 40.6, 49.9, 'happy', 0.8);
-  } else if (who === 'announcer') {
-    F(p, t, 0, 14.0, 'excited', 0.7); F(p, t, 14.2, 20, 'grin');
-  } else if (who === 'ref') {
-    F(p, t, 15.8, 18.2, 'flat', 0.8); F(p, t, 18.3, 20.5, 'grin'); F(p, t, 20.5, 42.0, 'flat', 0.5); F(p, t, 42.0, 45.5, 'determined', 0.6); F(p, t, 45.5, 50, 'happy', 0.7);
-  } else if (who === 'cornerman') {
-    F(p, t, 27.8, SPIT, 'happy'); F(p, t, 31.9, SPIT, 'grin'); F(p, t, SPIT + 0.05, 34, 'disgust', 0.7); F(p, t, 34, 40, 'happy', 0.5);
-  } else if (who === 'cardguy') F(p, t, 0, 70, 'grin');
-  else if (who === 'doctor') { F(p, t, 44.9, 50, 'happy', 0.8); F(p, t, 45.6, 47.0, 'smug', 0.6); }
-  else if (who === 'judgeA' || who === 'judgeB' || who === 'judgeC') { F(p, t, 0, 70, 'smug', 0.7); F(p, t, SCORE_UP, SCORE_DN, 'grin'); }
-  else if (who === 'timekeeper') F(p, t, 0, 70, 'happy', 0.6);
-  else if (who === 'janitor') { F(p, t, 0, 51.7, 'happy', 0.6); F(p, t, 51.7, 53, 'annoyed', 0.8); }
-  else if (who === 'security') F(p, t, 0, 70, 'determined', 0.6);
-  else if (who === 'fireman') F(p, t, 0, 70, 'happy', 0.8);
-  else if (who === 'trafficCop') F(p, t, 0, 70, 'grin', 0.8);
-  else if (who === 'vendor') { F(p, t, 0, TURN, 'excited', 0.9); F(p, t, TURN, 70, 'grin'); }
-  else if (who === 'driver') { F(p, t, 0, 70, 'happy', 0.6); F(p, t, 57.6, 59.2, 'smug', 0.7); F(p, t, 59.2, 70, 'happy', 0.9); }
+    F(p, t, 0, 70, 'smug', 0.7); F(p, t, 12.6, 14.4, 'grin'); F(p, t, 37.7, 38.8, 'happy', 0.6); F(p, t, 38.8, 39.5, 'determined'); F(p, t, 39.8, 41, 'happy', 0.8);
+  } else if (who === 'announcer') F(p, t, 0, 14, 'excited', 0.7);
+  else if (who === 'ref') { F(p, t, 0, 70, 'smug', 0.6); F(p, t, 25.3, 26.0, 'laugh', 0.6); F(p, t, 42.0, 45.0, 'determined', 0.6); }
+  else if (who === 'cornerman') { F(p, t, 32.4, SPIT, 'happy'); F(p, t, 34.15, SPIT, 'grin'); F(p, t, SPIT + 0.05, 36, 'disgust', 0.7); }
+  else if (who === 'judgeA' || who === 'judgeB' || who === 'judgeC') F(p, t, 0, 70, 'grin', 0.9);
+  else if (who === 'timekeeper') F(p, t, 0, 70, 'grin', 0.8);
+  else if (who === 'janitor') F(p, t, 0, 70, 'happy', 0.8);
+  else if (who === 'driver') { F(p, t, 0, 70, 'happy', 0.6); F(p, t, 55.5, FAKE, 'smug', 0.8); }
+  else if (who === 'fakeOsama') F(p, t, 0, 70, 'grin', 0.9);
   if (talking(who, t)) p.mouth = talkMouth(who, t, 0.04) + 0.15 * p.mouth;
   return p;
 }
-// eyes: [yaw, pitch] for the pupils
 function eyesOf(who, t) {
   if (who === 'osama') {
     if (t > 6.4 && t < 9.6) return [0.45 * Math.sign(Math.sin(t * 5.5)), 0];
-    if (t > 18.45 && t < 20.1) return [0.5 * Math.sign(Math.sin((t - 18.45) * 6.2)), 0];       // ref, Johnny, ref, Johnny
-    if (t > 31.55 && t < 32.55) return [0, -0.25];
-    if (t > 47.8 && t < 48.75) return [0.35 * Math.sign(Math.sin(t * 9)), 0];
-    if (t > 53.5 && t < 54.85) return [0.4 * Math.sign(Math.sin(t * 6)), 0];
+    if (t > 22.3 && t < 24.9) return [0.45 * Math.sign(Math.sin(t * 4.3)), 0]; // checking nobody's watching
+    if (t > 52.2 && t < 53.5) return [0.4 * Math.sign(Math.sin(t * 6)), 0];
   }
-  if (who === 'announcer' && t > 14.35) return [0, 0];
   return [0, 0];
 }
 function setEyes(r, [yw, px]) { for (const e of r.eyes) e.rotation.set(px, yw, 0); }
@@ -1426,6 +1325,7 @@ const DROPS = 90;
 const _m = new THREE.Matrix4(), _s = new THREE.Vector3();
 function setDrop(i, x, y, z, s = 1) { _m.compose(_v.set(x, y, z), _q.identity(), _s.set(s, s, s)); water.setMatrixAt(i, _m); }
 const R0 = rng(77), DROPDIR = Array.from({ length: DROPS }, () => [R0() - 0.5, R0(), R0() - 0.5, R0()]);
+const PEEL_AT = [0.25, 0];
 function placeProps(t) {
   // the microphone, on its cable from the rig
   W.mic.visible = W.micCable.visible = announcer.root.visible;
@@ -1434,175 +1334,154 @@ function placeProps(t) {
     const top = _v2.set(_v.x * 0.3, 7.1, _v.z * 0.3), mid = _v.clone().add(top).multiplyScalar(0.5), len = top.distanceTo(_v);
     W.micCable.position.copy(mid); W.micCable.scale.set(1, len, 1); W.micCable.quaternion.setFromUnitVectors(_up, top.clone().sub(_v).normalize());
   }
-  // the timekeeper's hammer, the judges' scorecards, the mop, the wand, the hot-dog tray
-  W.hammer.visible = false;
-  tkHammer.visible = true;
-  SCORE.forEach((c, i) => { const j = [judgeA, judgeB, judgeC][i]; c.visible = j.root.visible && t > SCORE_UP && t < SCORE_DN + 0.2;
-    if (c.visible) { handW(j, 'L', _v); handW(j, 'R', _v2); c.position.copy(_v).add(_v2).multiplyScalar(0.5); c.position.y += 0.12; c.rotation.set(0, PI, 0.05 * Math.sin(t * 9 + i)); } });
-  mop.visible = janitor.root.visible;
-  if (mop.visible) { handW(janitor, 'L', _v); handW(janitor, 'R', _v2); const mid = _v.clone().add(_v2).multiplyScalar(0.5); const foot = new THREE.Vector3(janitor.root.position.x + 0.55 * Math.sin(t * 5.5) * (1 - win(t, 51.35, 52.4, 0.15)), 0.06, janitor.root.position.z + 0.6);
-    mop.position.copy(foot); mop.quaternion.setFromUnitVectors(_up, mid.sub(foot).normalize()); }
-  wand.visible = trafficCop.root.visible;
-  if (wand.visible) { handW(trafficCop, 'R', _v); wand.position.copy(_v); wand.quaternion.copy(trafficCop.elbow.R.getWorldQuaternion(_q)); wand.translateY(-0.18); }
-  tray.visible = vendor.root.visible;
-  if (tray.visible) { handW(vendor, 'L', _v); handW(vendor, 'R', _v2); tray.position.copy(_v).add(_v2).multiplyScalar(0.5); tray.position.y += 0.02; tray.rotation.set(0, vendor.root.rotation.y, 0); }
-  // the stool comes in for the break
-  W.stool.visible = t > 27.9 && t < 37.4; W.stool.position.set(RED[0] - 0.05, RY, RED[1] - 0.05);
-  // the sponge and the bottle in the cornerman's hands
-  sponge.visible = cornerman.root.visible && t < 30.2;
-  if (sponge.visible) { handW(cornerman, 'L', _v); sponge.position.copy(_v).add(_v2.set(0, -0.02, 0)); const q = win(t, SPONGE, SPONGE + 0.7, 0.15); sponge.scale.set(1 + 0.15 * q, 1 - 0.45 * q, 1 + 0.15 * q); }
-  bottleP.visible = cornerman.root.visible && t > 30.1 && t < 31.6;
+  W.stool.visible = t > 31.9 && t < 36.6; W.stool.position.set(RED[0] - 0.05, RY, RED[1] - 0.05);
+  sponge.visible = false;
+  bottleP.visible = cornerman.root.visible && t > DRINK0 - 0.25 && t < DRINK1 + 0.1;
   if (bottleP.visible) { handW(cornerman, 'R', _v); bottleP.position.copy(_v); bottleP.lookAt(mouthW(osama, _v2)); bottleP.rotateX(PI / 2); bottleP.rotateX(-0.6); }
-  // water: sponge drips, then the spit
+  // the spit
   let n = 0;
-  if (t > SPONGE && t < SPONGE + 1.1) {
-    handW(cornerman, 'L', _v);
-    for (let i = 0; i < 36; i++) { const [a, b, c, d] = DROPDIR[i]; const age = (t - SPONGE - d * 0.6); if (age < 0 || age > 0.5) continue; setDrop(n++, _v.x + a * 0.12, _v.y - 0.04 - 4.9 * age * age - age * 0.5, _v.z + c * 0.12, 0.8); }
-  }
   if (t > SPIT && t < SPIT + 0.9) {
-    mouthW(osama, _v); const age = t - SPIT;
-    // up and back, at the cornerman
-    const fx = -0.75, fz = -0.75;
+    mouthW(osama, _v); const age = t - SPIT, fx = -0.75, fz = -0.75;
     for (let i = 0; i < DROPS; i++) { const [a, b, c, d] = DROPDIR[i]; const ag = age - d * 0.12; if (ag < 0) continue; const sp = 1.4 + b * 1.4;
       setDrop(n++, _v.x + (fx * 0.6 + a * 0.5) * sp * ag, _v.y + (1.6 + b) * sp * ag * 0.6 - 4.9 * ag * ag, _v.z + (fz * 0.6 + c * 0.5) * sp * ag, 1.9 - 0.6 * b); }
   }
   water.count = n; water.instanceMatrix.needsUpdate = true;
-  // the ring card
-  card.visible = cardguy.root.visible;
-  if (card.visible) { handW(cardguy, 'R', _v); handW(cardguy, 'L', _v2); card.position.copy(_v).add(_v2).multiplyScalar(0.5); card.position.y += 0.08; card.rotation.set(0, 0, 0); }
-  // the doctor's pen torch, aimed at Osama's eyes
-  torch.visible = doctor.root.visible && t > 45.2 && t < 47.2;
-  torchBeam.intensity = torch.visible ? 3 : 0;
-  if (torch.visible) { handW(doctor, 'R', _v); torch.position.copy(_v); torch.lookAt(headW(osama, _v2)); }
+  // the timekeeper's hammer and the ringside bell's own hammer
+  W.hammer.visible = !timekeeper.root.visible; tkHammer.visible = timekeeper.root.visible;
+  W.hammer.rotation.z = 0.6 - 0.9 * Math.max(0, ...[DING2, DING3, ...BELLS].map((b) => pulse(t, b, 0.07)));
+  // the judges' scorecards
+  SCORE.forEach((c, i) => { const j = [judgeA, judgeB, judgeC][i], at = [46.5, 46.0, 45.5][i]; c.visible = j.root.visible && t > at + 0.2 && t < ESC - 0.55;
+    if (c.visible) { handW(j, 'L', _v); handW(j, 'R', _v2); c.position.copy(_v).add(_v2).multiplyScalar(0.5); c.position.y += 0.12; c.rotation.set(0, PI, 0.05 * Math.sin(t * 9 + i)); } });
+  // the mop: sweeps the peel away, leaves the canvas wet
+  mop.visible = janitor.root.visible;
+  if (mop.visible) { handW(janitor, 'L', _v); handW(janitor, 'R', _v2); const mid = _v.clone().add(_v2).multiplyScalar(0.5);
+    const foot = new THREE.Vector3(PEEL_AT[0] + 0.12 * Math.sin(t * 7), RY + 0.06, PEEL_AT[1] + 0.35 * Math.sin(t * 7));
+    mop.position.copy(foot); mop.quaternion.setFromUnitVectors(_up, mid.sub(foot).normalize()); }
+  wetPatch.visible = t > 29.75 && t < 36.0; wetPatch.material.opacity = 0.6 * sseg(t, 29.75, 30.2);
+  // the banana peel: out of his jacket, through the air, onto the canvas; mopped up
+  peel.visible = t > 28.5 && t < 29.95;
+  if (peel.visible) {
+    if (t < TOSS) { handW(osama, 'R', _v); peel.position.copy(_v); peel.rotation.set(0, 0, PI); }
+    else { const u = seg(t, TOSS, 29.0); handW(osama, 'R', _v); const x = lerp(-0.45, PEEL_AT[0], u), y = lerp(RY + 1.0, RY + 0.005, u) + 0.5 * hop(u); peel.position.set(x, y, lerp(0.1, PEEL_AT[1], u)); peel.rotation.set(u < 1 ? t * 14 : 0, 0.3, u < 1 ? t * 9 : 0); }
+    peel.scale.setScalar(t > 29.6 ? 1 - sseg(t, 29.6, 29.95) : 1);
+  }
+  // the horseshoe: from his shorts to his glove; the referee confiscates it
+  horseshoe.visible = (t > 22.6 && t < 23.3) || (t > 25.95 && t < 27.9);
+  if (horseshoe.visible) {
+    if (t < 23.3) { handW(osama, 'L', _v); horseshoe.position.copy(_v); horseshoe.rotation.set(0.3, t * 0.5, 0); }
+    else if (t < 26.2) { handW(osama, 'R', _v); handW(ref, 'R', _v2); horseshoe.position.copy(_v).lerp(_v2, sseg(t, 26.05, 26.2)); horseshoe.rotation.set(0, 0, 0); }
+    else { handW(ref, 'R', _v); horseshoe.position.copy(_v).add(_v2.set(0, 0.07, 0)); horseshoe.rotation.set(0, PI / 2, 0); }
+  }
+  // the loaded glove: lumpy while the horseshoe is in it
+  const lump = win(t, 23.3, 26.1, 0.05); osama.handMeshR.scale.set(1.45 * (1 + 0.22 * lump), 1.55 * (1 + 0.15 * lump), 1.5 * (1 + 0.25 * lump));
   // the mouthguard: flies out on the KO, lands on the canvas
   guard.visible = t > KO + 0.02 && t < ESC;
   if (guard.visible) {
-    const u = seg(t, KO + 0.02, 40.75), x = lerp(-0.45, -2.1, u), z = lerp(0.05, 0.75, u);
+    const u = seg(t, KO + 0.02, KO + 0.75), x = lerp(-0.6, -2.1, u), z = lerp(0.05, 0.75, u);
     const y = u < 1 ? lerp(RY + 1.72, RY + 0.02, u) + 1.1 * hop(u) * 0.6 : RY + 0.012;
     guard.position.set(x, y, z); guard.rotation.set(u < 1 ? t * 21 : 0, u < 1 ? t * 13 : 0.6, 0);
   }
-  // the disguise: wobbles on the KO; comes off in the cab
-  const D = osama.disguise;
-  D.visible = t < UNMASK1 + 0.5;
-  const wob = t > KO && t < 41.2 ? Math.exp(-(t - KO) * 4) : 0;
-  D.rotation.set(0.12 * wob * Math.sin((t - KO) * 30), 0, -0.25 * wob);
-  D.scale.set(1, 1, 1); D.position.set(0, 0, 0);
-  if (t > UNMASK0) {
-    const up = sseg(t, UNMASK0 + 0.1, UNMASK1 - 0.35), down = sseg(t, UNMASK1 - 0.35, UNMASK1 + 0.1);
-    D.position.set(0.55 * down, 0.26 * up - 0.95 * down, 0.06 * up + 0.12 * down); D.rotation.set(-1.4 * down, 0, 0.3 * down); // onto the seat beside him
-  }
-  osama.beard.visible = t > UNMASK1 - 0.4;
-  osama.greyBrows.forEach((b) => { b.visible = t < UNMASK1 - 0.4; });
-  // doors
-  W.exitDoor.rotation.y = -1.35 * sseg(t, DOOR_IN - 0.08, DOOR_IN + 0.02) * (1 - 0.3 * sseg(t, 52.5, 53.5));
-  W.outDoor.rotation.y = 1.4 * sseg(t, DOOR_OUT - 0.04, DOOR_OUT + 0.06) * (1 - 0.2 * sseg(t, 52.6, 53.4));
+  // Osama's turban and beard wobble when he's hit
+  const wob = Math.max(t > KO && t < KO + 1.2 ? Math.exp(-(t - KO) * 4) : 0, t > SLIP_LAND && t < SLIP_LAND + 1 ? 0.6 * Math.exp(-(t - SLIP_LAND) * 4) : 0);
+  osama.disguise.rotation.set(0.12 * wob * Math.sin((t - KO) * 30), 0, -0.25 * wob);
+  // doors, taxi
+  W.exitDoor.rotation.y = -1.35 * sseg(t, DOOR_IN - 0.08, DOOR_IN + 0.02) * (1 - 0.3 * sseg(t, DOOR_IN + 0.2, DOOR_IN + 1.2));
+  W.outDoor.rotation.y = 1.4 * sseg(t, DOOR_OUT - 0.04, DOOR_OUT + 0.06) * (1 - 0.2 * sseg(t, DOOR_OUT + 0.15, DOOR_OUT + 0.95));
   W.taxiRearDoor.rotation.y = -1.25 * sseg(t, CAB_OPEN - 0.12, CAB_OPEN) * (1 - sseg(t, CAB_SHUT - 0.1, CAB_SHUT));
   W.taxi.position.x = 6.0 + taxiDX(t);
-  W.hammer.rotation.z = 0.6 - 0.9 * Math.max(0, ...[DING1, DING2, DING3, ...BELLS].map((b) => pulse(t, b, 0.07)));
+  // puffs
+  let pn = 0;
+  for (const [at, x, y, z] of PUFFS) {
+    const age = t - at; if (age < -0.05 || age > 0.6) continue;
+    const u = clamp(age / 0.6), r = 0.12 + 0.6 * easeOut(u + 0.15), sc = 0.17 * (1 - u) * (age < 0 ? 0.5 : 1);
+    for (const [dx, dy, dz, k] of PUFF_DIR) { _m.compose(_v.set(x + dx * r, y + dy * r * 1.3 + 0.25 * u, z + dz * r), _q.identity(), _s.setScalar(Math.max(0.001, sc * k))); puffMesh.setMatrixAt(pn++, _m); }
+  }
+  puffMesh.count = pn; puffMesh.instanceMatrix.needsUpdate = true;
 }
 
 // ───────────── cameras ─────────────
-// [story time, strength] of every jolt the camera feels
-const SHAKES = [[JAB, 0.45], [TAP, 0.15], [UPPER, 0.8], [25.9, 0.35], [CATCH, 0.25], [KO, 1.0], [LAND, 0.9], [LIGHTS, 0.35], [DOOR_IN, 0.3], [DOOR_OUT, 0.25], [CAB_SHUT, 0.45], [PULL, 0.15], ...[DING1, DING2, DING3].map((b) => [b, 0.08])];
+const SHAKES = [[TAP2, 0.15], [SLIP_LAND, 0.6], [KO, 1.0], [LAND, 0.9], [DOOR_IN, 0.3], [DOOR_OUT, 0.25], [CAB_SHUT, 0.45], [PULL, 0.15], [DING1, 0.08], [DING2, 0.08], [DING3, 0.08], [FAKE, 0.2]];
 function cameraAt(t, film) {
   let pos, look, fov = 40;
-  if (film >= 62.0) return { pos: V3(0, -200, 4.7), look: V3(0, -200, 0), fov: 40 }; // the credits
-  if (film < HOOK) { // the KO, in slow motion, close on Osama's face
-    const u = film / HOOK;
-    pos = V3(lerp(0.2, 0.1, u), RY + 1.98, lerp(1.05, 0.95, u)); look = V3(-0.45 - 0.3 * seg(t, KO, 40.35), RY + 1.84, 0); fov = 36;
-  } else if (t < 4.6) { // 1a: the arena, high and wide behind the announcer
-    const u = seg(t, 2.4, 4.6);
+  if (film >= CRED0 - 0.1) return { pos: V3(0, -200, 4.7), look: V3(0, -200, 0), fov: 40 }; // the credits
+  if (t < TITLE) return { pos: V3(0, -300, 5.4), look: V3(0, -300, 0), fov: 40 };                // the title
+  if (t < 4.6) { // the arena, high and wide
+    const u = seg(t, TITLE, 4.6);
     pos = V3(lerp(4.6, 3.8, u), lerp(5.2, 4.4, u), lerp(7.6, 6.4, u)); look = V3(-0.3, 1.6, -0.4); fov = 46;
-  } else if (t < 6.4) { // 1b: over the announcer's shoulder at the red corner
-    pos = V3(1.35, 2.75, 1.45); look = V3(-2.3, 2.0, -2.3); fov = 40;
-  } else if (t < 8.3) { // 1c: low on the red corner as Osama shuffles out
+  } else if (t < 6.4) { // over the announcer's shoulder at the red corner
+    pos = V3(2.2, 2.6, 0.9); look = V3(-2.3, 1.9, -2.3);
+  } else if (t < 8.3) { // low on the red corner as Osama shuffles out
     const u = seg(t, 6.4, 8.3);
-    pos = V3(lerp(-0.2, -0.35, u), RY + 0.7, lerp(-0.6, -0.5, u)); look = V3(lerp(-2.7, -1.95, u), RY + 1.5, lerp(-2.7, -1.95, u)); fov = 44;
-  } else if (t < 9.7) { // 1d: Osama, shifty, booed
+    pos = V3(lerp(-0.2, -0.35, u), RY + 0.7, lerp(-0.6, -0.5, u)); look = V3(lerp(-2.7, -1.95, u), RY + 1.65, lerp(-2.7, -1.95, u)); fov = 44;
+  } else if (t < 9.6) { // Osama, shifty, booed
     pos = V3(-1.0, RY + 1.98, -0.9); look = V3(-1.9, RY + 1.84, -1.9); fov = 32;
-  } else if (t < 12.2) { // 2a: behind the announcer to the blue corner
-    pos = V3(-1.3, 2.75, -1.45); look = V3(2.3, 2.0, 2.3); fov = 40;
-  } else if (t < 14.0) { // 2b: Johnny, low, the flex
-    const u = seg(t, 12.2, 14.0);
-    pos = V3(lerp(0.65, 0.8, u), RY + 1.15, lerp(0.95, 0.75, u)); look = V3(2.0, RY + 1.6, 2.0); fov = 42;
-  } else if (t < 14.95) { // 2c: the announcer turns to us
-    pos = V3(-0.85, RY + 1.8, 1.15); look = V3(0.1, RY + 1.78, 0.1); fov = 30;
-  } else if (t < 15.8) { // 2d: Osama's double take
+  } else if (t < 11.6) { // behind the announcer to the blue corner: nobody there
+    const u = seg(t, 9.6, 11.6);
+    pos = V3(-2.1, 2.6, 0.7); look = V3(2.3, lerp(1.9, 1.8, u), 2.3); fov = lerp(40, 34, u);
+  } else if (t < 14.6) { // "...me." The spin. "Johnny Sins!"
+    pos = V3(CAM4[0], RY + 1.5, CAM4[1]); look = V3(MID[0], RY + 1.2, MID[1]); fov = 40;
+  } else if (t < 16.6) { // close on Osama: "Who is the referee?"
     pos = V3(-1.0, RY + 1.98, -0.9); look = V3(-1.9, RY + 1.84, -1.9); fov = 30;
-  } else if (t < 18.75) { // 3a: across the ref's back; he turns round
-    const u = sseg(t, 15.8, 18.75);
-    pos = V3(0.0, lerp(2.75, 2.7, u), lerp(3.4, 2.6, u)); look = V3(0, 2.25, 0); fov = lerp(40, 34, u);
-  } else if (t < 19.95) { // 3b: Osama's eyes, ref to Johnny to ref
-    pos = V3(-0.05, RY + 1.95, 0.42); look = V3(-0.62, RY + 1.88, -0.05); fov = 28;
-  } else if (t < 20.5) { // the bell: the timekeeper, in a hard hat
+  } else if (t < 18.95) { // two-shot, side on: "I am."
+    pos = V3(1.15, RY + 1.6, -3.05); look = V3(-0.92, RY + 1.2, -0.92); fov = 46;
+  } else if (t < 20.85) { // the bell: the timekeeper, in a hard hat
     pos = V3(-2.0, 1.3, 3.45); look = V3(-1.2, 1.3, 4.95); fov = 40;
-  } else if (t < 22.0) { // 4a: round 1, wide
-    const u = seg(t, 20.5, 22.0);
-    pos = V3(lerp(-1.6, 0.4, u), 3.0, 5.2); look = V3(-0.3, 1.8, -0.1); fov = 42;
-  } else if (t < 23.6) { // 4b: behind the ref; the jab
-    pos = V3(-0.75, 2.85, -2.9); look = V3(-0.45, 2.5, -0.9); fov = 44;
-  } else if (t < 25.2) { // 4c: the corner, the tap
-    pos = V3(-2.95, 3.1, -0.3); look = V3(-2.6, 2.2, 2.6); fov = 46;
-  } else if (t < 28.0) { // 4d: the uppercut, the spin, the ropes
-    pos = V3(-1.25, 2.9, -0.35); look = V3(-1.75, 2.1, 2.65); fov = 55;
-  } else if (t < 31.9) { // 5a: the stool, from above; the cornerman's head out of shot
-    const u = seg(t, 28.0, 31.9);
-    pos = V3(-1.2 - 0.1 * u, RY + 1.85, -1.25 - 0.1 * u); look = V3(RED[0] - 0.05, RY + 0.95, RED[1] - 0.05); fov = 34;
-  } else if (t < SPIT) { // 5b: up at the cornerman: Johnny
+  } else if (t < 22.0) { // round 1, wide
+    const u = seg(t, 20.85, 22.0);
+    pos = V3(lerp(-1.0, 0.2, u), 3.0, 5.0); look = V3(0, 1.8, 0); fov = 42;
+  } else if (t < 24.4) { // in front of Osama: the horseshoe
+    pos = V3(-2.85, RY + 1.5, 1.6); look = V3(-0.6, RY + 1.15, 0); fov = 46;
+  } else if (t < 28.2) { // side on: the ref, "Nice try."
+    pos = V3(-0.6, RY + 1.45, 2.4); look = V3(-0.6, RY + 1.3, 0); fov = 44;
+  } else if (t < 32.0) { // low on the canvas: the peel, the mop, the slip
+    pos = V3(-0.15, RY + 0.8, 2.8); look = V3(0.0, RY + 0.85, 0); fov = 56;
+  } else if (t < 34.15) { // the stool, from above
+    const u = seg(t, 32.0, 34.15);
+    pos = V3(-1.2 - 0.1 * u, RY + 1.85, -1.25 - 0.1 * u); look = V3(RED[0] - 0.05, RY + 0.95, RED[1] - 0.05); fov = 36;
+  } else if (t < SPIT) { // up at the cornerman: Johnny
     pos = V3(-2.05, RY + 1.55, -2.55); look = V3(-2.82, RY + 1.75, -2.82); fov = 38;
-  } else if (t < 34.0) { // 5c: the spit take, side on
-    pos = V3(-1.05, RY + 1.55, -3.55); look = V3(-2.55, RY + 1.3, -2.6); fov = 40;
-  } else if (t < 35.7) { // 6a: tracking the ring card
-    const c = pathPos(CARD_PATH, t);
-    pos = V3(c[0] + 0.4, RY + 1.35, 0.55); look = V3(c[0], RY + 1.7, 2.55); fov = 46;
-  } else if (t < 37.0) { // 6b: Osama facepalms
-    pos = V3(-1.35, RY + 1.32, -1.35); look = V3(RED[0], RY + 1.1, RED[1]); fov = 34;
-  } else if (t < 38.4) { // 7a: round 2, wide
-    pos = V3(0.4, 3.1, 5.0); look = V3(0, 1.8, 0); fov = 40;
-  } else if (t < KO - 0.25) { // 7b: two-shot: the low blow, the catch, the tut
-    pos = V3(0.15, RY + 1.05, 2.1); look = V3(0, RY + 1.1, 0); fov = 44;
-  } else if (t < 40.35) { // 7c: the punch, real time
-    pos = V3(0.05, RY + 1.95, 0.85); look = V3(-0.45 - 0.3 * seg(t, KO, 40.35), RY + 1.86, 0); fov = 34;
-  } else if (t < 41.3) { // 7d: he flies, he lands
-    pos = V3(0.6, 2.5, 3.6); look = V3(-1.4, 1.3, 0); fov = 40;
-  } else if (t < 42.3) { // 7d': the judges score the knockout: 10, 10, 10
-    const u = seg(t, 41.3, 42.3);
-    pos = V3(0.25, 1.7, lerp(3.55, 3.7, u)); look = V3(0.25, 1.45, 5.1); fov = 50;
-  } else if (t < 45.35) { // 7e: over him for the count
+  } else if (t < 36.0) { // the spit take, side on
+    pos = V3(-1.05, RY + 1.55, -3.55); look = V3(-2.55, RY + 1.3, -2.6);
+  } else if (t < 37.5) { // round 2, wide
+    pos = V3(0.4, 3.1, 5.0); look = V3(0, 1.8, 0);
+  } else if (t < KO - 0.25) { // two-shot: the windmill
+    pos = V3(0.15, RY + 1.05, 2.3); look = V3(0, RY + 1.2, 0); fov = 46;
+  } else if (t < KO + 0.35) { // the punch
+    pos = V3(-0.15, RY + 1.8, 1.75); look = V3(-0.4 - 0.3 * seg(t, KO, KO + 0.35), RY + 1.7, 0); fov = 38;
+  } else if (t < 41.4) { // he flies, he lands; Johnny spins into the ref
+    pos = V3(0.6, 2.5, 3.6); look = V3(-0.9, 1.3, 0); fov = 44;
+  } else if (t < 45.3) { // over him for the count
     pos = V3(-1.3, RY + 1.5, -1.3); look = V3(-2.45, RY + 0.6, 0.35); fov = 52;
-  } else if (t < SITUP) { // 7f: the doctor
-    pos = V3(-2.3, RY + 1.35, 1.5); look = V3(-2.6, RY + 0.85, -0.3); fov = 46;
-  } else if (t < 47.75) { // 8a: he sits up; the lights bang on
-    pos = V3(-0.55, RY + 1.05, 0.45); look = V3(-1.95, RY + 0.8, 0.0); fov = 40;
-  } else if (t < ZOOM) { // 8b: whip pan off him onto the stands
-    const u = sseg(t, 47.75, 47.98);
-    pos = V3(-0.6, 2.4, 0.2); const a = V3(-1.95, RY + 0.8, 0.0), b = V3(-2.5, 2.9, -8.5);
-    look = a.lerp(b, u); fov = lerp(46, 34, u);
-  } else if (t < ESC) { // 8c: crash zoom on his face
-    const u = sseg(t, ZOOM, ZOOM + 0.25);
-    pos = V3(-0.7, RY + 1.15, 0.25); look = V3(-1.85, RY + 1.12, 0.0); fov = lerp(40, 12, u);
-  } else if (t < 50.95) { // 9a: through the ropes, from outside
+  } else if (t < SITUP) { // the judges' desk: 10, 10, 10
+    const u = seg(t, 45.3, SITUP);
+    pos = V3(0.35, 1.7, lerp(3.55, 3.7, u)); look = V3(0.35, 1.45, 5.1); fov = 52;
+  } else if (t < 47.95) { // he sits up
+    pos = V3(-0.55, RY + 1.05, -0.6); look = V3(-1.95, RY + 0.8, 0.0);
+  } else if (t < ESC) { // what he sees: three Johnnys, waving
+    pos = V3(-1.6, RY + 0.85, 0.3); look = V3(0.35, 1.3, 5.1); fov = 34;
+  } else if (t < 50.95 + D) { // through the ropes, from outside
     pos = V3(-5.6, 1.25, 2.4); look = V3(-3.2, 1.25, 0); fov = 44;
-  } else if (t < 52.42) { // 9b: chased down the aisle
+  } else if (t < 52.42 + D) { // chased down the aisle
     const o = osama.root.position;
     pos = V3(Math.max(o.x + 3.0, -10.0), 2.3, 0.75); look = V3(o.x - 3.5, 1.3, -0.15); fov = 52;
-  } else if (t < 53.45) { // 9c: the car park
+  } else if (t < 53.45 + D) { // the car park
     pos = V3(CP.x + 7.6, 1.9, 4.0); look = V3(CP.x + 3.3, 1.0, 0.2); fov = 46;
-  } else if (t < 54.85) { // 9d: in the cab, from the passenger seat
+  } else if (t < 53.55) { // in the cab: "Drive! Drive!"
     pos = V3(TAXI0.x + 0.6, 1.6, -0.1); look = V3(TAXI0.x - 0.72, 1.35, -0.35); fov = 56;
-  } else if (t < 56.45) { // 9e: the driver turns: Johnny
+  } else if (t < 55.4) { // the driver turns: Johnny
     pos = V3(TAXI0.x - 0.45, 1.6, 0.5); look = V3(TAXI0.x + 0.35, 1.55, -1.0); fov = 38;
-  } else if (t < 59.05) { // 10a: from the dashboard; off comes the disguise
-    pos = V3(TAXI0.x + 0.85, 1.62, -0.5); look = V3(TAXI0.x - 0.72, 1.45, -0.22); fov = 48;
-  } else if (t < 60.4) { // 10b: back-seat Johnny
-    pos = V3(TAXI0.x + 0.6, 1.66, -0.12); look = V3(TAXI0.x - 0.72, 1.6, -0.25); fov = 32;
-  } else { // 10c: the taxi pulls away into the night
+  } else if (t < 57.1) { // "Anywhere he isn't!"
+    pos = V3(TAXI0.x + 0.6, 1.66, -0.12); look = V3(TAXI0.x - 0.72, 1.6, -0.25); fov = 34;
+  } else if (t < 58.95) { // the driver nods; spins; Osama
+    pos = V3(TAXI0.x - 0.45, 1.6, 0.5); look = V3(TAXI0.x + 0.35, 1.55, -1.0); fov = 38;
+  } else if (t < 60.75) { // the two of them: "Oh, come on!"
+    pos = V3(TAXI0.x + 1.25, 1.62, -0.55); look = V3(TAXI0.x - 0.3, 1.45, -0.6); fov = 62;
+  } else { // the taxi pulls away into the night
     pos = V3(CP.x + 4.2, 1.5, 3.4); look = V3(CP.x + 6.3 + 0.7 * taxiDX(t), 1.0, -0.6); fov = 44;
   }
   return { pos, look, fov };
 }
 
-// the crowd stays in the dark (silhouettes) until the house lights come on
 const CROWD_BASE = new Map();
 function crowdDim(k) {
   for (const key in W.crowd) {
@@ -1614,69 +1493,69 @@ function crowdDim(k) {
 // ───────────── frame update ─────────────
 const scrub = document.getElementById('scrub'), timeEl = document.getElementById('time');
 let stageW = 1280, stageH = 720;
-const STATE = { osama: osamaState, johnny: johnnyState, announcer: announcerState, ref: refState, cornerman: cornermanState, cardguy: cardguyState, doctor: doctorState, driver: driverState,
-  timekeeper: timekeeperState, judgeA: judgeAState, judgeB: judgeBState, judgeC: judgeCState, janitor: janitorState, security: securityState, fireman: firemanState, trafficCop: trafficCopState, vendor: vendorState };
+const STATE = { osama: osamaState, johnny: johnnyState, announcer: announcerState, ref: refState, cornerman: cornermanState, driver: driverState, fakeOsama: fakeOsamaState,
+  timekeeper: timekeeperState, judgeA: judgeAState, judgeB: judgeBState, judgeC: judgeCState, janitor: janitorState };
 const BG_IN = new THREE.Color(0x07080b), BG_OUT = new THREE.Color(0x050811);
 if (window.DBG) Object.assign(window.DBG, { CAST, applyPose, P, EXP, mix, W, osamaState, johnnyState, refState });
 export function renderAt(film) {
   film = clamp(film, 0, DURATION);
   const t = toStory(film);
-  { const c = t < UNMASK1 - 0.4 ? OSKIN : SKIN; osama.faceBase.set(c); osama.skinMat.color.set(c); }
   for (const who in STATE) {
+    const pr = who === 'osama' ? { spin: 0 } : presence(who, t);
+    if (!pr) { place(CAST[who], HIDE()); continue; }
     const s = STATE[who](t);
-    if (s.visible !== false) alive(who, t, s.pose);
+    s.yaw += pr.spin;
+    if (pr.spin > 0.3) { const a = Math.min(1, pr.spin / 6); s.pose.aLZ += 1.2 * a; s.pose.aRZ -= 1.2 * a; s.pose.spineX -= 0.1 * a; } // arms fly out in the spin
+    alive(who, t, s.pose);
     faceOf(who, t, s.pose);
     place(CAST[who], s);
-    if (s.bounce) CAST[who].hips.position.y += s.bounce;
     const e = eyesOf(who, t), d = dart(who, t), held = who === 'osama' && t > LAND && t < SITUP;
     setEyes(CAST[who], [e[0] + (held ? 0 : d[0]), e[1] + (held ? 0 : d[1])]);
     const bl = blinkOf(who, t); if (bl > 0) for (const ey of CAST[who].eyes) ey.scale.y *= 1 - 0.93 * bl;
   }
-  // the announcer's wink
-  announcer.eyes[0].scale.y *= 1 - 0.9 * win(t, 14.55, 14.75, 0.05);
   scene.updateMatrixWorld();
   placeProps(t);
-  W.bowRopes('S', Math.round(((t > 25.75 && t < 26.6) ? 0.32 * Math.exp(-(t - 25.85) * 6) * Math.cos((t - 25.85) * 18) * (t > 25.85 ? 1 : sseg(t, 25.75, 25.85)) : 0) * 200) / 200 + (t > 26.0 && t < 28.0 ? 0.04 : 0));
+  W.bowRopes('S', 0);
 
   // ── lighting ──
   const cam = cameraAt(t, film);
   const outside = cam.pos.x > 30;
-  const house = t > LIGHTS && t < 53 ? (t < LIGHTS + 0.12 ? (Math.sin((t - LIGHTS) * 120) > 0 ? 1 : 0.2) : 1) : 0;
-  const intro = t < 15.8 && film >= HOOK; // spotlight-only for the introductions
+  const intro = t >= TITLE && t < 14.6; // spotlight-only for the introductions
   W.key.intensity = intro ? 0.9 : 3.4; W.key.angle = 0.62;
   W.fill.intensity = intro ? 0.15 : 0.7; W.fill.angle = 0.42;
-  sun.intensity = outside ? 0 : intro ? 0.25 : 0.9 + 1.2 * house;
-  hemi.intensity = outside ? 0.45 : 0.12 + 0.55 * house;
-  scene.environmentIntensity = outside ? 0.15 : 0.35 + 0.3 * house;
-  W.house.forEach((l) => { l.intensity = 70 * house; }); W.houseMat.emissiveIntensity = 2.5 * house;
-  // the follow-spot: announcer, Osama, announcer, Johnny
-  W.follow.intensity = intro ? (t > 6.3 && t < 9.7 ? 3.2 : 9) : 0; // softer on Osama so his skin tone reads
-  const tgt = t < 6.3 ? announcer.root.position : t < 9.7 ? osama.root.position : t < 12.3 ? announcer.root.position : t < 14.0 ? johnny.root.position : announcer.root.position;
+  sun.intensity = outside ? 0 : intro ? 0.25 : 0.9;
+  hemi.intensity = outside ? 0.45 : 0.12;
+  scene.environmentIntensity = outside ? 0.15 : 0.35;
+  W.house.forEach((l) => { l.intensity = 0; }); W.houseMat.emissiveIntensity = 0;
+  // the follow-spot: the announcer, Osama, the empty blue corner, the announcer (Johnny)
+  W.follow.intensity = intro ? (t > 6.3 && t < 9.6 ? 3.2 : 9) : 0;
+  const tgt = t < 6.3 ? announcer.root.position : t < 9.6 ? osama.root.position : t < 11.5 ? V3(BLUE[0], 0, BLUE[1]) : V3(MID[0], 0, MID[1]);
   W.follow.target.position.set(tgt.x, RY + 0.9, tgt.z);
   W.cabLight.intensity = t > CAB_OPEN - 0.1 ? 0.9 : 0; W.headBeam.intensity = 3; W.moon.intensity = 1.1; W.street.intensity = 9;
   scene.background = outside ? BG_OUT : BG_IN;
   scene.fog.color.set(outside ? 0x070a12 : 0x0c0d12);
-  // the crowd: boos, cheers, the fight, the KO; then every head turns to Osama
   let cheer = 0.15;
-  if (t > 6.4 && t < 9.8) cheer = 0.35; if (t > 12.4 && t < 15.0) cheer = 1; if (t > DING1 && t < 40) cheer = 0.55; if (t > KO && t < 44.9) cheer = 1;
-  if (t > LIGHTS) cheer = 0;
-  const turnTo = t > TURN ? osama.root.position : null, turnW = t > TURN ? sseg(t, TURN, TURN + 0.3) : 0;
-  W.updateCrowd(t, cheer, turnTo, turnW);
-  crowdDim(outside ? 1 : 0.1 + 0.9 * house);
+  if (t > 6.4 && t < 9.8) cheer = 0.35; if (t > 12.8 && t < 15.0) cheer = 1; if (t > DING1 && t < 47) cheer = 0.5; if (t > KO && t < 43) cheer = 1;
+  W.updateCrowd(t, cheer, null, 0);
+  crowdDim(0.16);
+
+  // ── title and credits ──
+  title.visible = t < TITLE; if (title.visible) title.material.opacity = sseg(film, 0.1, 0.45) * (1 - sseg(film, 1.95, 2.35));
+  credits.visible = film >= CRED0 - 0.1; if (credits.visible) placeCredits(film);
 
   // ── camera ──
   camera.position.copy(cam.pos); camera.lookAt(cam.look);
-  { const k = cam.fov / 40, hd = 0.006 * Math.min(1, k * 1.3); // drift is smaller on long lenses
+  if (camera.fov !== cam.fov) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
+  { const k = cam.fov / 40, hd = 0.006 * Math.min(1, k * 1.3);
     let sh = 0;
     for (const [at, a] of SHAKES) if (t > at && t < at + 1) sh += a * Math.exp(-(t - at) * 9);
     sh *= Math.min(1, k * 1.2);
-    camera.rotateY(hd * nz(film * 0.9, 7) + 0.035 * sh * Math.sin(t * 61));
-    camera.rotateX(hd * 0.7 * nz(film * 0.8, 11) + 0.03 * sh * Math.sin(t * 47 + 1));
-    camera.rotateZ(0.004 * nz(film * 0.5, 3) + 0.015 * sh * Math.sin(t * 37)); }
-  if (camera.fov !== cam.fov) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
-  const flash = 0.7 * pulse(t, KO + 0.02, 0.05) + 0.3 * pulse(t, UPPER + 0.01, 0.04) + 0.2 * pulse(t, JAB + 0.01, 0.04);
-  renderer.toneMappingExposure = 1.15 * (1 + flash) * (film < 62 ? 1 - sseg(film, 61.15, 61.95) : 1);
-  credits.visible = film >= 62; if (credits.visible) placeCredits(film);
+    const calm = t < TITLE || film >= CRED0 - 0.1 ? 0 : 1;
+    camera.rotateY(calm * (hd * nz(film * 0.9, 7) + 0.035 * sh * Math.sin(t * 61)));
+    camera.rotateX(calm * (hd * 0.7 * nz(film * 0.8, 11) + 0.03 * sh * Math.sin(t * 47 + 1)));
+    camera.rotateZ(calm * (0.004 * nz(film * 0.5, 3) + 0.015 * sh * Math.sin(t * 37))); }
+  const flash = 0.7 * pulse(t, KO + 0.02, 0.05);
+  renderer.toneMappingExposure = 1.15 * (1 + flash) * (film < CRED0 - 0.1 ? 1 - sseg(film, 62.0, 62.8) : 1);
   if (window.DBG) window.DBG.st = { t, cam: [cam.pos.x, cam.pos.y, cam.pos.z].map((v) => +v.toFixed(2)) };
   scene.updateMatrixWorld();
   grade.uniforms.time.value = Math.floor(film * 30) / 30;
@@ -1687,64 +1566,58 @@ export function renderAt(film) {
 function buildEvents() {
   const ev = [];
   const E = (t, type, o = {}) => ev.push({ t, type, ...o });
-  const F = (t, type, o = {}) => ev.push({ t, type, film: true, ...o });
-  // hook: the KO in slow motion — muffled room, a stretched punch, the roar pitched down
-  F(0.0, 'hookRumble', { d: HOOK });
-  F((KO - HOOK_S0) / HOOK_RATE, 'slowPunch');
-  F((KO - HOOK_S0) / HOOK_RATE + 0.05, 'slowRoar', { d: HOOK - (KO - HOOK_S0) / HOOK_RATE });
-  // the arena: a murmuring crowd until the house lights come on, then silence
+  // the title card
+  E(0.3, 'bell', { v: 0.8 });
+  // the arena: a murmuring crowd, hushed for the count, until the fire door bangs shut
   {
     const curve = [];
-    for (let s = HOOK; s <= LIGHTS + 0.05; s += 0.1) {
-      let g = 0.55;
-      if (s > 15.8 && s < DING1) g = 0.4;
-      if (s > DING1 && s < KO) g = 0.7;
-      if (s > KO && s < 42.2) g = 0.85;
-      if (s > 42.2 && s < 45.0) g = 0.35; // hushed for the count
-      if (s > 45.0) g = 0.5;
-      curve.push([s, s > LIGHTS - 0.02 ? 0 : g]);
+    for (let s = TITLE; s <= DOOR_OUT + 0.05; s += 0.1) {
+      let g = 0.5;
+      if (s > 10.0 && s < 12.3) g = 0.12;   // nobody in the blue corner: crickets
+      if (s > DING1 && s < KO) g = 0.65;
+      if (s > KO && s < 42.0) g = 0.85;
+      if (s > 42.0 && s < 45.2) g = 0.3;    // hushed for the count
+      if (s > 45.2) g = 0.5;
+      curve.push([s, s > DOOR_OUT - 0.02 ? 0 : g]);
     }
-    E(HOOK, 'murmur', { d: LIGHTS + 0.05 - HOOK, curve });
+    E(TITLE, 'murmur', { d: DOOR_OUT + 0.05 - TITLE, curve });
   }
-  E(6.45, 'boo', { d: 3.4, v: 1 });
-  E(12.62, 'cheer', { d: 2.6, v: 1 });
-  E(14.42, 'sting');
-  E(15.05, 'sting2');
+  E(6.45, 'boo', { d: 3.2, v: 1 });
+  E(10.15, 'crickets', { d: 1.9 });
+  for (const s of SWAPS) E(s - 0.05, 'fwip');
+  E(12.85, 'cheer', { d: 2.3, v: 1 });
+  E(14.62, 'sting2');
+  E(16.95, 'sting2');
   for (const b of [DING1, DING2, DING3]) E(b, 'bell', { v: 1 });
   for (const b of BELLS) E(b, 'bell', { v: 0.85 });
-  E(DING1 + 0.05, 'cheer', { d: 1.4, v: 0.5 });
-  // round 1
-  E(JAB, 'punch', { v: 0.6 }); E(JAB + 0.05, 'cheer', { d: 0.9, v: 0.45 });
-  E(TAP - 0.05, 'tap'); E(TAP + 0.12, 'tap');
-  E(UPPER, 'punch', { v: 1.1 }); E(UPPER + 0.05, 'whoosh', { v: 0.9, d: 0.5 }); E(UPPER + 0.08, 'cheer', { d: 1.8, v: 0.8 });
-  E(25.86, 'twang', { v: 1 }); E(25.9, 'thud', { v: 0.5 });
-  E(DING2 + 0.05, 'cheer', { d: 1.0, v: 0.35 });
+  E(DING1 + 0.05, 'cheer', { d: 1.2, v: 0.45 });
+  // the horseshoe
+  E(22.0, 'pizz', { d: 2.5 });
+  E(TAP2 - 0.05, 'tap'); E(TAP2 + 0.1, 'tap');
+  E(25.2, 'sting2');
+  E(26.5, 'cheer', { d: 1.2, v: 0.4 });
+  // the banana peel
+  E(28.6, 'whoosh', { v: 0.5, d: 0.35 }); E(29.0, 'tap');
+  E(29.6, 'squelch', { d: 0.8 });
+  E(30.75, 'whoosh', { v: 0.6, d: 0.3 });
+  E(SLIP, 'squeak'); E(SLIP + 0.02, 'slideWhistle');
+  E(SLIP_LAND, 'canvas'); E(SLIP_LAND + 0.08, 'cheer', { d: 1.3, v: 0.6 });
   // the corner
-  E(SPONGE, 'squelch', { d: 0.75 });
-  E(30.55, 'squirt'); E(30.9, 'gulp');
+  E(33.3, 'squirt'); E(33.7, 'gulp');
   E(SPIT, 'spit'); E(SPIT + 0.1, 'cheer', { d: 1.0, v: 0.35 });
-  // the card
-  E(34.15, 'whistle', { v: 1 }); E(34.95, 'whistle', { v: 0.7, f: 1.1 }); E(35.4, 'whistle', { v: 0.55, f: 0.92 });
-  E(DING3 + 0.05, 'cheer', { d: 1.2, v: 0.45 });
-  // round 2
-  E(LOWBLOW - 0.1, 'whoosh', { v: 0.6, d: 0.25 }); E(CATCH, 'slap'); E(CATCH + 0.05, 'boo', { d: 1.0, v: 0.35 });
-  E(39.22, 'tsk'); E(39.42, 'tsk');
+  E(DING3 + 0.05, 'cheer', { d: 1.0, v: 0.4 });
+  // round 2: the windmill, the one punch
+  for (let s = 37.7; s < KO - 0.35; s += 0.48) E(s, 'whoosh', { v: 0.45, d: 0.3 });
   E(KO - 0.2, 'whoosh', { v: 0.8, d: 0.22 }); E(KO, 'punch', { v: 1.5 }); E(KO + 0.04, 'cheer', { d: 2.3, v: 1.4 });
   E(KO + 0.08, 'whoosh', { v: 0.7, d: 0.7 });
-  E(40.72, 'tick'); E(LAND, 'canvas');
-  // the count: the ref slaps the canvas on each number
+  E(39.92, 'tick'); E(LAND, 'canvas');
   for (const c of COUNT) E(c - 0.04, 'slap', { v: 0.7 });
-  E(45.3, 'click', { v: 0.25 }); // the pen torch
-  // the lights: two contactors bang in, the room goes dead quiet, a drone
-  E(LIGHTS, 'clunk', { v: 1.4 }); E(LIGHTS + 0.11, 'clunk', { v: 1.1 }); E(LIGHTS + 0.05, 'houseHum', { d: 52.4 - LIGHTS });
-  E(47.75, 'whoosh', { v: 1.0, d: 0.25 });
-  E(TURN, 'necks', { d: 0.35 });
-  E(48.2, 'drone', { d: 4.2 });
-  E(ZOOM, 'whoosh', { v: 1.0, d: 0.3 }); E(ZOOM + 0.22, 'stab');
+  E(46.8, 'tada');
+  E(47.7, 'whoosh', { v: 0.8, d: 0.25 });
   // the escape
-  E(50.3, 'whoosh', { v: 0.7, d: 0.45 }); E(50.9, 'thud', { v: 0.9 });
+  E(50.3 + D, 'whoosh', { v: 0.7, d: 0.45 }); E(50.9 + D, 'thud', { v: 0.9 });
   const steps = (pts, L, v, wet) => { let last = null; for (let s = pts[0][0]; s <= pts[pts.length - 1][0]; s += 1 / 120) { const k = Math.floor(pathPos(pts, s)[2] / L); if (last != null && k !== last) E(s, 'step', { v, wet }); last = k; } };
-  steps([[49.95, OS_LIE[0], 0], [50.3, -2.2, 0]], 0.5, 0.5);
+  steps([[ESC + 0.15, OS_LIE[0], 0], [50.3 + D, -2.2, 0]], 0.5, 0.5);
   steps(OS_AISLE, 1.0, 0.8); steps(OS_CP, 1.0, 0.7, true);
   E(DOOR_IN - 0.05, 'doorBang', { v: 1 });
   E(DOOR_OUT - 0.02, 'doorBang', { v: 0.9 });
@@ -1752,19 +1625,9 @@ function buildEvents() {
   E(CAB_OPEN - 0.12, 'click', { v: 0.4 });
   E(CAB_SHUT, 'carDoor');
   E(DOOR_OUT, 'engine', { d: 62.0 - DOOR_OUT });
-  // the stupid bits: the slip, the scorecards, the credits
-  E(SLIP, 'squeak'); E(SLIP + 0.02, 'slideWhistle');
-  E(41.32, 'tada');
-  E(62.15, 'creditsTune', { d: 10.8 });
-  E(56.4, 'breath');
-  E(UNMASK0 + 0.35, 'rip', { d: 0.4 });
-  for (const v of VOICE) E(v.t, 'voice', { name: v.name, gain: v.gain || 1 });
-  for (const e of ev) {
-    if (e.film) continue;
-    if (e.curve) e.curve = e.curve.map(([s, g]) => [toFilm(s) - toFilm(e.t), g]);
-    if (e.d) e.d = toFilm(e.t + e.d) - toFilm(e.t);
-    e.t = toFilm(e.t);
-  }
+  E(FAKE + 0.35, 'sting');
+  E(CRED0, 'creditsTune', { d: 10.8 });
+  for (const v of VOICE) if (v.from == null) E(v.t, 'voice', { name: v.name, gain: v.gain || 1 });
   return ev.sort((a, b) => a.t - b.t);
 }
 
@@ -1954,6 +1817,23 @@ function makeSynth(ctx, out, voiceBufs = {}) {
     },
     breath(t) { const n = noise(), f = bp(800, 0.8), g = gain(0); chain(n, f, g, out); n.start(t); n.stop(t + 0.9); sw(g, t, [[0.15, 0.05], [0.8, 0]]); },
     rip(t, { d }) { for (let c = t; c < t + d; c += 0.018 + R() * 0.012) { const n = noise(), f = bp(2200 + R() * 1500, 2), g = gain(0); chain(n, f, g, out); n.start(c); n.stop(c + 0.015); env(g, c, 0.001, 0.004, 0.01, 0.18); } },
+    fwip(t) { // the quick change: a fast rising swish and a pop
+      const n = noise(), f = bp(700, 2.5), g = gain(0); chain(n, f, g, out); n.start(t); n.stop(t + 0.3);
+      f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(4200, t + 0.22); sw(g, t, [[0.15, 0.16], [0.25, 0]]);
+      const o = osc('sine', 600), og = gain(0); o.frequency.setValueAtTime(500, t + 0.22); o.frequency.exponentialRampToValueAtTime(1400, t + 0.28); chain(o, og, out); o.start(t + 0.22); o.stop(t + 0.34); env(og, t + 0.22, 0.003, 0.02, 0.06, 0.12);
+    },
+    crickets(t, { d }) { // an empty corner
+      for (let c = t + 0.1; c < t + d - 0.2; c += 0.42 + R() * 0.12) for (let i = 0; i < 3; i++) {
+        const at = c + i * 0.045, o = osc('sine', 4300 + R() * 200), g = gain(0); chain(o, g, out); o.start(at); o.stop(at + 0.04); env(g, at, 0.004, 0.01, 0.02, 0.05);
+      }
+    },
+    pizz(t, { d }) { // sneaky tip-toe pizzicato
+      const notes = [196, 233.1, 261.6, 233.1, 196, 174.6, 196, 0, 196, 233.1, 293.7, 261.6, 233.1, 196, 146.8, 0];
+      const b = 0.155; let i = 0;
+      for (let c = t; c < t + d - 0.05; c += b, i++) { const fr = notes[i % notes.length]; if (!fr) continue;
+        const o = osc('triangle', fr), g = gain(0); chain(o, lp(1600), g, out); o.start(c); o.stop(c + 0.2); env(g, c, 0.003, 0.01, 0.15, 0.12);
+        const o2 = osc('sine', fr * 2), g2 = gain(0); chain(o2, g2, out); o2.start(c); o2.stop(c + 0.12); env(g2, c, 0.002, 0.005, 0.08, 0.04); }
+    },
     voice(t, { name, gain: gv = 1 }) {
       const buf = voiceBufs[name]; if (!buf || t < ctx.currentTime) return;
       const s = track(ctx.createBufferSource()); s.buffer = buf;

@@ -1,68 +1,73 @@
 # SINS OF THE RING
 
-A 73-second three.js short (62 s of film plus the credits). A title fight: Osama bin Laden vs Johnny Sins. The joke is the Johnny Sins meme (the man who does every job): every official in the building turns out to be Johnny Sins, and then so does everyone else.
+A 74-second three.js short (63 s of film plus the end credits). A title fight: Osama bin Laden vs Johnny Sins.
+
+The joke is the Johnny Sins meme, the man who has done every job. Tonight there is only one Johnny Sins in
+the building, and he is doing every job at once. He is the announcer, then (in a spin and a puff of smoke)
+the fighter, then the referee, the timekeeper, the janitor, the cornerman and all three judges, popping from
+one to the next mid-fight. Osama tries to cheat his way through it and every cheat runs into another Johnny.
+He gets knocked out, runs for it, and jumps into a taxi. The driver is Johnny. And when Osama begs to go
+"anywhere he isn't", Johnny spins one last time and becomes the only thing Osama didn't expect: Osama.
 
 ## Cast
-- **OSAMA**: tall and thin, olive-brown skin, long grey beard, white turban, an olive camo jacket worn as his ring robe over white boxing shorts, red gloves. Sneaky: he hides behind anything. He says one word.
-- **JOHNNY SINS**: bald, short dark beard, muscular, black trunks, blue gloves. Calm, cheerful, unbeatable.
-- **ALSO JOHNNY SINS**: the ring announcer (tux and bow tie), the referee (blue-grey shirt, bow tie), Osama's cornerman (towel round his neck), the ring-card guy (trunks only, holding up a big "2"), the ringside doctor (white coat, head mirror), the timekeeper (hard hat, hi-vis), three ringside judges (an astronaut, a chef and an airline pilot), a hot-dog vendor in the stands, the whole crowd, a janitor mopping the aisle, a security guard, a firefighter holding the fire exit, a traffic cop in the car park with a light wand, the taxi driver (flat cap).
-- One voice for every Johnny: a deep, friendly American baritone. Osama only says "Drive! Drive!".
+- **OSAMA**: tall and thin, olive-brown skin, long grey beard, white turban, an olive camo jacket worn as a
+  ring robe over white boxing shorts, red gloves. A sneak and a cheat. Voice: old, dry, put-upon ("Bill").
+- **JOHNNY SINS**: bald, short dark beard, muscular, tanned. Calm, cheerful, unbeatable, and very busy.
+  Every outfit he changes into: the tux and bow tie (announcer), black trunks and blue gloves (fighter),
+  blue-grey shirt and bow tie (referee), hard hat and hi-vis (timekeeper), grey overalls and a mop
+  (janitor), black tee and a water bottle (cornerman), an airline pilot, a chef and an astronaut (the judges),
+  a flat cap (taxi driver), and finally a long grey beard, a turban and a camo jacket (Osama).
+  Voice: deep, warm American baritone ("Brian").
+- **THE CROWD**: in the dark the whole fight; every face is Johnny's too, if you look.
+
+## The quick-change
+Johnny's one trick, used every time he changes job: a fast spin on the spot (a blur of arms), a white puff of
+smoke, a *fwip* sound, and he's standing there in the new outfit. If the new job is somewhere else in the
+building, the puff happens in both places: he vanishes from one and pops up in the other.
 
 ## Setting
-A dark arena. A raised ring (blue canvas, red/white/blue ropes, red and blue corner posts) under a square lighting rig. Banked seats on all four sides full of crowd. A fire exit at the back with a green sign. Outside: a car park at night, a yellow taxi under a street lamp.
+A dark arena; a raised ring (blue canvas, red/white/blue ropes) under a lighting rig; banked seats in the dark
+on all four sides; a ringside desk with the bell and three judges' chairs; an aisle to a fire exit with a green
+EXIT sign. Outside: a car park at night, a yellow taxi under a street lamp.
 
-## Shot list (film time)
+## Shots
+
 | # | time | shot | action | sound |
 |---|---|---|---|---|
-| 0 hook | 0.0–2.5 | close, slow motion | Johnny's glove lands on Osama's cheek; beard ripples, turban tilts, mouthguard flies | slowed whump, crowd roar pitched down |
-| 1 announcer | 2.5–9.0 | wide, then the announcer from behind | spotlight on the announcer in the centre of the ring, mic on a cord from the rig | **ANNOUNCER**: "Ladies and gentlemen... in the red corner... OSAMA... BIN LADEN!" |
-| 1b | 6.8–9.0 | low on the red corner | Osama shuffles in, robe on, eyes darting; boos | boos |
-| 2 | 9.0–14.5 | blue corner, then the announcer turns | "And in the blue corner... JOHNNY... SINS!" Johnny flexes. The announcer turns to camera: he is Johnny Sins in a tux. Osama double-takes between them | cheers, a sting |
-| 3 ref | 14.5–19.5 | two-shot across the ref | the ref, back to camera, between them: "Keep it clean, boys." He turns his head: Johnny Sins. Osama's eyes go from one to the other | DING |
-| 4 round 1 | 19.5–27.0 | moving wide, then close | Osama dances, then hides behind the ref, peeks out, gets a jab on the nose. He hides behind the corner post; a blue glove taps his shoulder from behind; he turns into an uppercut, spins into the ropes | jab, uppercut, ropes twang, DING |
-| 5 corner | 27.0–33.0 | Osama on his stool | the cornerman squeezes a sponge over his head: "You got him right where you want him." Osama looks up: it is Johnny Sins. Osama spits his water out | sponge squelch, spit |
-| 6 card | 33.0–36.0 | tracking | Johnny Sins in trunks parades the "2" card round the ring, smiling. Osama facepalms with his glove | wolf whistles |
-| 7 round 2 | 36.0–41.5 | wide | DING. Osama goes for a low blow; Johnny catches the glove, tuts, and lands one punch. Osama flies, flat on his back | crack, crowd roar |
-| 7b count | 41.5–45.5 | low over Osama | the ref counts: "...eight, nine, TEN!" The doctor (Johnny in a white coat and head mirror) leans in and shines a pen torch: "He's fine." | bell, bell, bell |
-| 8 crowd | 45.5–50.0 | Osama sits up; whip pan to the crowd | every face in the crowd is Johnny Sins. They all turn their heads to Osama at once. Crash zoom on Osama's face | silence, a low drone |
-| 9 escape | 50.0–55.0 | fire exit, car park | Osama dives through the ropes, out of the fire exit, into a yellow taxi: "Drive! Drive!" The driver turns round: Johnny Sins: "Where to, buddy?" | door slam, engine idle |
-| 10 twist | 55.0–60.0 | back seat | Osama sighs, pulls off his beard and turban: underneath, he is Johnny Sins too. Driver: "Long shift?" Back-seat Johnny: "You have no idea." The taxi pulls away. Black | engine, out |
+| 1 | 0.0–2.4 | title | white on black: SINS OF THE RING. Below it, smaller: "a one-man show" | a boxing-bell DING |
+| 2 | 2.4–9.6 | wide, then over the announcer's shoulder, then close on Osama | ANNOUNCER (Johnny, tux): "Ladies and gentlemen, in the red corner, Osama bin Laden!" Osama shuffles out of the red corner, eyes darting | crowd murmur, boos |
+| 3 | 9.6–11.6 | behind the announcer | the follow-spot swings to the blue corner. It is empty. ANNOUNCER: "And in the blue corner..." | crickets |
+| 4 | 11.6–14.6 | the announcer | ANNOUNCER: "...me." A thumb at his own chest. He spins, *fwip*, puff: now he's in trunks and blue gloves. "Johnny Sins!" A double-biceps flex | the crowd goes wild |
+| 5 | 14.6–16.6 | close on Osama | he looks round the ring. OSAMA: "Who is the referee?" | |
+| 6 | 16.6–18.95 | two-shot, side on | Johnny spins, puff: ref's shirt and bow tie. JOHNNY: "I am." Spins back into the fighter, then vanishes | *fwip*, *fwip* |
+| 7 | 18.95–20.85 | the ringside desk | puff: Johnny in a hard hat and hi-vis rings the bell, a proud look to camera. Puff: gone | DING |
+| 8 | 20.85–24.4 | round 1 | Johnny pops back into the ring. Osama turns his back, sneaks a horseshoe out of his shorts and stuffs it into his glove, sniggering | sneaky pizzicato |
+| 9 | 24.4–28.2 | side on | a tap on his shoulder: Johnny the referee. JOHNNY: "Ha ha ha. Nice try." Osama hands it over; the ref holds it up for everyone, then spins back into the fighter | *fwip* |
+| 10 | 28.2–32.0 | low on the canvas | Osama tosses a banana peel at Johnny's feet. Johnny spins into a janitor and mops it up, then spins back. Osama lunges, slips on the wet canvas, flies up and lands flat on his back | squeak, slide whistle, THUD, DING |
+| 11 | 32.0–36.0 | the stool | Osama slumped on his stool. A puff behind him: the cornerman, with a water bottle. JOHNNY: "You got him right where you want him." Osama drinks, looks up at him, and spits it out | squirt, gulp, spit |
+| 12 | 36.0–41.4 | round 2 | DING. Osama winds up a giant windmill haymaker while Johnny waits with his arms folded. One punch: Osama flies across the ring and lands flat, his mouthguard spinning away | whooshes, punch, roar |
+| 13 | 41.4–45.3 | over Osama on the canvas | Johnny has already spun into the referee; he kneels and counts: "Eight, nine, ten!" | bell bell bell |
+| 14 | 45.3–47.3 | the judges' desk | puff: Johnny the pilot holds up a 10. Puff: Johnny the chef, 10. Puff: Johnny the astronaut, 10 | *fwip* x3, ta-da |
+| 15 | 47.3–51.1 | the escape | Osama sits up, sees three Johnnys waving at him from the desk, and bolts: through the ropes, down the aisle, out of the fire exit | door bang |
+| 16 | 51.1–53.55 | the car park, the cab | across the car park into a taxi. OSAMA: "Drive! Drive!" | car door |
+| 17 | 53.55–55.4 | in the cab | the driver turns round: Johnny Sins, flat cap. "Where to, buddy?" | engine idle |
+| 18 | 55.4–57.1 | close on Osama | OSAMA: "Anywhere he isn't!" | |
+| 19 | 57.1–58.95 | the driver | Johnny nods twice. Spins, *fwip*, puff: long grey beard, turban, camo jacket. Johnny is Osama now. He waves | *fwip*, DUN-DUN |
+| 20 | 58.95–60.75 | the two of them | OSAMA: "Oh, come on!" | |
+| 21 | 60.75–62.8 | the car park | the taxi pulls away with two Osamas in it. Fade to black | engine |
+| 22 | 63.0–74.0 | end credits | every role is played by JOHNNY SINS, apart from one: "Osama bin Laden ... OSAMA BIN LADEN. Also Osama bin Laden ... JOHNNY SINS." Ends on THE END | a cheesy synth tune |
 
 ## Lines
-| file | who | line |
+| who | line | voice |
 |---|---|---|
-| `ann-red` | ANNOUNCER (Johnny) | Ladies and gentlemen... in the red corner... OSAMA... BIN LADEN! |
-| `ann-blue` | ANNOUNCER (Johnny) | And in the blue corner... JOHNNY... SINS! |
-| `ref-clean` | REF (Johnny) | Keep it clean, boys. |
-| `corner` | CORNERMAN (Johnny) | You got him right where you want him. |
-| `ref-count` | REF (Johnny) | Eight... nine... TEN! |
-| `doc` | DOCTOR (Johnny) | He's fine. |
-| `osama-drive` | OSAMA | Drive! |
-| `taxi-where` | DRIVER (Johnny) | Where to, buddy? |
-| `taxi-shift` | DRIVER (Johnny) | Long shift? |
-| `no-idea` | BACK SEAT (Johnny) | You have no idea. |
-
-## As built (film time)
-| time | shot | action |
-|---|---|---|
-| 0.0–2.4 | hook, 0.25× slow motion | Johnny's glove lands on Osama's cheek; the beard and turban wobble; the mouthguard flies |
-| 2.4–6.4 | wide, then over the announcer's shoulder | follow-spot on the announcer; "Ladies and gentlemen... in the red corner..." |
-| 6.4–9.7 | low on the red corner; close on Osama | "OSAMA... BIN LADEN!" He shuffles out, eyes darting. Boos |
-| 9.7–14.0 | behind the announcer; low on Johnny | "And in the blue corner... JOHNNY... SINS!" Johnny does a double-biceps flex. Cheers |
-| 14.0–15.0 | the announcer turns to camera | he's Johnny Sins in a tux; a wink. DUN-DUN |
-| 15.0–15.8 | close on Osama | double take: announcer, Johnny, announcer |
-| 15.8–18.8 | across the ref's back | "Keep it clean, boys." The ref turns round: Johnny Sins |
-| 18.8–20.5 | Osama's eyes; the bell | eyes flick ref, Johnny, ref, Johnny. The timekeeper (Johnny, hard hat) rings it, with a proud look to camera, next to an astronaut judge and a chef judge. DING |
-| 20.5–23.6 | round 1 | Osama dances, hides behind the ref, peeks out, takes a jab on the nose |
-| 23.6–28.0 | the corner | he hides behind a corner post; a blue glove taps his shoulder; he turns into an uppercut, spins into the ropes, sags there. DING |
-| 28.0–34.0 | the stool | sponge over his head; "You got him right where you want him." He looks up: the cornerman is Johnny Sins. Spit take |
-| 34.0–37.0 | the card | Johnny Sins in gold trunks parades the "2"; wolf whistles. Osama facepalms |
-| 37.0–41.3 | round 2 | DING. The low blow; Johnny catches the glove and tuts; one punch; Osama flies and lands flat |
-| 41.3–42.3 | the judges' desk | the three judges (Johnny as a pilot, a chef and an astronaut) hold up their cards: 10, 10, 10. Ta-da |
-| 42.3–47.0 | the count; the doctor | "Eight... nine... TEN!" Bell bell bell. The doctor (Johnny) shines a pen torch: "He's fine." |
-| 47.0–49.9 | the reveal | Osama sits up; the house lights bang on; whip pan: every face in the crowd is Johnny Sins (including the hot-dog man on the top tier), and they all turn to look at him. Crash zoom. Drone |
-| 49.9–53.5 | the escape | through the ropes, down the aisle (every head follows him) past a Johnny janitor, slips on his wet floor (squeak, slide whistle) and somehow stays up, past a saluting Johnny security guard, out of the fire exit held open by a Johnny firefighter, past a Johnny traffic cop waving him on with a light wand, across the car park, into the taxi: "Drive! Drive!" |
-| 53.5–56.5 | in the cab | the driver turns round: Johnny Sins. "Where to, buddy?" |
-| 56.5–60.4 | the twist | Osama pulls off the beard and turban: underneath, Johnny Sins. "Long shift?" "You have no idea." |
-| 60.4–62.0 | the car park | the taxi pulls away; the traffic cop waves; fade to black |
-| 62.0–73.0 | end credits | every part, from the ring announcer to the wet floor sign, Osama and his beard, is played by JOHNNY SINS. "No Johnnys were harmed in the making of this film. (One was punched quite hard.)" THE END. A cheesy synth tune |
+| Announcer (Johnny) | "Ladies and gentlemen, in the red corner, Osama bin Laden!" | Brian, arena reverb |
+| Announcer (Johnny) | "And in the blue corner... me. Johnny Sins!" | Brian, arena reverb |
+| Osama | "Who is the referee?" | Bill |
+| Referee (Johnny) | "I am." | Brian |
+| Referee (Johnny) | "Ha ha ha. Nice try." | Brian |
+| Cornerman (Johnny) | "You got him right where you want him." | Brian |
+| Referee (Johnny) | "Eight, nine, ten!" | Brian, arena reverb |
+| Osama | "Drive! Drive!" | Bill |
+| Taxi driver (Johnny) | "Where to, buddy?" | Brian |
+| Osama | "Anywhere he isn't!" | Bill |
+| Osama | "Oh, come on!" | Bill |
