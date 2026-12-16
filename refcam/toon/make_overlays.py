@@ -209,6 +209,54 @@ EPISODES["bench"] = [   # story seconds (hook 0-3, story 3-28.8, freeze from 28.
                       ("C", "Stop dead", "Let #5 fly past. Then pick my spot.", (200, 70, 60))], "What do I do?", top=900), 30.3, 99),
     ("end", subtitle("Comment A, B or C", y=1640, size=60), 31.2, 99),
 ]
+# ---------------------------------------------------------------- boxing short "SMALL vs BIG"
+GOLD = (255, 200, 40)
+def step_label(num, word, y=300):
+    """Numbered move label: gold number badge + big white word, outlined."""
+    im = canvas(); d = ImageDraw.Draw(im); f = ImageFont.truetype(FB, 104); fn = ImageFont.truetype(FB, 72)
+    tw = f.getlength(word); x0 = (W - (tw + 140)) / 2
+    d.ellipse((x0, y - 60, x0 + 120, y + 60), fill=(*GOLD, 255), outline=(8, 10, 16), width=6)
+    d.text((x0 + 60, y + 2), str(num), font=fn, fill=(8, 10, 16), anchor="mm")
+    d.text((x0 + 140, y), word, font=f, fill=WHITE, anchor="lm", stroke_width=8, stroke_fill=(8, 10, 16))
+    return im
+def weight_chips():
+    im = canvas(); d = ImageDraw.Draw(im); f = ImageFont.truetype(FB, 50)
+    for x, text, col, anc in ((60, "100 KG", (40, 90, 210), "l"), (1020, "60 KG", (200, 40, 40), "r")):
+        tw = f.getlength(text) + 48; x0 = x if anc == "l" else x - tw
+        d.rounded_rectangle((x0, 1260, x0 + tw, 1340), 18, fill=(*col, 240), outline=(8, 10, 16), width=4)
+        d.text((x0 + tw / 2, 1300), text, font=f, fill=WHITE, anchor="mm")
+    d.text((W / 2, 1300), "vs", font=ImageFont.truetype(FB, 64), fill=WHITE, anchor="mm", stroke_width=6, stroke_fill=(8, 10, 16))
+    return im
+def recap():
+    im = canvas(); d = ImageDraw.Draw(im); f = ImageFont.truetype(FB, 58); y = 250
+    parts = ["SLIP", " > ", "ROLL", " > ", "PIVOT", " > ", "HOOK"]
+    total = sum(f.getlength(p_) for p_ in parts); x = (W - total) / 2
+    d.rounded_rectangle((x - 50, y - 70, x + total + 50, y + 70), 30, fill=(8, 10, 16, 200))
+    for p_ in parts:
+        col = (150, 155, 170) if p_ == " > " else GOLD if p_ == "HOOK" else WHITE
+        d.text((x, y), p_, font=f, fill=col, anchor="lm"); x += f.getlength(p_)
+    return im
+def end_card():
+    im = canvas(); d = ImageDraw.Draw(im)
+    d.text((W / 2, 1250), "Size isn't everything.", font=ImageFont.truetype(FB, 80), fill=WHITE, anchor="mm", stroke_width=7, stroke_fill=(8, 10, 16))
+    f = ImageFont.truetype(FX, 56); txt = "Which move should we break down next?"
+    lines = ["Which move should we", "break down next?"]
+    for k, l in enumerate(lines):
+        d.text((W / 2, 1380 + k * 74), l, font=f, fill=WHITE, anchor="mm", stroke_width=5, stroke_fill=(8, 10, 16))
+    fc = ImageFont.truetype(FB, 58); tw = fc.getlength("COMMENT BELOW") + 80
+    d.rounded_rectangle(((W - tw) / 2, 1540, (W + tw) / 2, 1640), 26, fill=(*GOLD, 250))
+    d.text((W / 2, 1590), "COMMENT BELOW", font=fc, fill=(8, 10, 16), anchor="mm")
+    return im
+EPISODES["boxing"] = [
+    ("title", big_title("HOW TO BEAT A\nBIGGER FIGHTER", y=300), 0.1, 2.55),
+    ("weights", weight_chips(), 0.4, 2.55),
+    ("s1", step_label(1, "SLIP"), 4.6, 5.7),
+    ("s2", step_label(2, "ROLL"), 5.8, 6.7),
+    ("s3", step_label(3, "PIVOT"), 6.75, 8.5),
+    ("s4", step_label(4, "CHECK HOOK"), 8.65, 11.0),
+    ("recap", recap(), 13.4, 99),
+    ("end", end_card(), 16.2, 99),
+]
 ITEMS = EPISODES[EP]
 if EP == "bench":
     import bench_timing

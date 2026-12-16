@@ -398,5 +398,81 @@ def build_bench():
     write_wav(os.path.join(OUT, "b4_main.wav"),
               master(crowd_st * duck_vo + fx_st * 1.1 + close * 0.8 + tense[:, None] + vo))
 
-{"corner": build_corner, "freekick": build_freekick, "tackle": build_tackle, "bench": build_bench}[EP]()
+def bell(strikes=(0.0,), dur=2.0):
+    """Boxing-ring bell: a bright struck bell, a few quick strikes."""
+    m = int(dur * SR); tt = np.arange(m) / SR; out = np.zeros(m)
+    for t0 in strikes:
+        u = np.clip(tt - t0, 0, None); on = (tt >= t0)
+        for f, a, d in ((1180, 1.0, 0.9), (2950, 0.5, 0.45), (5100, 0.25, 0.25), (1520, 0.35, 0.6)):
+            out += on * a * np.sin(2 * np.pi * f * u) * np.exp(-u / d)
+    return out * 0.4
+
+def beat(dur, bpm=140, start=0.0):
+    """Original half-time trap loop: 808 kick + sub, clap on 3, rolling hats. Built from scratch."""
+    n = int(dur * SR); out = np.zeros(n); b = 60 / bpm
+    kick = thump(150, 45, 0.18, 0.2, (100, 400), 0.2, 0.6)
+    m = int(0.6 * SR); tt = np.arange(m) / SR
+    sub = np.sin(2 * np.pi * 49 * tt) * np.exp(-tt / 0.35) * 0.9
+    sn = int(0.25 * SR); ts = np.arange(sn) / SR
+    clap_ = bp(rng.standard_normal(sn), 900, 4000) * (np.exp(-ts / 0.05) + 0.6 * np.exp(-np.clip(ts - 0.012, 0, None) / 0.05) * (ts > 0.012))
+    hn = int(0.04 * SR); th = np.arange(hn) / SR; hat = hp(rng.standard_normal(hn), 7000) * np.exp(-th / 0.008)
+    bar = 4 * b; t0 = start
+    while t0 < dur:
+        for k_t, root in ((0, 1.0), (1.5 * b, 1.0), (2.75 * b, 0.8)):
+            at(out, kick, t0 + k_t, 0.9); at(out, sub * root, t0 + k_t, 0.8)
+        at(out, clap_, t0 + 2 * b, 0.7)
+        for k in range(8):
+            at(out, hat, t0 + k * b / 2, 0.25 + 0.1 * (k % 2))
+        for k in range(6):                                   # a hat roll into the next bar
+            at(out, hat, t0 + 3.5 * b + k * b / 12, 0.18)
+        t0 += bar
+    return out
+
+def build_boxing():
+    # boxing short "SMALL vs BIG" (20 s). Bell 2.6; overhand 4.75 (slipped); hook 5.95 (rolled); lunge 7.0 (pivot);
+    # slow motion 8.6-10.5 with the check hook landing at 9.4; he hits the canvas at 11.7; KO bell 12.2; celebration.
+    D = 20.0; N = int(D * SR)
+    print("crowd layers...", flush=True)
+    chatter = voices(100, D, "ah", syll=(3, 6)) + voices(80, D, "eh", syll=(3, 6), f0=(160, 300))
+    ooh = voices(150, D, "oo", sustain=0.85, onset=(7.25, 0.06), f0=(140, 300), glide=(7.3, 8.2, 0.85))
+    gasp = voices(160, D, "ah", sustain=0.9, onset=(9.5, 0.05), f0=(150, 320))
+    roar = voices(240, D, "ah", sustain=0.95, onset=(11.75, 0.08), f0=(140, 320), glide=(11.8, 13.5, 1.25))
+    cl = claps(D, list(np.arange(13.4, 18.5, 0.16)), 160, 0.05)
+    crowd = (chatter * curve([(0, 0.5), (2.6, 0.8), (8.6, 0.8), (8.8, 0.2), (11.7, 0.3), (12, 0.8)], N)
+             + ooh * 1.1 * curve([(7.2, 0), (7.4, 1.0), (8.5, 0.5), (8.7, 0)], N)
+             + gasp * 0.9 * curve([(9.45, 0), (9.7, 0.8), (10.5, 0.5), (11.6, 0.3), (11.8, 0)], N)
+             + roar * 2.4 * curve([(11.7, 0), (12.2, 1.4), (15.0, 1.1), (18.5, 0.6), (20, 0.4)], N)
+             + cl * 1.2 * curve([(13.4, 0), (13.8, 1.0), (18.4, 0.5)], N))
+    dist = lp(crowd, 7000) + 0.1 * lp(rng.standard_normal(N), 400)
+    print("reverb...", flush=True)
+    crowd_st = reverb(dist, 2.2, 0.62, 1)
+    slow = curve([(0, 0), (8.55, 0), (8.7, 1), (11.6, 1), (11.75, 0)], N)[:, None]        # slow motion: muffled
+    muffled = np.stack([lp(crowd_st[:, c], 500) for c in range(2)], 1)
+    crowd_st = crowd_st * (1 - slow) + muffled * slow * 1.4
+    fx = np.zeros(N)
+    at(fx, slowmo_thud() * 0.5, 0.15, 0.7)                                                   # title hit
+    for tt_ in (1.62, 1.88): at(fx, thump(170, 90, 0.04, 1.0, (600, 2200), 0.2), tt_, 0.55)  # glove taps
+    for tt_ in np.arange(3.0, 8.5, 0.31): at(fx, thump(90, 50, 0.03, 0.4, (300, 1200), 0.05), tt_ + rng.uniform(0, 0.06), 0.12)  # footwork
+    at(fx, whoosh(0.4, True), 4.62, 1.1); at(fx, whoosh(0.35, False), 5.85, 1.0)             # overhand, hook (both miss)
+    at(fx, whoosh(0.55, True), 6.8, 1.0)                                                     # the charge
+    for tt_ in (6.85, 7.05, 7.25, 7.5): at(fx, thump(70, 40, 0.06, 0.5, (200, 800), 0.0), tt_, 0.4)  # heavy steps
+    ring = np.zeros(N); at(ring, bell((0.0, 0.32, 0.64), 2.4), 2.55, 1.0); at(ring, bell((0.0, 0.3, 0.6, 0.9, 1.2), 3.0), 12.2, 0.8)
+    # slow motion: heartbeat, sub drone, a long whoosh into the punch, the impact
+    m = int(1.95 * SR); tt = np.arange(m) / SR
+    drone = np.sin(2 * np.pi * 41 * tt) * 0.35 * np.sin(np.pi * tt / 1.95) ** 2
+    at(fx, drone, 8.6, 1.0); at(fx, heartbeat(1.9) * 0.6, 8.62, 0.8)
+    at(fx, lp(whoosh(0.9, True), 2500), 8.55, 1.6)
+    hit = slowmo_thud() * 1.4 + np.concatenate([hp(rng.standard_normal(int(0.05 * SR)), 1800) * np.exp(-np.arange(int(0.05 * SR)) / 500) * 1.2,
+                                                 np.zeros(len(slowmo_thud()) - int(0.05 * SR))])
+    at(fx, hit, 9.4, 1.3)
+    at(fx, thump(55, 28, 0.25, 0.6, (150, 700), 0.1, 1.2) * 1.5, 11.7, 1.4)                  # he hits the canvas
+    at(fx, bp(rng.standard_normal(int(0.5 * SR)), 300, 1500) * np.exp(-np.arange(int(0.5 * SR)) / 4000) * 0.5, 11.72, 0.8)  # ropes rattle
+    fx_st = reverb(fx, 0.9, 0.22, 3) + np.stack([ring] * 2, 1) * 0.9
+    print("music...", flush=True)
+    mus = beat(D)
+    mus_env = curve([(0, 0.0), (0.1, 0.55), (2.5, 0.55), (2.6, 0.9), (8.5, 0.9), (8.6, 0.0), (11.7, 0.0), (11.72, 1.05), (19.0, 1.0), (20, 0.0)], N)
+    mus_st = np.stack([mus * mus_env] * 2, 1)
+    write_wav(os.path.join(OUT, "box_main.wav"), master(crowd_st * 0.9 + fx_st * 1.2 + mus_st * 0.75))
+
+{"corner": build_corner, "freekick": build_freekick, "tackle": build_tackle, "bench": build_bench, "boxing": build_boxing}[EP]()
 print("wrote", OUT)
