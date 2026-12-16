@@ -1633,7 +1633,7 @@ function buildEvents() {
   // the title card
   E(0.08, 'whoosh', { v: 0.7, d: 0.3 }); E(0.3, 'whoosh', { v: 0.7, d: 0.3 });
   E(0.35, 'thud', { v: 0.5 }); E(0.57, 'thud', { v: 0.5 });
-  E(0.74, 'whoosh', { v: 1.1, d: 0.28 }); E(PUNCH_T, 'punch', { v: 1.7 }); E(PUNCH_T + 0.02, 'canvas');
+  E(0.74, 'whoosh', { v: 1.1, d: 0.28 }); E(PUNCH_T, 'punch', { v: 1.1 }); E(PUNCH_T + 0.02, 'thud', { v: 0.9 });
   E(PUNCH_T + 0.12, 'bell', { v: 0.9 }); E(PUNCH_T + 0.36, 'bell', { v: 0.8 }); E(PUNCH_T + 0.05, 'cheer', { d: 1.3, v: 0.8 });
   for (const c of CAPS) E(c.a, 'thud', { v: 0.22 });
   // the arena: a murmuring crowd, hushed for the count, until the fire door bangs shut
