@@ -801,16 +801,48 @@ peel.visible = false;
 // the quick-change puff: a cloud of white balls that bursts out and shrinks away
 const PUFF_N = 26, puffMesh = (() => { const m = new THREE.InstancedMesh(sphG(1, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, emissive: 0xdde4ee, emissiveIntensity: 0.55 }), PUFF_N * 4); m.castShadow = false; m.frustumCulled = false; m.count = 0; scene.add(m); return m; })();
 const PUFF_DIR = (() => { const R = rng(23); return Array.from({ length: PUFF_N }, () => { const a = R() * 2 * PI, e = (R() - 0.3) * 1.6; return [Math.cos(a) * Math.cos(e), Math.sin(e) * 0.8 + 0.2, Math.sin(a) * Math.cos(e), 0.6 + 0.6 * R()]; }); })();
-// the title card
-const title = (() => {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
-  g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 512); g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = '#ffffff'; g.font = 'bold 104px Georgia'; g.fillText('SINS OF THE RING', 512, 220);
-  g.fillStyle = '#d4a640'; g.font = 'italic 44px Georgia'; g.fillText('a one-man show', 512, 320);
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.2), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false, transparent: true }));
-  m.position.set(0, -300, 0); m.visible = false; scene.add(m); return m;
-})();
+// the title card: JOHNNY SINS / VS / BIN LADEN; the VS is punched in by a giant glove
+function textPlane(lines, w, h, pw, ph) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  for (const [txt, font, fill, y, stroke] of lines) { g.font = font; if (stroke) { g.lineWidth = stroke; g.strokeStyle = '#000'; g.strokeText(txt, w / 2, y); } g.fillStyle = fill; g.fillText(txt, w / 2, y); }
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  return new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false, transparent: true, depthWrite: false }));
+}
+const title = new THREE.Group(); title.position.set(0, -300, 0); title.visible = false; scene.add(title);
+const titleA = textPlane([['JOHNNY SINS', 'bold 150px Arial', '#ffffff', 100, 14]], 1024, 200, 5.0, 0.98);
+const titleB = textPlane([['BIN LADEN', 'bold 150px Arial', '#ffffff', 100, 14]], 1024, 200, 5.0, 0.98);
+const titleV = textPlane([['VS', 'italic bold 170px Georgia', '#e8262a', 100, 16]], 512, 200, 2.0, 0.78);
+const titleS = textPlane([['in this fight...', 'italic 64px Georgia', '#d4a640', 50, 0]], 1024, 100, 3.6, 0.35);
+titleA.position.set(0, 1.05, 0); titleB.position.set(0, -0.75, 0); titleV.position.set(0, 0.15, 0.05); titleS.position.set(0, -1.45, 0);
+title.add(titleA, titleB, titleV, titleS);
+const titleGlove = new THREE.Group(); title.add(titleGlove);
+mesh(titleGlove, sphG(0.62, 28, 20), std(0xd01818, 0.35), [0, 0, 0], [0, 0, 0], [1, 0.9, 1.15]);
+mesh(titleGlove, sphG(0.26, 18, 14), std(0xd01818, 0.35), [-0.42, 0.3, 0.25]); // the thumb
+mesh(titleGlove, new THREE.CylinderGeometry(0.36, 0.4, 0.5, 24), std(0xf2f2f2, 0.6), [0, 0, -0.75], [PI / 2, 0, 0]); // the cuff
+// the captions, "In this fight...", fixed to the camera
+scene.add(camera);
+const CAPS = [
+  [2.6, 6.2, 'In this fight, there is only one man.'],
+  [12.45, 15.0, 'The announcer is also the fighter.'],
+  [16.95, 18.9, 'The fighter is also the referee.'],
+  [19.3, 20.8, 'And the timekeeper.'],
+  [29.35, 30.5, 'And the janitor.'],
+  [32.5, 34.6, 'And the cornerman.'],
+  [45.5, 47.3, 'And all three judges.'],
+  [53.65, 55.3, 'And the taxi driver.'],
+  [58.0, 60.75, 'In this fight, everyone is Johnny Sins.'],
+  [60.85, 62.6, 'Even Bin Laden.'],
+].map(([a, b, txt]) => {
+  const c = document.createElement('canvas'); c.width = 1600; c.height = 128; const g = c.getContext('2d');
+  g.font = 'bold 60px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = g.measureText(txt).width + 56; g.fillStyle = 'rgba(0,0,0,0.62)';
+  g.beginPath(); g.roundRect(800 - w / 2, 18, w, 92, 22); g.fill();
+  g.fillStyle = '#ffffff'; g.fillText(txt, 800, 66);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.1), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false, transparent: true, depthWrite: false }));
+  m.renderOrder = 999; m.material.depthTest = false; m.visible = false; camera.add(m); return { a, b, m };
+});
 // the timekeeper's hammer, in his right fist
 const tkHammer = new THREE.Group(); timekeeper.hand.R.add(tkHammer);
 mesh(tkHammer, new THREE.CylinderGeometry(0.011, 0.011, 0.2, 6), std(0x6a4a2a, 0.6), [0, -0.1, 0.02]);
@@ -818,7 +850,7 @@ mesh(tkHammer, new THREE.CylinderGeometry(0.025, 0.025, 0.07, 10), std(0x3a2a1a,
 
 // ── the end credits: every part played by the same man ──
 const CREDITS = [
-  ['', 'SINS OF THE RING', 'title'], ['', 'a one-man show', 'small'], ['', ''], ['', 'STARRING', 'head'], ['', 'JOHNNY SINS', 'big'], ['', ''],
+  ['', 'JOHNNY SINS vs BIN LADEN', 'title'], ['', 'in this fight...', 'small'], ['', ''], ['', 'STARRING', 'head'], ['', 'JOHNNY SINS', 'big'], ['', ''],
   ['Ring announcer', 'JOHNNY SINS'], ['Fighter in the blue corner', 'JOHNNY SINS'], ['Referee', 'JOHNNY SINS'], ['Timekeeper', 'JOHNNY SINS'],
   ['Janitor', 'JOHNNY SINS'], ['Cornerman', 'JOHNNY SINS'], ['Judge (pilot)', 'JOHNNY SINS'], ['Judge (chef)', 'JOHNNY SINS'],
   ['Judge (astronaut)', 'JOHNNY SINS'], ['The crowd (all of them)', 'JOHNNY SINS'], ['Taxi driver', 'JOHNNY SINS'], ['', ''],
@@ -1399,7 +1431,10 @@ const SHAKES = [[TAP2, 0.15], [SLIP_LAND, 0.6], [KO, 1.0], [LAND, 0.9], [DOOR_IN
 function cameraAt(t, film) {
   let pos, look, fov = 40;
   if (film >= CRED0 - 0.1) return { pos: V3(0, -200, 4.7), look: V3(0, -200, 0), fov: 40 }; // the credits
-  if (t < TITLE) return { pos: V3(0, -300, 5.4), look: V3(0, -300, 0), fov: 40 };                // the title
+  if (t < TITLE) { // the title; it shakes when the glove lands
+    const k = t > PUNCH_T ? Math.exp(-(t - PUNCH_T) * 7) : 0;
+    return { pos: V3(0.12 * k * Math.sin(t * 71), -300 + 0.1 * k * Math.sin(t * 53 + 1), 5.6), look: V3(0, -300, 0), fov: 40 };
+  }
   if (t < 4.6) { // the arena, high and wide
     const u = seg(t, TITLE, 4.6);
     pos = V3(lerp(4.6, 3.8, u), lerp(5.2, 4.4, u), lerp(7.6, 6.4, u)); look = V3(-0.3, 1.6, -0.4); fov = 46;
@@ -1485,6 +1520,39 @@ function crowdDim(k) {
   }
 }
 
+// ───────────── the title punch and the captions ─────────────
+const PUNCH_T = 1.0;
+function placeTitle(f) {
+  const fade = 1 - sseg(f, 1.95, 2.35), sh = f > PUNCH_T ? 0.09 * Math.exp(-(f - PUNCH_T) * 8) : 0;
+  const ua = seg(f, 0.1, 0.35), ub = seg(f, 0.32, 0.57);
+  titleA.position.x = lerp(-9, 0, easeOut(ua)) + sh * Math.sin(f * 90);
+  titleB.position.x = lerp(9, 0, easeOut(ub)) + sh * Math.sin(f * 83 + 2);
+  titleA.position.y = 1.05 + sh * Math.sin(f * 77); titleB.position.y = -0.75 + sh * Math.sin(f * 69 + 1);
+  titleV.visible = f > PUNCH_T;
+  const b = f > PUNCH_T ? 1 + 1.3 * Math.exp(-(f - PUNCH_T) * 9) * Math.cos((f - PUNCH_T) * 22) : 1;
+  titleV.scale.setScalar(Math.max(0.2, b)); titleV.rotation.z = -0.12 + 0.25 * Math.exp(-(f - PUNCH_T) * 8) * Math.sin((f - PUNCH_T) * 30);
+  titleA.material.opacity = titleB.material.opacity = titleV.material.opacity = fade;
+  titleS.material.opacity = sseg(f, 1.3, 1.6) * fade;
+  // the glove: in from the bottom right, fast, and back out
+  const gin = seg(f, 0.72, PUNCH_T), gout = sseg(f, PUNCH_T + 0.08, PUNCH_T + 0.45);
+  const from = V3(5.2, -3.2, 3.2), hit = V3(1.05, 0.05, 0.75);
+  const p = from.clone().lerp(hit, gin * gin).lerp(from, gout);
+  titleGlove.visible = f > 0.7 && f < PUNCH_T + 0.45;
+  titleGlove.position.copy(p).add(V3(0.06 * Math.sin(f * 60) * (f > PUNCH_T ? Math.exp(-(f - PUNCH_T) * 10) : 0), 0, 0));
+  titleGlove.scale.setScalar(1 + 0.15 * pulse(f, PUNCH_T, 0.06)); titleGlove.scale.z *= 1 - 0.2 * pulse(f, PUNCH_T, 0.06); // squash on impact
+  titleGlove.lookAt(V3(-0.6, -300 + 0.15, 0));
+}
+function placeCaptions(t, fov) {
+  const k = Math.tan(fov * PI / 360) / Math.tan(20 * PI / 180);
+  for (const c of CAPS) {
+    const on = t > c.a - 0.05 && t < c.b && t < 62.8;
+    c.m.visible = on; if (!on) continue;
+    const pop = 1 + 0.25 * Math.exp(-(t - c.a) * 14) * (t > c.a ? 1 : 0);
+    c.m.position.set(0, -0.255 * k, -1); c.m.scale.setScalar(k * pop);
+    c.m.material.opacity = sseg(t, c.a - 0.05, c.a + 0.05) * (1 - sseg(t, c.b - 0.15, c.b));
+  }
+}
+
 // ───────────── frame update ─────────────
 const scrub = document.getElementById('scrub'), timeEl = document.getElementById('time');
 let stageW = 1280, stageH = 720;
@@ -1535,12 +1603,13 @@ export function renderAt(film) {
   crowdDim(0.16);
 
   // ── title and credits ──
-  title.visible = t < TITLE; if (title.visible) title.material.opacity = sseg(film, 0.1, 0.45) * (1 - sseg(film, 1.95, 2.35));
+  title.visible = t < TITLE; if (title.visible) placeTitle(film);
   credits.visible = film >= CRED0 - 0.1; if (credits.visible) placeCredits(film);
 
   // ── camera ──
   camera.position.copy(cam.pos); camera.lookAt(cam.look);
   if (camera.fov !== cam.fov) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
+  placeCaptions(t, cam.fov);
   { const k = cam.fov / 40, hd = 0.006 * Math.min(1, k * 1.3);
     let sh = 0;
     for (const [at, a] of SHAKES) if (t > at && t < at + 1) sh += a * Math.exp(-(t - at) * 9);
@@ -1562,7 +1631,11 @@ function buildEvents() {
   const ev = [];
   const E = (t, type, o = {}) => ev.push({ t, type, ...o });
   // the title card
-  E(0.3, 'bell', { v: 0.8 });
+  E(0.08, 'whoosh', { v: 0.7, d: 0.3 }); E(0.3, 'whoosh', { v: 0.7, d: 0.3 });
+  E(0.35, 'thud', { v: 0.5 }); E(0.57, 'thud', { v: 0.5 });
+  E(0.74, 'whoosh', { v: 1.1, d: 0.28 }); E(PUNCH_T, 'punch', { v: 1.7 }); E(PUNCH_T + 0.02, 'canvas');
+  E(PUNCH_T + 0.12, 'bell', { v: 0.9 }); E(PUNCH_T + 0.36, 'bell', { v: 0.8 }); E(PUNCH_T + 0.05, 'cheer', { d: 1.3, v: 0.8 });
+  for (const c of CAPS) E(c.a, 'thud', { v: 0.22 });
   // the arena: a murmuring crowd, hushed for the count, until the fire door bangs shut
   {
     const curve = [];

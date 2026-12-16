@@ -1,4 +1,4 @@
-# SINS OF THE RING
+# JOHNNY SINS vs BIN LADEN
 
 A 74-second three.js short (63 s of film plus the end credits). A title fight: Osama bin Laden vs Johnny Sins.
 
@@ -8,6 +8,23 @@ the fighter, then the referee, the timekeeper, the janitor, the cornerman and al
 one to the next mid-fight. Osama tries to cheat his way through it and every cheat runs into another Johnny.
 He gets knocked out, runs for it, and jumps into a taxi. The driver is Johnny. And when Osama begs to go
 "anywhere he isn't", Johnny spins one last time and becomes the only thing Osama didn't expect: Osama.
+
+## "In this fight..."
+The film borrows the "in this town" video format: captions that reveal, one by one, that the whole place is
+the same man. Each caption pops up on a quick-change:
+
+| time | caption |
+|---|---|
+| 2.6 | In this fight, there is only one man. |
+| 12.45 | The announcer is also the fighter. |
+| 16.95 | The fighter is also the referee. |
+| 19.3 | And the timekeeper. |
+| 29.35 | And the janitor. |
+| 32.5 | And the cornerman. |
+| 45.5 | And all three judges. |
+| 53.65 | And the taxi driver. |
+| 58.0 | In this fight, everyone is Johnny Sins. |
+| 60.85 | Even Bin Laden. |
 
 ## Cast
 - **OSAMA**: tall and thin, olive-brown skin, long grey beard, white turban, an olive camo jacket worn as a
@@ -34,7 +51,7 @@ EXIT sign. Outside: a car park at night, a yellow taxi under a street lamp.
 
 | # | time | shot | action | sound |
 |---|---|---|---|---|
-| 1 | 0.0–2.4 | title | white on black: SINS OF THE RING. Below it, smaller: "a one-man show" | a boxing-bell DING |
+| 1 | 0.0–2.4 | title | JOHNNY SINS slides in from the left, BIN LADEN from the right. A giant red glove punches a red VS in between them; the card shakes. Below, in gold: "in this fight..." | whooshes, a huge punch, DING DING, a roar |
 | 2 | 2.4–9.6 | wide, then over the announcer's shoulder, then close on Osama | ANNOUNCER (Johnny, tux): "Ladies and gentlemen, in the red corner, Osama bin Laden!" Osama shuffles out of the red corner, eyes darting | crowd murmur, boos |
 | 3 | 9.6–11.6 | behind the announcer | the follow-spot swings to the blue corner. It is empty. ANNOUNCER: "And in the blue corner..." | crickets |
 | 4 | 11.6–14.6 | the announcer | ANNOUNCER: "...me." A thumb at his own chest. He spins, *fwip*, puff: now he's in trunks and blue gloves. "Johnny Sins!" A double-biceps flex | the crowd goes wild |
@@ -55,7 +72,7 @@ EXIT sign. Outside: a car park at night, a yellow taxi under a street lamp.
 | 19 | 57.1–58.95 | the driver | Johnny nods twice. Spins, *fwip*, puff: long grey beard, turban, camo jacket. Johnny is Osama now. He waves | *fwip*, DUN-DUN |
 | 20 | 58.95–60.75 | the two of them | OSAMA: "Oh, come on!" | |
 | 21 | 60.75–62.8 | the car park | the taxi pulls away with two Osamas in it. Fade to black | engine |
-| 22 | 63.0–74.0 | end credits | every role is played by JOHNNY SINS, apart from one: "Osama bin Laden ... OSAMA BIN LADEN. Also Osama bin Laden ... JOHNNY SINS." Ends on THE END | a cheesy synth tune |
+| 22 | 63.0–74.0 | end credits (headed JOHNNY SINS vs BIN LADEN) | every role is played by JOHNNY SINS, apart from one: "Osama bin Laden ... OSAMA BIN LADEN. Also Osama bin Laden ... JOHNNY SINS." Ends on THE END | a cheesy synth tune |
 
 ## Lines
 | who | line | voice |
