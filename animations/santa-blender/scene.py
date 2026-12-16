@@ -361,8 +361,11 @@ def build_sleigh():
 
 
 def make_elf(n):
-    """A small helper in green, facing story +z, feet at y = 0, about 0.95 tall."""
+    """A small helper in green, facing story +z, feet at y = 0, about 1.0 tall: big eyes, cross brows, pointed ears,
+    a floppy hat with a bell, a zig-zag collar and hem, striped legs and curly shoes."""
     green = mat('elf_green', hexc(0x1f8a4c), rough=.7); red = mat('elf_red', hexc(0xd8232a), rough=.6); skin = mat('elf_skin', hexc(0xf0c3a0), rough=.6, sss=.2)
+    white = mat('elf_white', hexc(0xf4f1ea), rough=.9); eyew = mat('elf_eyew', (.95, .95, .95), rough=.25); rosy = mat('elf_rosy', hexc(0xe88a8a), rough=.7)
+    brow_m = mat('elf_brow', hexc(0x7a4a22), rough=.8); lip = mat('elf_mouth', hexc(0x5a1414), rough=.5); dkgreen = mat('elf_dkgreen', hexc(0x14603a), rough=.6)
     dark = S['dark']; gold = mat('gold', hexc(0xd0a040), rough=.3, metal=1.0)
     def sball(name, r, loc, m, sc=(1, 1, 1), seg=12):
         return ball(f'{n}_{name}', r, loc, m, (sc[0], sc[2], sc[1]), seg)
@@ -370,24 +373,44 @@ def make_elf(n):
         e = bpy.data.objects.new(f'{n}_{name}', None); link(e); e.parent = parent; e.location = B(*loc)
         return e
     root = bpy.data.objects.new(n, None); link(root)
-    parts = [sball('torso', .17, (0, .47, 0), green, (1, 1.25, .85), 16), sb(f'{n}_belt', (.32, .05, .26), (0, .4, 0), dark), cyl(f'{n}_collar', .13, .16, .06, (0, .65, 0), red, 12)]
+    parts = [sball('torso', .17, (0, .47, 0), green, (1, 1.25, .85), 16), sb(f'{n}_belt', (.32, .05, .27), (0, .4, 0), dark),
+             sb(f'{n}_buckle', (.075, .06, .02), (0, .4, .145), gold), sb(f'{n}_buckle_in', (.04, .03, .022), (0, .4, .147), dark),
+             cyl(f'{n}_collar', .13, .16, .06, (0, .65, 0), red, 12)]
+    for k in range(9):                                       # pointed collar, red and white; pointed hem in green
+        a = (k - 4) * .62
+        parts.append(cyl(f'{n}_cpt{k}', .048, .003, .1, (.15 * math.sin(a), .6, .15 * math.cos(a)), (red, white)[k % 2], 8, (math.pi - .5 * math.cos(a), 0, 0)))
+        parts.append(cyl(f'{n}_hem{k}', .06, .003, .1, (.14 * math.sin(a), .29, .12 * math.cos(a)), green, 8, (math.pi, 0, 0)))
+    parts += [sball('btn1', .016, (0, .5, .15), gold, seg=8), sball('btn2', .016, (0, .56, .14), gold, seg=8)]
     for s_ in (-1, 1):
-        parts += [sb(f'{n}_leg{s_}', (.09, .3, .09), (s_ * .07, .15, 0), green), sb(f'{n}_shoe{s_}', (.1, .07, .2), (s_ * .07, .035, .05), red)]
+        parts += [sb(f'{n}_leg{s_}', (.09, .3, .09), (s_ * .07, .15, 0), red), sb(f'{n}_shoe{s_}', (.1, .07, .2), (s_ * .07, .035, .05), dkgreen),
+                  sball(f'toe{s_}', .03, (s_ * .07, .085, .17), dkgreen, seg=8), sball(f'toebell{s_}', .018, (s_ * .07, .115, .18), gold, seg=8)]
+        parts += [sb(f'{n}_stripe{s_}{k}', (.096, .035, .096), (s_ * .07, .09 + .07 * k, 0), white) for k in range(3)]
     for o in parts:
         o.parent = root
     arms = []
     for s_ in (-1, 1):
         a = piv(f'arm{s_}', root, (s_ * .17, .6, 0)); arms.append(a)
-        for o in (sb(f'{n}_arm{s_}', (.06, .3, .06), (0, -.15, 0), green), sball(f'hand{s_}', .045, (0, -.32, 0), skin, seg=8)):
+        for o in (sb(f'{n}_arm{s_}', (.065, .3, .065), (0, -.15, 0), green), cyl(f'{n}_cuff{s_}', .045, .045, .045, (0, -.28, 0), white, 10),
+                  sball(f'hand{s_}', .045, (0, -.33, 0), skin, seg=8)):
             o.parent = a
     head = piv('head', root, (0, .68, 0))
-    mouth = sball('mouth', .04, (0, .055, .135), dark, (1.2, 1, .4), 8)
-    hp = [sball('head', .15, (0, .13, 0), skin, seg=16), sball('nose', .03, (0, .12, .15), skin, seg=8), mouth,
-          cyl(f'{n}_hat', .14, .01, .32, (0, .4, -.02), green, 14, (.25, 0, 0)), cyl(f'{n}_band', .15, .15, .05, (0, .24, 0), red, 14), sball('hatbell', .035, (0, .56, -.07), gold, seg=8)]
+    mouth = sball('mouth', .04, (0, .045, .14), lip, (1.2, 1, .4), 8)
+    hp = [sball('head', .15, (0, .13, 0), skin, (1, .96, .95), 16), sball('nose', .034, (0, .11, .155), rosy, seg=10), mouth,
+          cyl(f'{n}_hat', .15, .075, .2, (0, .33, -.01), green, 16, (-.15, 0, 0)), sball('hatknee', .075, (0, .43, -.025), green, seg=12),
+          cyl(f'{n}_hattip', .075, .01, .22, (.076, .49, -.078), green, 14, (-.5, .9, 0)), sball('hatbell', .036, (.152, .55, -.13), gold, seg=10),
+          cyl(f'{n}_band', .162, .162, .06, (0, .235, 0), white, 18)]
     for s_ in (-1, 1):
-        hp += [sball(f'ear{s_}', .05, (s_ * .16, .15, 0), skin, (1.9, .7, .4), 8), sball(f'eye{s_}', .024, (s_ * .055, .165, .132), dark, seg=8)]
+        hp += [cyl(f'{n}_ear{s_}', .05, .004, .16, (s_ * .2, .17, -.01), skin, 10, (0, s_ * 1.15, 0)),
+               sball(f'cheek{s_}', .036, (s_ * .088, .075, .115), rosy, (1, .7, .5), 10),
+               sball(f'eye{s_}', .04, (s_ * .058, .165, .118), eyew, (1, 1.15, .6), 12),
+               sball(f'pupil{s_}', .021, (s_ * .052, .158, .148), dark, (1, 1.1, .5), 10),
+               sball(f'glint{s_}', .007, (s_ * .052 - .008, .168, .16), eyew, seg=6),
+               sb(f'{n}_brow{s_}', (.065, .016, .016), (s_ * .058, .222, .13), brow_m, rot=(0, -s_ * .35, 0))]
     for o in hp:
         o.parent = head
+    for o in hp:
+        if o.name.startswith(f'{n}_ear'):
+            o.scale = (1, .45, 1)
     return dict(root=root, arms=arms, head=head, mouth=mouth)
 
 
@@ -534,10 +557,24 @@ def build_santa():
     S['specs_on'] = hp(glasses('specs_on'), (0, -.118, .012)); S['specs_off'] = glasses('specs_off')
     S['cord'] = sb('specs_cord', (.006, 1, .006), (0, 0, 0), mat('cordm', (.1, .1, .1), rough=.6))
     # the joint: one in the corner of his mouth, one that gets spat over the side; a lighter for his other hand
-    paper = mat('joint', (.92, .9, .82), rough=.8); S['ember'] = emissive('ember', (1.0, .35, .05), 4)
+    # a proper cone: cardboard roach in his teeth, fat at the far end, a twisted tip until it is lit, then ash and a glow
+    paper = mat('joint', (.95, .93, .86), rough=.85); roach = mat('roach', hexc(0xc9a46a), rough=.9); ash = mat('ash', (.35, .34, .33), rough=1.0)
+    S['ember'] = emissive('ember', (1.0, .16, .02), 4)
     def joint(name):
-        return group(name, [cyl(f'{name}_b', .011, .016, .1, (0, 0, 0), paper, 10), cyl(f'{name}_e', .016, .014, .012, (0, .056, 0), S['ember'], 10)])
+        parts = [cyl(f'{name}_b', .0065, .0135, .14, (0, .02, 0), paper, 12), cyl(f'{name}_r', .0068, .0068, .024, (0, -.04, 0), roach, 12),
+                 cyl(f'{name}_a', .0135, .0128, .008, (0, .094, 0), ash, 12), cyl(f'{name}_e', .0128, .009, .008, (0, .101, 0), S['ember'], 12)]
+        tw = cyl(f'{name}_tw', .0135, .0015, .03, (0, .105, 0), paper, 8, (0, 0, .6)); parts.append(tw); S[name + '_twist'] = tw
+        return group(name, parts)
     S['joint'] = hp(joint('joint'), (.03, -.16, -.058), rot=(math.pi / 2 + .15, 0, .35)); S['joint_fly'] = joint('joint_fly')
+    # heavy lids for after the first drag: skin hemispheres round each eye, hidden until then
+    skin_m = bpy.data.objects['santa_skull'].active_material; S['lids'] = []; S['eyes'] = []
+    for s_ in (-1, 1):
+        ey = bpy.data.objects[f'santa_eye{s_}']; pu = bpy.data.objects[f'santa_pup{s_}']
+        me = sphere_mesh(f'santa_lid{s_}', .0225, 16, 10); lb = bmesh.new(); lb.from_mesh(me)
+        bmesh.ops.delete(lb, geom=[v for v in lb.verts if v.co.z < -1e-5], context='VERTS'); lb.to_mesh(me); lb.free()
+        lid = new_obj(f'santa_lid{s_}', me, skin_m); lid.parent = head; lid.location = ey.location.copy(); lid.scale = (0, 0, 0)
+        S['lids'].append(lid); S['eyes'].append((s_, ey, pu, ey.location.copy(), pu.location.copy()))
+    S['eyew'] = bpy.data.objects['santa_eye1'].active_material
     S['lighter'] = sb('lighter', (.03, .06, .02), (0, 0, 0), mat('lighter', hexc(0xd8232a), rough=.3))
     S['flame'] = point('flame', 0, (1.0, .6, .2), (0, 0, 0), .03)
     # belt and buckle follow his hips
@@ -928,16 +965,17 @@ def update(frame):
             arm = dict(c['faceR']); arm['shzR'] = arm.get('shzR', 0) + .4 * math.sin(tn * 15); pose.update(blend(c['restR'], arm, k * k2))
             head = (-.22 * k * k2, .28 * math.sin(tn * 6.5) * k * k2, 0); bend = -.12 * k * k2
             mouth = (5 if int(tn * 12) % 2 else 2) if any(a <= tn < b for a, b in BAST_TALK) else (3 if v > .3 else 1)
-    joint_on = False; ember = 4.0; lighter_on = False
+    joint_on = False; ember = 4.0; lighter_on = False; hi = 0.0
     if mode == 'elf':                                        # a smoke; the elf objects; the elf goes back down
         k1 = ease(prog(u, .1, .55)) * (1 - ease(prog(u, 1.2, 1.6))); k2 = ease(prog(u, .7, 1.0)) * (1 - ease(prog(u, 1.2, 1.6)))
         arm = blend(blend(c['restR'], c['hatR'], k1), c['mouthR'], k2 * (1 if k1 > 0 else 0)); pose.update(arm)
         lk = ease(prog(u, .9, 1.2)) * (1 - ease(prog(u, 1.75, 2.1))); pose.update(blend(c['reinsL'], c['mouthL'], lk))
         stamp_at = None
         joint_on = .95 <= u < SPIT; lighter_on = 1.25 <= u < 1.75
-        drag = math.sin(math.pi * prog(u, 1.7, 2.5)) + math.sin(math.pi * prog(u, 4.9, BLOW_T)); ember = 4 + 30 * drag + (25 if lighter_on else 0)
+        drag = math.sin(math.pi * prog(u, 1.7, 2.5)) + math.sin(math.pi * prog(u, 4.9, BLOW_T)); ember = (10 if u >= 1.45 else 4) + 30 * drag + (25 if lighter_on else 0)
         turn = ease(prog(u, 5.45, 5.75)) * (1 - ease(prog(u, 8.05, 8.3)))
-        head = (-.1 * math.sin(math.pi * prog(u, 2.5, 3.4)), 1.05 * turn, 0)
+        hi = ease(prog(u, 2.3, 2.9))                         # and it hits him
+        head = (-.1 * math.sin(math.pi * prog(u, 2.5, 3.4)) - .06 * hi, 1.05 * turn + .07 * hi * math.sin(tn * 1.1), .13 * hi * math.sin(tn * 1.6))
         sv = ease(prog(u, SHOVE - .3, SHOVE)) * (1 - ease(prog(u, SHOVE + .35, SHOVE + .7)))
         if sv > 0:
             pose.update(blend({k_: pose.get(k_, 0) for k_ in ('shR', 'elR', 'shzR')}, c['shoveR'], sv))
@@ -980,6 +1018,27 @@ def update(frame):
     S['specs_on'].scale = (1, 1, 1) if specs_on else (0, 0, 0)
     S['beard'].rotation_euler = (-2.5 * flop, 0, 0)
     S['joint'].scale = (1.3, 1.3, 1.3) if joint_on else (0, 0, 0); set_emit(S['ember'], ember)
+    lit = mode == 'elf' and u >= 1.45
+    for nm in ('joint', 'joint_fly'):
+        S[nm + '_twist'].scale = (0, 0, 0) if lit else (1, 1, 1)
+    # stoned: the eyes roll right round once, then the lids come down, the whites go pink and the pupils drift and cross
+    for (s_, ey, pu, e0, p0), lid in zip(S['eyes'], S['lids']):
+        if hi <= 0:
+            pu.location = p0; pu.scale = (1, 1, 1); lid.scale = (0, 0, 0); continue
+        ph = 2 * math.pi * prog(u, 2.4, 2.85)
+        roll = math.sin(math.pi * prog(u, 2.4, 2.85))       # how far into the big roll
+        yaw = roll * .8 * math.sin(ph) + (1 - roll) * (-s_ * .38 + .22 * math.sin(tn * .9))
+        pit = roll * .75 * (1 - math.cos(ph)) * .9 + (1 - roll) * (-.12 + .08 * math.sin(tn * 1.3))
+        yaw *= hi; pit *= hi
+        pu.location = e0 + .013 * Vector((math.sin(yaw) * math.cos(pit), -math.cos(yaw) * math.cos(pit), math.sin(pit)))
+        pu.scale = (1 + .3 * hi,) * 3
+        droop = ease(prog(u, 2.8, 2.98))                      # lids wide while they roll, then heavy, with a slow blink now and then
+        th = lerp(-1.25, -.2 + .1 * math.sin(tn * 1.4), droop) + .9 * max(0, math.sin(tn * 2.1) - .93) / .07 * droop
+        lid.scale = (1, 1, 1); lid.rotation_euler = (th, 0, 0)
+    for s_ in (-1, 1):                                       # the glass goes while he is stoned, so the eyes read; the rims stay
+        bpy.data.objects[f'specs_on_lens{s_}'].scale = (0, 0, 0) if hi > 0 else (1, 1, 1)
+    w = .85 * hi
+    S['eyew'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.85 - .05 * w, .85 - .5 * w, .85 - .5 * w, 1)
     if T['snow'] <= t < T['clip'] or INS[0] <= t < INS[1]:   # the list is seen from his eyes: keep his own beard out of the lens
         santa['head'].matrix_world = santa['head'].matrix_world @ Matrix.Diagonal((0, 0, 0, 1))
     hl = M @ P['handL']; hr = M @ P['handR']               # Blender-space hand positions
@@ -1030,7 +1089,9 @@ def update(frame):
         r = 0; p = Vector((0, 0, 0))
         if mode == 'elf':
             if k < 3 and .95 <= u < SPIT:                    # a thin thread off the end of it
-                cyc = (u * .9 + k / 3) % 1; p = Vector((-.13 + .05 * math.sin(u * 3 + k), 1.1 + .55 * cyc, .52)); r = .018 + .03 * cyc * (1 - cyc) * 4 * .5
+                cyc = (u * .9 + k / 3) % 1; jw = santa['head'].matrix_world @ S['joint'].matrix_basis @ Vector((0, 0, .11))
+                tip = Vector((jw.x, jw.z, -jw.y)); r = .012 + .03 * cyc * (1 - cyc) * 2
+                place(o, Matrix.Translation(tip + Vector((.03 * math.sin(u * 3 + k), .02 + .45 * cyc, 0)))); o.scale = (r, r, r); continue
             elif 3 <= k < 9:                                 # the first long breath out, up at the sky
                 d = u - 2.5 - .05 * (k - 3)
                 if 0 < d < 2.2:
@@ -1144,7 +1205,10 @@ def update(frame):
     elif mode == 'gas':
         snow(Lp(0, 1.2, .6), (2.2, 2.2, 2.6), (0, -.35), tn, .012)
     elif mode == 'elf':
-        aim(Lp(.06, 1.4, 3.1), Lp(.06, .86, 0), 38); snow(Lp(0, 1.2, .6), (2.2, 2.2, 2.6), (0, -.35), tn, .012)
+        hw = santa['head'].matrix_world.translation; hs = Vector((hw.x, hw.z, -hw.y)) + Vector((0, .01, 0))   # his face, story coords
+        o0 = Vector(Lp(0, 0, 0)); kz = ease(prog(u, 1.9, 2.6)) * (1 - ease(prog(u, 3.0, 3.1)))   # push in on the drag, snap out on the elf
+        pos = Vector(Lp(.06, 1.4, 3.1)).lerp(hs + Vector(Lp(.07, .08, 1.25)) - o0, kz); look = Vector(Lp(.06, .86, 0)).lerp(hs, kz)
+        aim(tuple(pos), tuple(look), lerp(38, 25, kz)); snow(Lp(0, 1.2, .6), (2.2, 2.2, 2.6), (0, -.35), tn, .012)
     elif mode == 'plot':
         pos, look = aim(Lp(1.0, .9, 11.4), Lp(0, .62, 6.4), 44)
         moon_behind(pos, Lp(-.8, 2.4, -2), r=24); snow(Lp(.5, .8, 7), (3, 3, 3), (0, -.35), tn, .02)

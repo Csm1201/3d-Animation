@@ -209,6 +209,7 @@ def main():
     add_new(env(noise(.5, 2000, 7000), .05, .3), E0 + 1.6, .05)
     add_new(env(noise(.8, 800, 3000), .3, .1) * np.linspace(.4, 1, int(.8 * SR)), E0 + 1.7, .25)    # the drag
     add_new(env(noise(1.0, 400, 2500), .1, .6), E0 + 2.5, .3)                                     # and out
+    t = tt(.6); add_new(env(np.sin(2 * np.pi * np.cumsum(420 + 260 * np.sin(2 * np.pi * 1.8 * t) - 150 * t) / SR) * (1 + .5 * np.sin(2 * np.pi * 7 * t)), .08, .25), E0 + 2.4, .12)   # the eyes go round
     add_new(ep1.whoosh(.25), E0 + 3.0, .4); add_new(bell(3100, .4, 9), E0 + 3.05, .16)              # up he pops
     add_new(env(noise(.5, 400, 2500), .05, .3), E0 + 5.7, .2)                                      # in his face
     for k in range(3):
