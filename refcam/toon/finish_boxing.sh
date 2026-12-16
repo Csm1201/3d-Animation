@@ -17,5 +17,5 @@ done < overlays_boxing/timeline.txt
 IN+=(-i sfx/box_main.wav)
 FC+="[$i:a]anull[a]"
 ffmpeg -nostdin -v error -y "${IN[@]}" -filter_complex "$FC" -map "[$last]" -map "[a]" -t "$DUR" \
-  -c:v libx264 -crf 18 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -ar 48000 -ac 2 boxing_small_vs_big.mp4
+  -c:v libx264 -crf 18 -pix_fmt yuv420p -r 30 -af loudnorm=I=-14:TP=-1:LRA=11 -c:a aac -b:a 192k -ar 48000 -ac 2 boxing_small_vs_big.mp4
 echo built
