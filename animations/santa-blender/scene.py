@@ -972,7 +972,7 @@ def update(frame):
         lk = ease(prog(u, .9, 1.2)) * (1 - ease(prog(u, 1.75, 2.1))); pose.update(blend(c['reinsL'], c['mouthL'], lk))
         stamp_at = None
         joint_on = .95 <= u < SPIT; lighter_on = 1.25 <= u < 1.75
-        drag = math.sin(math.pi * prog(u, 1.7, 2.5)) + math.sin(math.pi * prog(u, 4.9, BLOW_T)); ember = (10 if u >= 1.45 else 4) + 30 * drag + (25 if lighter_on else 0)
+        drag = math.sin(math.pi * prog(u, 1.7, 2.5)) + math.sin(math.pi * prog(u, 4.9, BLOW_T)); ember = (1.2 if u >= 1.45 else .6) + 3.5 * drag + (2 if lighter_on else 0)
         turn = ease(prog(u, 5.45, 5.75)) * (1 - ease(prog(u, 8.05, 8.3)))
         hi = ease(prog(u, 2.3, 2.9))                         # and it hits him
         head = (-.1 * math.sin(math.pi * prog(u, 2.5, 3.4)) - .06 * hi, 1.05 * turn + .07 * hi * math.sin(tn * 1.1), .13 * hi * math.sin(tn * 1.6))
